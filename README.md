@@ -9,7 +9,7 @@ git clone https://github.com/dfgaitan83/agente-arquitectura-software.git
 cd agente-arquitectura-software
 ```
 
-> **Estado:** Fases 1 y 2 completadas (infraestructura base + herramienta de cálculo). Los módulos `rag`, `router` y `bot` se implementan en las fases 3 y 4.
+> **Estado:** Fases 1, 2 y 3 completadas (infraestructura, herramienta de cálculo y RAG). Los módulos `router` y `bot` se implementan en la Fase 4.
 
 ---
 
@@ -57,12 +57,13 @@ Mensaje Telegram
 ├── src/                  # Código fuente del agente
 │   ├── __init__.py
 │   ├── config.py         # Configuración centralizada e inmutable (lee .env)
-│   └── calculator.py     # Herramienta propia: disponibilidad serie/paralelo/k-de-n y downtime
+│   ├── calculator.py     # Herramienta propia: disponibilidad serie/paralelo/k-de-n y downtime
+│   └── rag.py            # RAG: lectura PDF/MD/TXT, chunking, embeddings, ChromaDB, búsqueda top-k
 ├── data/
-│   ├── corpus/           # Documentos fuente del RAG (PDF / MD / TXT) + FUENTES.md
+│   ├── corpus/           # 7 documentos de síntesis + adr_dominio/ (3 ADRs) + FUENTES.md
 │   └── chroma_db/        # Base vectorial persistente (generada, no versionada)
 ├── eval/                 # Datasets y scripts de evaluación (Fase 5)
-├── tests/                # Pruebas unitarias con pytest (test_calculator.py)
+├── tests/                # pytest: test_calculator.py, test_rag.py
 ├── docs/adr/             # Architecture Decision Records del agente (Fase 6)
 ├── logs/                 # Trazas traces.jsonl (generadas, no versionadas)
 ├── docs/GUIA_SUSTENTACION.md  # Guía para explicar el código en la sustentación
@@ -118,17 +119,55 @@ execute("k_de_n", {"k": 2, "n": 3, "availability": 0.99}).to_dict()
 # {'ok': True, 'operation': 'k_de_n', ..., 'output': {'availability': 0.999702, ...}, 'error': None}
 ```
 
+## Sistema RAG (`src/rag.py`)
+
+| Paso | Implementación |
+|------|----------------|
+| Lectura | PDF: una sección por página (`"Página N"`, vía `pypdf`). Markdown: una sección por encabezado `##` (`"Sección N: Título"`). TXT: una sección. `FUENTES.md` no se indexa. |
+| Chunking | Ventanas de 800 caracteres con 150 de solapamiento, cortando en espacios y **dentro** de cada página o sección, para que cada fragmento conserve una cita exacta. |
+| Metadatos | `source` (ruta relativa del archivo), `page` (página o sección), `title`, `chunk_index`, `doc_type`. |
+| Embeddings | `all-MiniLM-L6-v2` normalizados (384 dimensiones). Se vectoriza "encabezado de sección + texto". |
+| Índice | ChromaDB persistente con distancia coseno. Los IDs son deterministas (SHA-1 de fuente\|página\|índice). |
+| Búsqueda | `RagIndex.search(query, top_k=4)` devuelve `RetrievedChunk` (texto, fuente, página, `score` = similitud coseno). |
+
+```bash
+python -m src.rag ingest                                         # Indexa data/corpus → 94 fragmentos
+python -m src.rag search "¿Cuáles son los estados de un circuit breaker?"
+# [1] score=0.66 | patrones_sistemas_distribuidos.md | Sección 4: Circuit Breaker (cortocircuito)
+```
+
+En Docker: `docker compose run --rm agente python -m src.rag ingest`. El índice queda en el volumen `./data/chroma_db`.
+
+**Corpus** (`data/corpus/`, detalle en [`FUENTES.md`](data/corpus/FUENTES.md)):
+- Documentos de síntesis propios en español, cada uno con sus fuentes bibliográficas reales:
+  - atributos de calidad y tácticas (Bass, Clements y Kazman);
+  - disponibilidad y SLAs (Google SRE);
+  - vistas 4+1 y C4;
+  - SOLID y DDD;
+  - estilos arquitectónicos;
+  - patrones distribuidos (CQRS, Saga, Circuit Breaker);
+  - trade-offs, ATAM y CAP/PACELC.
+- 3 ADRs del dominio (`adr_dominio/`) sobre el sistema ficticio "PedidosUni":
+  - monolito modular frente a microservicios;
+  - saga orquestada;
+  - Circuit Breaker en la pasarela de pagos.
+
+**Verificación preliminar.** Con 14 preguntas de prueba, el documento y la sección esperados aparecen en el top-4 en 12 de ellas (86 %). Los 2 fallos se deben a que MiniLM está entrenado sobre todo en inglés: distingue peor secciones muy parecidas en español. La evaluación formal (18 preguntas, Hit Rate @ k=4) se hace en la Fase 5.
+
 ## Pruebas
 
 ```bash
-pytest -v                                               # 63 pruebas
-pytest --cov=src.calculator --cov-report=term-missing   # cobertura: 100 %
+pytest -v                                   # 93 pruebas (calculadora + RAG)
+pytest -m "not integration"                 # solo unitarias, sin cargar el modelo
+pytest --cov=src --cov-report=term-missing  # calculator 100 %, rag 91 % (solo falta la CLI)
 ```
 
 ## Ejecución local (sin Docker)
 
+> Requiere **Python 3.11**. En Python 3.13 no existen wheels de `torch==2.5.1` ni de `chroma-hnswlib==0.7.6`.
+
 ```bash
-python -m venv .venv
+py -3.11 -m venv .venv        # Linux: python3.11 -m venv .venv
 # Windows: .venv\Scripts\activate    |    Linux: source .venv/bin/activate
 pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
@@ -160,7 +199,7 @@ La imagen ejecuta `python -m src.bot`, que se implementa en la Fase 4. Decisione
 
 - [x] Fase 1: infraestructura base y contenedores
 - [x] Fase 2: herramienta de cálculo (`src/calculator.py`) + pruebas
-- [ ] Fase 3: sistema RAG (`src/rag.py`) + corpus
+- [x] Fase 3: sistema RAG (`src/rag.py`) + corpus
 - [ ] Fase 4: router, few-shot dinámico y bot de Telegram
 - [ ] Fase 5: banco de 100 ejemplos y scripts de evaluación
 - [ ] Fase 6: ADRs, guía de sustentación y evidencias

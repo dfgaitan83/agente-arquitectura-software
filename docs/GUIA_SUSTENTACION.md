@@ -68,3 +68,50 @@ Las pruebas `test_k_equals_n_matches_series` y `test_k_equals_one_matches_parall
 pytest -v tests/test_calculator.py
 pytest --cov=src.calculator --cov-report=term-missing
 ```
+
+---
+
+## Fase 3: Sistema RAG (`src/rag.py`)
+
+### Idea central
+El agente **no responde con lo que "sabe" el LLM**. Primero recupera fragmentos del corpus y después redacta solo sobre ellos, citando `source` y `page`. Así cada afirmación es verificable.
+
+### Recorrido del código, en el orden del pipeline de ingesta
+1. **Lectura → `Section`.** Una sección es la unidad mínima citable.
+   - `read_pdf`: una `Section` por página, numerada desde 1 (`enumerate(..., start=1)`), igual que en el documento impreso.
+   - `read_markdown`: una `Section` por encabezado `##`, con la regex `_SECTION_HEADING`. El texto previo al primer `##` es la "Sección 0", sin el título ni las citas `> ...`.
+   - `load_corpus`: recorre la carpeta con `rglob` y `sorted` (orden reproducible). Excluye `FUENTES.md`. Si un archivo está dañado, lo registra con `logger.exception` y sigue: **un PDF roto no aborta la ingesta**.
+2. **Chunking → `Chunk`.**
+   - `chunk_text` usa ventanas de 800 caracteres con 150 de solapamiento.
+   - Corta en el último espacio (`rfind`) para no partir palabras.
+   - El siguiente fragmento arranca 150 caracteres antes del corte. Si ese punto cae a mitad de palabra, retrocede al inicio de la palabra. Este caso lo detectó la prueba `test_documented_example`.
+   - **Por qué 800.** MiniLM trunca a 256 tokens y 800 caracteres en español son unas 170 palabras, que caben sin truncar.
+   - **Por qué se fragmenta dentro de cada sección.** Así ningún fragmento mezcla dos páginas y la cita siempre es exacta.
+3. **IDs deterministas (`_chunk_id`).** SHA-1 de `fuente|página|índice`. Re-ingestar produce los mismos IDs.
+4. **Embeddings (`RagIndex._embed`).**
+   - Usa `SentenceTransformer("all-MiniLM-L6-v2")` con `normalize_embeddings=True`. Con vectores de norma 1, la similitud coseno es el producto punto.
+   - El modelo se carga de forma perezosa, solo la primera vez.
+   - Se vectoriza "encabezado + texto" (`Chunk.embedding_text`). Primero se probó con "título del documento + sección", pero el título se repite en todas las secciones de un archivo y las volvía indistinguibles. Se midió: el MRR pasó de 0,786 a 0,821.
+5. **ChromaDB.**
+   - `PersistentClient` en disco, con telemetría desactivada.
+   - Colección con `{"hnsw:space": "cosine"}`.
+   - `embedding_function=None`: **nosotros** calculamos los vectores, Chroma solo los almacena y busca.
+   - `ingest(reset=True)` borra y recrea la colección para que no queden fragmentos de documentos eliminados.
+6. **Búsqueda (`search`).**
+   - Embedding de la pregunta, luego `collection.query(n_results=k)`.
+   - `score = 1 − distancia_coseno`.
+   - Valida `top_k >= 1` y devuelve una lista vacía si la pregunta está vacía o el índice no tiene documentos.
+7. **`format_context`.** Numera los fragmentos como `[1] Fuente: ... | Sección ... | score ...` para que el generador (Fase 4) pueda citar.
+
+### Preguntas probables
+- **"¿Por qué el corpus no son los libros originales?"** Los libros tienen derechos de autor. El corpus son síntesis propias en español, y cada documento declara su fuente con capítulo; `FUENTES.md` trae las referencias completas. Para agregar PDFs oficiales (por ejemplo, el reporte del ATAM del SEI) basta con copiarlos al corpus y re-ingestar: se citan por página.
+- **"¿Por qué en español?"** Para que coincida con el idioma de las preguntas por Telegram.
+- **"¿Limitaciones?"** `all-MiniLM-L6-v2` está entrenado sobre todo en inglés. En la prueba preliminar acertó en 12 de 14 preguntas (86 %). Los fallos fueron entre secciones muy parecidas, como "vista de procesos" frente a "vista física". El modelo está fijado por el stack del proyecto; la alternativa sería un modelo multilingüe, que es más pesado.
+- **"¿Qué son los ADRs del dominio?"** Tres decisiones de ejemplo sobre un sistema ficticio ("PedidosUni"), en formato de Nygard. Sirven para que el agente responda preguntas de patrones y trade-offs con un caso concreto.
+
+### Comandos para la demostración
+```bash
+python -m src.rag ingest
+python -m src.rag search "¿Qué es un punto de sensibilidad en ATAM?" --k 4
+pytest tests/test_rag.py -v
+```

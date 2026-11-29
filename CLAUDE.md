@@ -9,9 +9,11 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 4. **Reporte de cierre por fase:** Al terminar cada fase, muéstrame un resumen corto de 3 líneas con: (a) qué archivos quedaron listos, (b) qué se chuleó en `CLAUDE.md`, y (c) el comando exacto para probarlo o confirmar el paso a la siguiente fase.
 
 ### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
-- **Última fase completada:** Fase 2 — Herramienta de Cálculo Propia (2026-11-29)
-- **Siguiente acción obligatoria:** Ejecutar **Fase 3** (`src/rag.py` + corpus inicial en `data/corpus/` + `data/corpus/FUENTES.md`)
-- **Bloqueos / Pendientes del usuario:** (1) **GitHub:** `gh` no está instalado. Instalar con `winget install --id GitHub.cli`, autenticar con `gh auth login` (cuenta dfgaitan83) y ejecutar `gh repo create agente-arquitectura-software --public --source=. --remote=origin --push`. El commit de Fase 1 (`b715818`) ya existe localmente y la URL ya está en `README.md`. (2) Iniciar Docker Desktop y correr `docker compose build` (pendiente desde Fase 1). (3) Crear `.env` con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` antes de la Fase 4.
+- **Última fase completada:** Fase 3 — Sistema RAG Verificable (2026-11-29)
+- **Siguiente acción obligatoria:** Ejecutar **Fase 4** (`src/router.py` + `src/bot.py`). Requiere `.env` con credenciales reales para la prueba de extremo a extremo.
+- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 y 2 subidas; Fase 3 sin commit todavía).
+- **Entorno local:** `.venv` con Python 3.11.9 (instalado con winget en `%LOCALAPPDATA%\Programs\Python\Python311`). El Python 3.11 de la Microsoft Store está roto y Python 3.13 no tiene wheels de `torch==2.5.1` ni de `chroma-hnswlib`.
+- **Bloqueos / Pendientes del usuario:** (1) Iniciar Docker Desktop y correr `docker compose build` (pendiente desde Fase 1). (2) Crear `.env` con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` antes de la Fase 4.
 
 ---
 
@@ -76,14 +78,18 @@ Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas
 ### Fases de Construcción del Código
 - [x] **Fase 1 — Infraestructura Base y Contenedores:** Crear estructura de carpetas (`src/`, `data/corpus/`, `eval/`, `tests/`, `docs/adr/`, `logs/`), `requirements.txt`, `.env.example`, `.gitignore`, `Dockerfile`, `docker-compose.yml` y `README.md` inicial. **[COMPLETADO]** Archivos: `src/__init__.py`, `src/config.py` (configuración inmutable + `require_secrets()`), `requirements.txt`, `.env.example`, `.gitignore`, `.dockerignore`, `Dockerfile` (torch CPU, modelo pre-descargado, usuario no-root), `docker-compose.yml`, `README.md`, carpetas con `.gitkeep` (incl. `data/chroma_db/`). Verificado: `py_compile`, import de `src.config`, `docker compose config`, resolución de dependencias py3.11/Linux.
 - [x] **Fase 2 — Herramienta de Cálculo Propia:** Implementar y documentar `src/calculator.py` (disponibilidad serie, paralelo, $k$-de-$n$ y downtime) + pruebas unitarias en `tests/test_calculator.py` ejecutadas con `pytest`. **[COMPLETADO]** Archivos: `src/calculator.py` (funciones puras + `execute()` que nunca lanza excepciones y devuelve `CalculationResult` inmutable; operaciones `serie`, `paralelo`, `k_de_n`, `downtime` por disponibilidad o por nueves), `tests/test_calculator.py` (63 pruebas, 100 % de cobertura), `pytest.ini`, `requirements.txt` (+`pytest-cov`), `README.md`, `docs/GUIA_SUSTENTACION.md` (nuevo, secciones Fase 1 y 2). Verificado: `pytest` → 63 passed.
-- [ ] **Fase 3 — Sistema RAG Verificable:** Implementar y documentar `src/rag.py` (ingesta de PDFs/Markdown con metadatos de archivo y página, chunking, embeddings `all-MiniLM-L6-v2` y búsqueda top-$k$ en ChromaDB) + documentos base iniciales en `data/corpus/` y `data/corpus/FUENTES.md`.
+- [x] **Fase 3 — Sistema RAG Verificable:** Implementar y documentar `src/rag.py` (ingesta de PDFs/Markdown con metadatos de archivo y página, chunking, embeddings `all-MiniLM-L6-v2` y búsqueda top-$k$ en ChromaDB) + documentos base iniciales en `data/corpus/` y `data/corpus/FUENTES.md`. **[COMPLETADO]** Archivos:
+  - `src/rag.py`: lectura PDF por página, MD por sección `##` y TXT; chunking de 800/150 dentro de cada sección; metadatos `source`/`page`/`title`/`chunk_index`/`doc_type`; IDs SHA-1 deterministas; ChromaDB coseno; `RagIndex.search()`, `format_context()` y CLI `ingest`/`search`.
+  - Corpus en `data/corpus/`: 7 documentos de síntesis (`atributos_calidad_y_tacticas`, `disponibilidad_y_slas`, `vistas_4mas1_y_c4`, `principios_solid_y_ddd`, `estilos_arquitectonicos`, `patrones_sistemas_distribuidos`, `tradeoffs_y_atam`), 3 ADRs en `adr_dominio/` (D01 monolito modular, D02 saga orquestada, D03 circuit breaker) y `FUENTES.md` con 24 referencias.
+  - `tests/test_rag.py`: 30 pruebas, incluida la integración con el modelo real y un PDF sintético. Además se actualizaron `pytest.ini` (marcador `integration`), `README.md` y `docs/GUIA_SUSTENTACION.md`.
+  - Verificado: `pytest` → 93 passed (calculator 100 %, rag 91 %); ingesta → 94 fragmentos de 66 secciones en 10 archivos; prueba preliminar top-4 → 12/14 (86 %).
 - [ ] **Fase 4 — Motor de Decisión, Few-Shot Dinámico y Bot Telegram:** Implementar `src/router.py` (clasificador JSON, selector de *few-shot*, enrutador explícito `if/elif`, generador con citación estricta y logger JSONL) + `src/bot.py` (Telegram Long Polling con acción `typing`).
 - [ ] **Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación:** Generar `data/examples.json` (100 entradas reales de Arquitectura de Software: 25 por categoría), `eval/eval_rag_dataset.json` (18 preguntas), `eval/eval_compare_dataset.json` (10 preguntas nuevas sin fuga de datos) y los scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`.
 - [ ] **Fase 6 — Consolidación de Documentación y ADRs:** Redactar `docs/adr/ADR-001-seleccion-modelo-y-fewshot.md`, `docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md`, `docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md`, `docs/GUIA_SUSTENTACION.md`, `docs/TRAZAS_EVIDENCIA.md` y actualizar `README.md` final.
 
 ### Checklist Final de Entregables Académicos
 - [ ] Repositorio limpio sin credenciales (`.env.example` y `.gitignore` activos). *(Base lista en Fase 1; se confirma al cierre.)*
-- [ ] Corpus del RAG con al menos 2-3 ADRs propios del dominio + `FUENTES.md` con referencias completas.
+- [x] Corpus del RAG con al menos 2-3 ADRs propios del dominio + `FUENTES.md` con referencias completas. **[COMPLETADO]** 3 ADRs en `data/corpus/adr_dominio/` + `data/corpus/FUENTES.md` (24 referencias).
 - [ ] Banco `data/examples.json` con >= 100 entradas organizadas en las 4 categorías.
 - [ ] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$.
 - [ ] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos.

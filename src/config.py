@@ -66,6 +66,7 @@ class Settings:
         rag_top_k: Número de fragmentos a recuperar por consulta (k = 4).
         examples_path: Ruta del banco de ejemplos few-shot.
         fewshot_n: Número de ejemplos few-shot a inyectar (N = 3).
+        fewshot_mode: Criterio de selección: "categoria" (por defecto), "coseno" o "ninguno".
         traces_path: Archivo JSONL donde se registran las trazas.
         log_level: Nivel de logging de Python (INFO, DEBUG, ...).
     """
@@ -81,6 +82,7 @@ class Settings:
     rag_top_k: int
     examples_path: Path
     fewshot_n: int
+    fewshot_mode: str
     traces_path: Path
     log_level: str
 
@@ -127,6 +129,7 @@ def load_settings() -> Settings:
         rag_top_k=_get_int("RAG_TOP_K", 4),
         examples_path=Path(os.getenv("EXAMPLES_PATH", "./data/examples.json")),
         fewshot_n=_get_int("FEWSHOT_N", 3),
+        fewshot_mode=os.getenv("FEWSHOT_MODE", "categoria").strip().lower(),
         traces_path=Path(os.getenv("TRACES_PATH", "./logs/traces.jsonl")),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
     )

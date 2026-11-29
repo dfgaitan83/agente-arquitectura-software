@@ -395,6 +395,13 @@ class RagIndex:
         )
         return vectors.tolist()
 
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """
+        Embeddings públicos con el mismo modelo del índice. Los usa el selector
+        few-shot en modo "coseno" para no cargar un segundo modelo en memoria.
+        """
+        return self._embed(texts)
+
     def count(self) -> int:
         """Número de fragmentos indexados actualmente."""
         return self._collection.count()

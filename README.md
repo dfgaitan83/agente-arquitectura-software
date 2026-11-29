@@ -9,7 +9,7 @@ git clone https://github.com/dfgaitan83/agente-arquitectura-software.git
 cd agente-arquitectura-software
 ```
 
-> **Estado:** Fases 1, 2 y 3 completadas (infraestructura, herramienta de cálculo y RAG). Los módulos `router` y `bot` se implementan en la Fase 4.
+> **Estado:** Fases 1 a 4 completadas (infraestructura, herramienta de cálculo, RAG, motor de decisión y bot de Telegram). Falta el banco de 100 ejemplos few-shot y la evaluación (Fase 5); sin él, el agente funciona sin ejemplos.
 
 ---
 
@@ -58,12 +58,17 @@ Mensaje Telegram
 │   ├── __init__.py
 │   ├── config.py         # Configuración centralizada e inmutable (lee .env)
 │   ├── calculator.py     # Herramienta propia: disponibilidad serie/paralelo/k-de-n y downtime
-│   └── rag.py            # RAG: lectura PDF/MD/TXT, chunking, embeddings, ChromaDB, búsqueda top-k
+│   ├── rag.py            # RAG: lectura PDF/MD/TXT, chunking, embeddings, ChromaDB, búsqueda top-k
+│   ├── prompts.py        # Textos de los prompts (clasificador, generador, directo) y categorías
+│   ├── fewshot.py        # Etapa 3: carga del banco y selección dinámica de ejemplos
+│   ├── traces.py         # Etapa 5: trazas JSONL en logs/traces.jsonl
+│   ├── router.py         # Motor de decisión: clasificar → enrutar (if/elif) → few-shot → generar → trazar
+│   └── bot.py            # Telegram Long Polling con acción "typing" y límite de tasa
 ├── data/
 │   ├── corpus/           # 7 documentos de síntesis + adr_dominio/ (3 ADRs) + FUENTES.md
 │   └── chroma_db/        # Base vectorial persistente (generada, no versionada)
 ├── eval/                 # Datasets y scripts de evaluación (Fase 5)
-├── tests/                # pytest: test_calculator.py, test_rag.py
+├── tests/                # pytest: calculator, rag, router, fewshot, traces, bot, config
 ├── docs/adr/             # Architecture Decision Records del agente (Fase 6)
 ├── logs/                 # Trazas traces.jsonl (generadas, no versionadas)
 ├── docs/GUIA_SUSTENTACION.md  # Guía para explicar el código en la sustentación
@@ -94,6 +99,7 @@ cp .env.example .env
 | `RAG_TOP_K` | Fragmentos recuperados | `4` |
 | `EXAMPLES_PATH` | Banco few-shot | `./data/examples.json` |
 | `FEWSHOT_N` | Ejemplos inyectados | `3` |
+| `FEWSHOT_MODE` | `categoria` \| `coseno` \| `ninguno` | `categoria` |
 | `TRACES_PATH` | Archivo de trazas | `./logs/traces.jsonl` |
 | `LOG_LEVEL` | Nivel de logging | `INFO` |
 
@@ -154,13 +160,53 @@ En Docker: `docker compose run --rm agente python -m src.rag ingest`. El índice
 
 **Verificación preliminar.** Con 14 preguntas de prueba, el documento y la sección esperados aparecen en el top-4 en 12 de ellas (86 %). Los 2 fallos se deben a que MiniLM está entrenado sobre todo en inglés: distingue peor secciones muy parecidas en español. La evaluación formal (18 preguntas, Hit Rate @ k=4) se hace en la Fase 5.
 
+## Motor de decisión (`src/router.py`)
+
+`Agent.answer(query, user_id)` ejecuta las 5 etapas y **nunca lanza excepciones**:
+
+| Etapa | Implementación |
+|-------|----------------|
+| 1. Clasificación | `classify()` llama a `deepseek-chat` con `temperature=0` y `response_format=json_object`, y devuelve `{"categoria", "operacion", "parametros", "razon"}`. `parse_classification()` valida el JSON. Si el JSON es inválido, la categoría no existe o la API falla, usa `conceptual` como respaldo, para que la respuesta siga anclada al RAG. |
+| 2. Enrutamiento | `if category == "calculo"` → `calculator.execute()` · `elif category in RAG_CATEGORIES` → `rag.search(top_k=4)` · `elif category == "directo"` → sin RAG ni herramienta. |
+| 3. Few-shot | `FewShotSelector.select()` filtra los ejemplos de la **misma categoría**, los ordena por solapamiento léxico (Jaccard) y toma 3. Modos alternativos: `coseno` (embeddings) y `ninguno` (línea base). |
+| 4. Generación | Mensajes `[system, (ejemplo usuario, ejemplo asistente) × 3, contexto + pregunta]` a `deepseek-chat` con `temperature=0.3`. El system prompt exige citar `[Fuente: archivo, sección]`, usar los números exactos de la herramienta y decir "El corpus no cubre este punto" en vez de inventar. |
+| 5. Traza | `TraceLogger` añade una línea a `logs/traces.jsonl` con `timestamp`, `user_id`, `query`, `category`, `route_taken`, `tool_input_output`, `fewshot_example_ids`, `rag_sources`, `response`, `latency_seconds`, además de `classifier` y `error`. |
+
+Manejo de errores:
+- Si falla el LLM generador, el usuario recibe un mensaje amable y el error queda en la traza.
+- Si falla el RAG, el agente sigue sin contexto.
+- Las entradas vacías o de más de 2000 caracteres se rechazan sin llamar a la API.
+
+```bash
+python -m src.router "¿Cuáles son los estados del patrón Circuit Breaker?"   # respuesta + traza, sin Telegram
+```
+
+## Bot de Telegram (`src/bot.py`)
+
+- **Long polling** (`run_polling`): no necesita dominio, IP pública ni HTTPS.
+- **Indicador "escribiendo...".** El pipeline corre en un hilo (`asyncio.to_thread`) mientras una tarea reenvía `ChatAction.TYPING` cada 4 s.
+- **Comandos.** `/start`, `/ayuda` y `/help` muestran la presentación; cualquier otro texto va al agente.
+- **Protecciones:**
+  - límite de 8 mensajes por usuario por minuto;
+  - división de respuestas largas en partes de 4096 caracteres;
+  - manejador global de errores;
+  - logger `httpx` en WARNING, para no imprimir el token del bot.
+- **Primer arranque.** Si la base vectorial está vacía, `build_agent()` indexa el corpus automáticamente.
+
+```bash
+python -m src.bot             # local
+docker compose up -d          # producción (VM Azure)
+```
+
 ## Pruebas
 
 ```bash
-pytest -v                                   # 93 pruebas (calculadora + RAG)
-pytest -m "not integration"                 # solo unitarias, sin cargar el modelo
-pytest --cov=src --cov-report=term-missing  # calculator 100 %, rag 91 % (solo falta la CLI)
+pytest -v                                   # 171 pruebas
+pytest -m "not integration"                 # solo unitarias, sin cargar el modelo (~5 s)
+pytest --cov=src --cov-report=term-missing  # cobertura total 91 %
 ```
+
+Las pruebas del router **no llaman a DeepSeek**: `FakeLLM` devuelve respuestas programadas y registra cada llamada (temperatura, modo JSON y prompt exacto), y `FakeRetriever` reemplaza a ChromaDB. El bot se prueba con `AsyncMock`, sin conectarse a Telegram.
 
 ## Ejecución local (sin Docker)
 
@@ -183,7 +229,7 @@ docker compose logs -f        # Sigue los logs
 docker compose down           # Detiene el servicio
 ```
 
-La imagen ejecuta `python -m src.bot`, que se implementa en la Fase 4. Decisiones de la imagen:
+La imagen ejecuta `python -m src.bot`. Decisiones de la imagen:
 
 - **torch CPU-only.** La VM `Standard_B2s` no tiene GPU, así que no se descargan ~2 GB de CUDA.
 - **Modelo de embeddings pre-descargado en el build.** El contenedor arranca sin depender de Hugging Face.
@@ -200,6 +246,6 @@ La imagen ejecuta `python -m src.bot`, que se implementa en la Fase 4. Decisione
 - [x] Fase 1: infraestructura base y contenedores
 - [x] Fase 2: herramienta de cálculo (`src/calculator.py`) + pruebas
 - [x] Fase 3: sistema RAG (`src/rag.py`) + corpus
-- [ ] Fase 4: router, few-shot dinámico y bot de Telegram
+- [x] Fase 4: router, few-shot dinámico y bot de Telegram
 - [ ] Fase 5: banco de 100 ejemplos y scripts de evaluación
 - [ ] Fase 6: ADRs, guía de sustentación y evidencias

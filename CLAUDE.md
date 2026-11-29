@@ -9,11 +9,12 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 4. **Reporte de cierre por fase:** Al terminar cada fase, muéstrame un resumen corto de 3 líneas con: (a) qué archivos quedaron listos, (b) qué se chuleó en `CLAUDE.md`, y (c) el comando exacto para probarlo o confirmar el paso a la siguiente fase.
 
 ### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
-- **Última fase completada:** Fase 3 — Sistema RAG Verificable (2026-11-29)
-- **Siguiente acción obligatoria:** Ejecutar **Fase 4** (`src/router.py` + `src/bot.py`). Requiere `.env` con credenciales reales para la prueba de extremo a extremo.
-- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 y 2 subidas; Fase 3 sin commit todavía).
+- **Última fase completada:** Fase 4 — Motor de Decisión, Few-Shot Dinámico y Bot Telegram (2026-11-29)
+- **Siguiente acción obligatoria:** Ejecutar **Fase 5** (`data/examples.json` con 100+ ejemplos usando el esquema `{"id", "category", "question", "answer"}` que ya valida `src/fewshot.py`, datasets de evaluación y scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`, que pueden usar `build_agent(fewshot_mode="ninguno")` como línea base).
+- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 3 subidas; Fase 4 sin commit todavía).
+- **Credenciales:** `.env` creado con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` (ignorado por git y por `.dockerignore`).
 - **Entorno local:** `.venv` con Python 3.11.9 (instalado con winget en `%LOCALAPPDATA%\Programs\Python\Python311`). El Python 3.11 de la Microsoft Store está roto y Python 3.13 no tiene wheels de `torch==2.5.1` ni de `chroma-hnswlib`.
-- **Bloqueos / Pendientes del usuario:** (1) Iniciar Docker Desktop y correr `docker compose build` (pendiente desde Fase 1). (2) Crear `.env` con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` antes de la Fase 4.
+- **Bloqueos / Pendientes del usuario:** (1) Iniciar Docker Desktop y correr `docker compose build` (pendiente desde Fase 1). (2) Las credenciales se compartieron en el chat: rotarlas antes de la entrega final (DeepSeek → nueva API key; Telegram → `/revoke` en @BotFather) y actualizar `.env`.
 
 ---
 
@@ -83,7 +84,13 @@ Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas
   - Corpus en `data/corpus/`: 7 documentos de síntesis (`atributos_calidad_y_tacticas`, `disponibilidad_y_slas`, `vistas_4mas1_y_c4`, `principios_solid_y_ddd`, `estilos_arquitectonicos`, `patrones_sistemas_distribuidos`, `tradeoffs_y_atam`), 3 ADRs en `adr_dominio/` (D01 monolito modular, D02 saga orquestada, D03 circuit breaker) y `FUENTES.md` con 24 referencias.
   - `tests/test_rag.py`: 30 pruebas, incluida la integración con el modelo real y un PDF sintético. Además se actualizaron `pytest.ini` (marcador `integration`), `README.md` y `docs/GUIA_SUSTENTACION.md`.
   - Verificado: `pytest` → 93 passed (calculator 100 %, rag 91 %); ingesta → 94 fragmentos de 66 secciones en 10 archivos; prueba preliminar top-4 → 12/14 (86 %).
-- [ ] **Fase 4 — Motor de Decisión, Few-Shot Dinámico y Bot Telegram:** Implementar `src/router.py` (clasificador JSON, selector de *few-shot*, enrutador explícito `if/elif`, generador con citación estricta y logger JSONL) + `src/bot.py` (Telegram Long Polling con acción `typing`).
+- [x] **Fase 4 — Motor de Decisión, Few-Shot Dinámico y Bot Telegram:** Implementar `src/router.py` (clasificador JSON, selector de *few-shot*, enrutador explícito `if/elif`, generador con citación estricta y logger JSONL) + `src/bot.py` (Telegram Long Polling con acción `typing`). **[COMPLETADO]** Archivos:
+  - `src/router.py`: `classify` con temperature=0 y `json_object`; `parse_classification` con respaldo `conceptual`; `Agent.answer` con `if/elif` explícito; `_generate` con few-shot en turnos; `DeepSeekClient`; `build_agent()`; CLI.
+  - `src/prompts.py`, `src/fewshot.py` (modos `categoria`/Jaccard, `coseno` y `ninguno`) y `src/traces.py` (JSONL con lock).
+  - `src/bot.py`: long polling, typing cada 4 s con `asyncio.to_thread`, límite de 8 mensajes/min, división en partes de 4096, `error_handler` y httpx en WARNING para no filtrar el token.
+  - `src/config.py` (+`FEWSHOT_MODE`), `src/rag.py` (+`embed()` público), `.env.example`.
+  - Pruebas: `tests/test_router.py`, `test_fewshot.py`, `test_bot.py`, `test_traces.py`, `test_config.py`, con DeepSeek y Telegram simulados. También se actualizaron `README.md` y `docs/GUIA_SUSTENTACION.md`.
+  - Verificado: `pytest` → 171 passed, 91 % de cobertura; prueba real con DeepSeek de las 4 rutas (RAG/patron, HERRAMIENTA/k_de_n, RAG/tradeoff, DIRECTO), con 4 trazas en `logs/traces.jsonl`; el bot arrancó y se conectó a Telegram ("Application started").
 - [ ] **Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación:** Generar `data/examples.json` (100 entradas reales de Arquitectura de Software: 25 por categoría), `eval/eval_rag_dataset.json` (18 preguntas), `eval/eval_compare_dataset.json` (10 preguntas nuevas sin fuga de datos) y los scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`.
 - [ ] **Fase 6 — Consolidación de Documentación y ADRs:** Redactar `docs/adr/ADR-001-seleccion-modelo-y-fewshot.md`, `docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md`, `docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md`, `docs/GUIA_SUSTENTACION.md`, `docs/TRAZAS_EVIDENCIA.md` y actualizar `README.md` final.
 

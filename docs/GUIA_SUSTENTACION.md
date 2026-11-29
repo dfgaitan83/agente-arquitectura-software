@@ -115,3 +115,76 @@ python -m src.rag ingest
 python -m src.rag search "¿Qué es un punto de sensibilidad en ATAM?" --k 4
 pytest tests/test_rag.py -v
 ```
+
+---
+
+## Fase 4: Motor de decisión y bot de Telegram
+
+### Mapa de archivos (una responsabilidad por archivo)
+
+| Archivo | Etapa | Qué explicar |
+|---------|-------|--------------|
+| `src/prompts.py` | 1 y 4 | Textos de los prompts y tupla `CATEGORIES`. Separarlos del código permite revisar los prompts sin tocar la lógica. |
+| `src/router.py` | 1, 2 y 4 | `classify`, `parse_classification`, `Agent.answer` (el `if/elif`), `_generate` y `DeepSeekClient`. |
+| `src/fewshot.py` | 3 | `load_examples` (validación del banco) y `FewShotSelector.select`. |
+| `src/traces.py` | 5 | `Trace` (dataclass inmutable) y `TraceLogger.write` (JSONL con lock). |
+| `src/bot.py` | Canal | Long polling, typing, límite de tasa, división de mensajes y manejador de errores. |
+
+### Recorrido de `Agent.answer()` (el corazón del agente)
+1. **Validación de entrada.** Una consulta vacía o de más de 2000 caracteres se responde sin llamar a la API y queda en la traza con ruta DIRECTO.
+2. **Etapa 1: `classify()`.**
+   - Usa `temperature=0`, para que la misma pregunta dé siempre la misma categoría, y `json_mode=True`, que envía `response_format={"type": "json_object"}`. DeepSeek exige que la palabra "json" aparezca en el prompt.
+   - `parse_classification()` busca el objeto `{...}` con una regex, lo parsea y valida que la categoría esté en `CATEGORIES`.
+   - Si falla, usa **`conceptual` como respaldo**: es preferible una respuesta anclada al corpus a un "no sé".
+3. **Etapa 3: few-shot.** Se ejecuta antes del enrutamiento porque solo depende de la categoría. `select()` hace tres pasos:
+   - filtra la **misma categoría** (criterio obligatorio);
+   - ordena por **Jaccard** = |palabras comunes| / |palabras totales|, sin tildes ni palabras vacías;
+   - toma los 3 primeros, con desempate por id.
+4. **Etapa 2: el `if / elif`.** Es explícito y explicable línea por línea:
+   - `calculo` → `calculator.execute(operacion, parametros)`. El resultado (incluso un error de validación) se pasa como JSON al generador. **No se consulta el RAG.**
+   - `conceptual / patron / tradeoff` → `self._retriever.search(query, 4)` y luego `format_context()`.
+   - `directo` → prompt corto, sin RAG ni herramienta.
+   - `else` → `AssertionError`. Es inalcanzable, porque el parser solo devuelve categorías válidas, y documenta que todas las ramas están cubiertas.
+5. **Etapa 4: `_generate()`.** Arma `[system, ejemplo-usuario, ejemplo-asistente, … , contexto + pregunta]`.
+   - Los ejemplos van como turnos previos de la conversación: el modelo imita su estructura **sin cambiar sus pesos**. Eso es el few-shot dinámico.
+   - Usa `temperature=0.3`: redacción fluida, pero sin creatividad que invente datos.
+6. **Etapa 5: traza.** Se construye un `Trace` con los 10 campos exigidos, más `classifier` y `error`, y se escribe **antes** de responder en Telegram.
+
+### Por qué inyección de dependencias
+`Agent` recibe `llm`, `retriever`, `selector` y `tracer` como parámetros, y `LLMClient` y `Retriever` son `Protocol`. En producción `build_agent()` entrega DeepSeek y ChromaDB reales; en pytest se entregan `FakeLLM` y `FakeRetriever`. Así **las 171 pruebas no gastan tokens** y verifican exactamente qué prompt, temperatura y modo JSON recibió el modelo.
+
+### Manejo de errores (pregunta segura en la sustentación)
+
+| Falla | Comportamiento |
+|-------|----------------|
+| Clasificador caído o JSON inválido | Categoría `conceptual` con `is_fallback=True` en la traza. |
+| Parámetros de cálculo inválidos (ej. `99.9`) | La herramienta devuelve `ok=False` con el error y el generador le pide al usuario corregir los datos. |
+| RAG caído | Continúa sin contexto; el generador dice que el corpus no cubre el punto y el error queda en la traza. |
+| Generador caído | Mensaje amable fijo (`FALLBACK_ERROR_MESSAGE`) y error en la traza. |
+| Banco few-shot ausente o corrupto | Funciona sin ejemplos (degradación elegante). |
+| Error inesperado en Telegram | `error_handler` lo registra y avisa al usuario; el bot sigue vivo. |
+| Escritura de traza falla | Se registra en el log, pero se responde igual. |
+
+### Bot (`src/bot.py`)
+- **Por qué `asyncio.to_thread`.** El SDK de OpenAI y ChromaDB son bloqueantes. Si corrieran en el bucle de eventos, el bot dejaría de atender a otros usuarios y no podría enviar "escribiendo...".
+- **Por qué reenviar `typing` cada 4 s.** Telegram muestra la acción solo unos 5 s y una respuesta con RAG tarda de 4 a 20 s.
+- **`RateLimiter`.** Ventana deslizante con `deque`: se descartan las marcas de hace más de 60 s y se permiten 8 mensajes. Protege la cuota de DeepSeek.
+- **`logging.getLogger("httpx").setLevel(WARNING)`.** En nivel INFO, httpx imprime `https://api.telegram.org/bot<TOKEN>/getUpdates`, lo que filtraría el token en `docker logs`.
+
+### Verificación real (2026-11-29, DeepSeek en vivo)
+
+| Pregunta | Categoría → ruta | Evidencia |
+|----------|------------------|-----------|
+| Estados del Circuit Breaker | patron → RAG | 4 fragmentos (top: `patrones_sistemas_distribuidos.md`, Sección 4, score 0,66). La respuesta cita archivo y sección. |
+| 3 réplicas de 99,5 % con quórum 2 de 3 | calculo → HERRAMIENTA | El clasificador extrajo `k_de_n {k:2, n:3, availability:0.995}`. Resultado: 0,99992525, 39,29 min/año. |
+| Latencia vs consistencia multirregión | tradeoff → RAG | Cita la Sección 6 (PACELC) y la Sección 7 de `tradeoffs_y_atam.md`. |
+| "Hola, ¿quién ganó el mundial de 2022?" | directo → DIRECTO | Aclara el alcance y sugiere preguntas válidas. |
+
+Ajuste tras la verificación: la respuesta de tradeoff empezaba con "El corpus sí cubre este punto". Se ajustó la regla 3 del prompt del generador: "si sí la contiene, responde directamente".
+
+### Comandos para la demostración
+```bash
+python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"
+pytest tests/test_router.py -v
+python -m src.bot
+```

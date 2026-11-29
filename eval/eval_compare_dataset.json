@@ -1,0 +1,124 @@
+[
+  {
+    "id": "CMP-01",
+    "question": "En la documentación de un sistema de reservas de vuelos, ¿qué vista del modelo 4+1 usarías para mostrar los hilos que procesan los pagos en paralelo y a qué interesados va dirigida?",
+    "expected_category": "conceptual",
+    "expected_answer": "Vista de procesos: concurrencia, procesos e hilos y su comunicación; atiende rendimiento, escalabilidad y tolerancia a fallos; dirigida a integradores.",
+    "expected_sources": [
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 3: Vista de procesos (modelo 4+1)"
+      }
+    ]
+  },
+  {
+    "id": "CMP-02",
+    "question": "Un equipo quiere que su lógica de facturación no dependa de Django ni de PostgreSQL. ¿Qué dice la regla de dependencia de la Arquitectura Limpia al respecto?",
+    "expected_category": "conceptual",
+    "expected_answer": "Las dependencias del código solo apuntan hacia adentro: entidades y casos de uso no conocen frameworks ni base de datos.",
+    "expected_sources": [
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 6: La regla de dependencia de la Arquitectura Limpia"
+      }
+    ]
+  },
+  {
+    "id": "CMP-03",
+    "question": "Una app de streaming tiene un catálogo con unas 50 lecturas por cada escritura y búsquedas por muchos filtros. ¿Tiene sentido aplicar CQRS solo en ese módulo?",
+    "expected_category": "patron",
+    "expected_answer": "Sí: cargas asimétricas y vistas de consulta distintas justifican CQRS en partes específicas; costo: complejidad y consistencia eventual de las proyecciones.",
+    "expected_sources": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 1: CQRS: separación de comandos y consultas"
+      }
+    ]
+  },
+  {
+    "id": "CMP-04",
+    "question": "Estoy reemplazando un ERP heredado de 15 años y no puedo apagarlo de golpe. ¿Qué patrón me permite migrar funcionalidad por funcionalidad?",
+    "expected_category": "patron",
+    "expected_answer": "Strangler Fig: una fachada intercepta peticiones y las redirige gradualmente a la nueva implementación.",
+    "expected_sources": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 7: API Gateway y Strangler Fig"
+      }
+    ]
+  },
+  {
+    "id": "CMP-05",
+    "question": "En una plataforma de reservas de hotel, el servicio de recomendaciones es lento y está agotando los hilos del servicio de reservas. ¿Qué patrón aísla esos recursos?",
+    "expected_category": "patron",
+    "expected_answer": "Bulkhead: pools de hilos o conexiones separados por dependencia; se complementa con timeouts y circuit breaker.",
+    "expected_sources": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 6: Bulkhead (mamparo)"
+      }
+    ]
+  },
+  {
+    "id": "CMP-06",
+    "question": "Para el saldo de las billeteras de una fintech, ¿debo priorizar disponibilidad o consistencia cuando hay una partición de red entre centros de datos?",
+    "expected_category": "tradeoff",
+    "expected_answer": "CAP: durante una partición se elige CP o AP; para saldos el costo de un dato incorrecto es alto, por lo que se prioriza consistencia (CP).",
+    "expected_sources": [
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 5: Teorema CAP"
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 7: Compromisos frecuentes entre atributos de calidad"
+      }
+    ]
+  },
+  {
+    "id": "CMP-07",
+    "question": "Si añado una capa de adaptadores e interfaces a un motor de cotizaciones en tiempo real, ¿qué compromiso estoy asumiendo?",
+    "expected_category": "tradeoff",
+    "expected_answer": "Rendimiento vs modificabilidad: la indirección facilita cambios pero añade llamadas y latencia.",
+    "expected_sources": [
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 7: Compromisos frecuentes entre atributos de calidad"
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 6: Modificabilidad y sus tácticas"
+      }
+    ]
+  },
+  {
+    "id": "CMP-08",
+    "question": "Una startup de 3 desarrolladores quiere usar Kubernetes con 12 microservicios desde el primer día. ¿Qué compromiso hay entre escalabilidad y complejidad operativa?",
+    "expected_category": "tradeoff",
+    "expected_answer": "Escalado independiente a cambio de orquestación, trazas distribuidas, fallos parciales y madurez DevOps; para un equipo pequeño suele convenir un monolito modular primero.",
+    "expected_sources": [
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 7: Compromisos frecuentes entre atributos de calidad"
+      },
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 5: Monolito o microservicios: cuándo elegir cada uno"
+      }
+    ]
+  },
+  {
+    "id": "CMP-09",
+    "question": "Un pipeline de CI depende de un repositorio Git de 99,95 %, un runner de 99,8 % y un registro de imágenes de 99,9 % en serie. ¿Cuál es su disponibilidad y su downtime anual?",
+    "expected_category": "calculo",
+    "expected_answer": "Serie: 0.9995 × 0.998 × 0.999 = 0.996503499; unas 30.63 horas de downtime al año.",
+    "expected_sources": []
+  },
+  {
+    "id": "CMP-10",
+    "question": "Un clúster de etcd de 5 nodos necesita mayoría (3 de 5) y cada nodo tiene 98 % de disponibilidad. ¿Qué disponibilidad tiene el clúster?",
+    "expected_category": "calculo",
+    "expected_answer": "k-de-n con k=3, n=5, a=0.98: 0.9999223808 de disponibilidad (unos 40.8 minutos de downtime al año).",
+    "expected_sources": []
+  }
+]

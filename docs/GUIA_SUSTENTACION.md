@@ -188,3 +188,74 @@ python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en par
 pytest tests/test_router.py -v
 python -m src.bot
 ```
+
+---
+
+## Fase 5: Banco few-shot y evaluación
+
+### Banco `data/examples.json` (100 ejemplos)
+- **Por qué se genera con un script (`data/build_examples.py`).** Escribir a mano 75 citas como "Sección 4: Circuit Breaker (cortocircuito)" es propenso a errores. Los ejemplos usan marcadores (`{D4}`) y el script inserta la etiqueta exacta que produce `src/rag.py`. Un ejemplo con una cita falsa enseñaría al modelo a inventar citas.
+- **Cálculo.** Las 25 respuestas usan la salida real de `execute()`. La prueba `test_calculation_answers_contain_exact_tool_output` recalcula cada una.
+- **Distribución.** 25 ejemplos por categoría técnica. `directo` no tiene ejemplos, porque su prompt es corto y no cita.
+- **Cómo se usa en tiempo de ejecución.** `FewShotSelector` filtra la categoría, ordena por Jaccard y toma 3. Los ejemplos entran como turnos previos `user`/`assistant`.
+
+### Evaluación del RAG (`eval/evaluate_rag.py`)
+- **Métricas.**
+  - **Hit Rate @ 4** = preguntas cuyo documento y sección esperados aparecen en el top-4, divididas entre el total.
+  - **MRR** = promedio de 1/posición. Premia que la sección correcta salga primero.
+- **Aislamiento.** No usa el LLM, así que se mide solo la recuperación.
+- **Resultado.** **14/18 = 77,8 %**, MRR 0,750.
+  - Fallos: RAG-02, RAG-11, RAG-12 y RAG-15.
+  - En RAG-11 y RAG-15 el recuperador trajo la **sección vecina del mismo documento**. El modelo de embeddings (entrenado sobre todo en inglés) distingue mal secciones parecidas en español.
+  - **No se ajustó nada para mejorar este número.** Ajustar el sistema mirando el conjunto de prueba sería sobreajuste. La alternativa (un modelo multilingüe o una búsqueda híbrida por palabras clave) se discute en el ADR-002.
+
+### Comparación con vs. sin few-shot (`eval/compare_fewshot.py`)
+
+**Control de variables (la pregunta más probable del jurado).**
+1. `classify()` se ejecuta **una sola vez** por pregunta.
+2. `Agent.plan_route()` se ejecuta **una sola vez**: los mismos fragmentos RAG o el mismo resultado de la herramienta. Para garantizarlo, el `if/elif` se extrajo de `answer()` a `plan_route()`, que devuelve un `RoutePlan` inmutable.
+3. `Agent.generate(plan, fewshot)` se llama dos veces: con `fewshot=[]` y con los 3 ejemplos. Lo demás es idéntico.
+
+**Cero fuga de datos.**
+- Las 10 preguntas son escenarios concretos (ERP heredado, etcd, fintech, streaming…). Sus temas se **excluyeron** del banco.
+- Antes de gastar tokens, `check_leakage()` compara cada pregunta con las 100 del banco: coincidencia literal, Jaccard (≥ 0,5 = fuga) y coseno de embeddings (≥ 0,90 = reformulación).
+- **El detector encontró una fuga real.** CMP-10 (etcd, quórum 3 de 5) y el ejemplo CAL-018 (clúster de consenso 4 de 7 por mayoría) tenían Jaccard 0,50: la misma pregunta con otros números. Se corrigió **el banco**, no la prueba: CAL-018 pasó a un escenario de capacidad. Máximos finales: Jaccard 0,357 y coseno 0,804.
+
+**Rúbrica.** 5 criterios binarios, tomados de las reglas del system prompt:
+
+| Criterio | Ruta RAG | Ruta HERRAMIENTA |
+|----------|----------|------------------|
+| C1 anclaje | ≥ 1 cita que coincide con un fragmento recuperado | Disponibilidad exacta de la herramienta |
+| C2 fidelidad | 0 citas a secciones no recuperadas | Downtime exacto |
+| C3 fuentes | Línea final `Fuentes:` | Ídem |
+| C4 extensión | Entre 80 y 250 palabras | Ídem |
+| C5 formato | Sin `#`, `**` ni tablas | Ídem |
+
+**Resultados.**
+
+| Corrida | Sin few-shot | Con few-shot |
+|---------|--------------|--------------|
+| v1 (`eval/results/v1_compare_fewshot.md`) | 5,00 | **4,60** |
+| v2 (`eval/results/compare_fewshot.md`) | 5,00 | **5,00** (citas válidas 3,1 frente a 2,8; 162 frente a 178 palabras) |
+
+**Qué falló en v1 y cómo se corrigió (fallo de decisión documentado).**
+1. **Contaminación de citas (CMP-03).** El RAG no recuperó la sección de CQRS. Sin few-shot, el modelo citó lo que tenía. Con few-shot, **copió la cita de CQRS del ejemplo PAT-014**, que no estaba en su contexto.
+   - Corrección: el prefijo `FEWSHOT_USER_PREFIX` en `src/router.py` advierte que las citas del ejemplo pertenecen a otro contexto, y `RAG_USER_TEMPLATE` termina con "cita únicamente archivos y secciones que aparezcan en el CONTEXTO".
+   - En v2, CMP-03 responde "El corpus disponible no cubre este punto" y cita solo lo recuperado.
+2. **El banco contradecía al prompt.** Las respuestas de cálculo tenían de 37 a 63 palabras (el mínimo es 80) y el modelo las imitó.
+   - Corrección: se completaron los ejemplos (supuestos del cálculo, interpretación).
+   - Para que no vuelva a pasar, `tests/test_examples_bank.py` exige que los 100 ejemplos cumplan la rúbrica.
+
+**Conclusión.**
+- Con un system prompt estricto y `deepseek-chat`, el cumplimiento de formato ya está en el techo sin ejemplos.
+- El few-shot aporta más citas por respuesta y más concisión.
+- Su riesgo real es que **un banco de mala calidad empeora las respuestas** (v1).
+- Limitación: con 10 preguntas y una rúbrica de formato, la diferencia de contenido no se mide. Un juez de contenido (humano o LLM) sobre `compare_fewshot_respuestas.md` sería el siguiente paso.
+
+### Comandos para la demostración
+```bash
+python data/build_examples.py
+python -m eval.evaluate_rag
+python -m eval.compare_fewshot --only-leakage
+pytest tests/test_examples_bank.py -q
+```

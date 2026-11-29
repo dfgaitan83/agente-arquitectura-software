@@ -9,7 +9,7 @@ git clone https://github.com/dfgaitan83/agente-arquitectura-software.git
 cd agente-arquitectura-software
 ```
 
-> **Estado:** Fases 1 a 4 completadas (infraestructura, herramienta de cálculo, RAG, motor de decisión y bot de Telegram). Falta el banco de 100 ejemplos few-shot y la evaluación (Fase 5); sin él, el agente funciona sin ejemplos.
+> **Estado:** Fases 1 a 5 completadas (infraestructura, herramienta de cálculo, RAG, motor de decisión, bot de Telegram, banco de 100 ejemplos few-shot y evaluación). Falta la Fase 6: ADRs del agente, guía final y evidencias.
 
 ---
 
@@ -66,8 +66,16 @@ Mensaje Telegram
 │   └── bot.py            # Telegram Long Polling con acción "typing" y límite de tasa
 ├── data/
 │   ├── corpus/           # 7 documentos de síntesis + adr_dominio/ (3 ADRs) + FUENTES.md
+│   ├── examples.json     # Banco few-shot: 100 ejemplos (25 × conceptual/patron/calculo/tradeoff)
+│   ├── build_examples.py # Generador reproducible del banco (citas exactas + números de la calculadora)
 │   └── chroma_db/        # Base vectorial persistente (generada, no versionada)
-├── eval/                 # Datasets y scripts de evaluación (Fase 5)
+├── eval/
+│   ├── eval_rag_dataset.json      # 18 preguntas con documento/sección esperados
+│   ├── eval_compare_dataset.json  # 10 preguntas nuevas (cero fuga respecto al banco)
+│   ├── metrics.py                 # Hit Rate, MRR, rúbrica C1–C5, detector de fuga
+│   ├── evaluate_rag.py            # Hit Rate @ k=4 → results/rag_eval.md
+│   ├── compare_fewshot.py         # Con vs. sin few-shot → results/compare_fewshot.md
+│   └── results/                   # Informes generados (v1_* = corrida previa a la corrección)
 ├── tests/                # pytest: calculator, rag, router, fewshot, traces, bot, config
 ├── docs/adr/             # Architecture Decision Records del agente (Fase 6)
 ├── logs/                 # Trazas traces.jsonl (generadas, no versionadas)
@@ -181,6 +189,54 @@ Manejo de errores:
 python -m src.router "¿Cuáles son los estados del patrón Circuit Breaker?"   # respuesta + traza, sin Telegram
 ```
 
+## Banco few-shot (`data/examples.json`)
+
+El banco tiene 100 ejemplos resueltos, **25 por cada categoría técnica**, con el esquema `{"id", "category", "question", "answer"}`. Los de cálculo añaden `tool_call`. Lo genera `python data/build_examples.py`:
+- Las citas se escriben con marcadores (`{A4}`, `{R3_5}`) que el script reemplaza por la etiqueta **exacta** que produce `src/rag.py`. Una prueba verifica que las 75 respuestas de contenido solo citan secciones que existen.
+- Las 25 respuestas de cálculo se redactan con la salida **real** de `src/calculator.py`.
+- `tests/test_examples_bank.py` exige que cada ejemplo cumpla las reglas del generador: entre 80 y 250 palabras, línea `Fuentes:` y formato Telegram.
+- Quedan excluidos a propósito los temas de las 10 preguntas de comparación, para que no haya fuga de datos.
+
+## Evaluación (Fase 5)
+
+```bash
+python -m eval.evaluate_rag                    # Hit Rate @ 4 (sin LLM, solo recuperación)
+python -m eval.compare_fewshot --only-leakage  # verifica la fuga de datos sin gastar tokens
+python -m eval.compare_fewshot                 # con vs. sin few-shot (DeepSeek real, ~30 llamadas)
+```
+
+### RAG: Hit Rate @ k=4 ([informe](eval/results/rag_eval.md))
+
+Hay acierto si el documento **y** la sección esperados aparecen entre los 4 fragmentos recuperados.
+
+| Métrica | Resultado |
+|---------|-----------|
+| Hit Rate @ 4 | **14/18 = 77,8 %** |
+| MRR @ 4 | 0,750 |
+| Fallos | RAG-02 (redundancia activa/pasiva), RAG-11 (capa anticorrupción → recuperó la sección vecina), RAG-12 (reglas de Vernon), RAG-15 (aislamiento de la saga → recuperó la sección vecina) |
+
+Los fallos se explican porque `all-MiniLM-L6-v2` está entrenado sobre todo en inglés y distingue peor secciones vecinas en español. No se ajustó el sistema al conjunto de prueba.
+
+### Few-shot: con vs. sin ejemplos ([informe](eval/results/compare_fewshot.md), [respuestas](eval/results/compare_fewshot_respuestas.md))
+
+**Diseño.** Se usa la misma clasificación, el mismo system prompt y los mismos fragmentos RAG o el mismo resultado de la herramienta. La **única** variable es la inyección de los 3 ejemplos de la categoría.
+
+**Rúbrica.** Cinco criterios binarios (C1 a C5) derivados de las reglas del generador:
+- C1 anclaje: cita válida o número exacto;
+- C2 fidelidad: sin citas inventadas o con el downtime exacto;
+- C3: línea `Fuentes:`;
+- C4: entre 80 y 250 palabras;
+- C5: formato Telegram.
+
+**Cero fuga.** Antes de gastar tokens se verifica que ninguna pregunta coincida literalmente con el banco, ni tenga Jaccard ≥ 0,5 o coseno ≥ 0,90 contra él.
+
+| Corrida | Sin few-shot | Con few-shot | Observación |
+|---------|--------------|--------------|-------------|
+| v1 (banco original) | 5,00/5 | **4,60/5** | El few-shot **empeoró** el resultado: CMP-03 copió una cita de un ejemplo que no estaba en su contexto, y los ejemplos de cálculo (37–63 palabras) enseñaron a responder por debajo del mínimo de 80. |
+| v2 (banco y prompt corregidos) | 5,00/5 | **5,00/5** | Sin citas inventadas. Con few-shot hay más citas válidas (3,1 frente a 2,8) y respuestas más concisas (162 frente a 178 palabras). |
+
+**Conclusión honesta.** Con un system prompt estricto, el few-shot no mejora el cumplimiento de formato, que ya está en el techo de la rúbrica. Su valor medible está en la densidad de citas y en la concisión, y su riesgo principal es que un banco de baja calidad contamine las respuestas. El detalle está en la [guía de sustentación](docs/GUIA_SUSTENTACION.md).
+
 ## Bot de Telegram (`src/bot.py`)
 
 - **Long polling** (`run_polling`): no necesita dominio, IP pública ni HTTPS.
@@ -201,9 +257,9 @@ docker compose up -d          # producción (VM Azure)
 ## Pruebas
 
 ```bash
-pytest -v                                   # 171 pruebas
+pytest -v                                   # 397 pruebas (incluye validación del banco y métricas)
 pytest -m "not integration"                 # solo unitarias, sin cargar el modelo (~5 s)
-pytest --cov=src --cov-report=term-missing  # cobertura total 91 %
+pytest --cov=src --cov-report=term-missing  # cobertura total 87 % (src + eval)
 ```
 
 Las pruebas del router **no llaman a DeepSeek**: `FakeLLM` devuelve respuestas programadas y registra cada llamada (temperatura, modo JSON y prompt exacto), y `FakeRetriever` reemplaza a ChromaDB. El bot se prueba con `AsyncMock`, sin conectarse a Telegram.
@@ -247,5 +303,5 @@ La imagen ejecuta `python -m src.bot`. Decisiones de la imagen:
 - [x] Fase 2: herramienta de cálculo (`src/calculator.py`) + pruebas
 - [x] Fase 3: sistema RAG (`src/rag.py`) + corpus
 - [x] Fase 4: router, few-shot dinámico y bot de Telegram
-- [ ] Fase 5: banco de 100 ejemplos y scripts de evaluación
+- [x] Fase 5: banco de 100 ejemplos y scripts de evaluación
 - [ ] Fase 6: ADRs, guía de sustentación y evidencias

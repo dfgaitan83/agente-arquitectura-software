@@ -67,6 +67,10 @@ MAX_QUERY_CHARS = 2000         # Validación de entrada: evita prompts gigantes.
 FALLBACK_CATEGORY = CATEGORY_CONCEPTUAL
 
 Message = dict[str, str]
+# Prefijo de cada pregunta de ejemplo. Advierte que las citas del ejemplo pertenecen a OTRO
+# contexto: en la Fase 5 se observó que el modelo copiaba la cita de un ejemplo (ver GUIA).
+FEWSHOT_USER_PREFIX = ("(Ejemplo resuelto: imita su estructura y estilo; sus citas corresponden a otro "
+                       "contexto y NO deben reutilizarse)")
 
 
 # ---------------------------------------------------------------------------
@@ -240,7 +244,7 @@ def build_fewshot_messages(examples: Sequence[Example]) -> list[Message]:
     """
     messages: list[Message] = []
     for example in examples:
-        messages.append({"role": "user", "content": f"(Ejemplo resuelto) {example.question}"})
+        messages.append({"role": "user", "content": f"{FEWSHOT_USER_PREFIX} {example.question}"})
         messages.append({"role": "assistant", "content": example.answer})
     return messages
 
@@ -251,6 +255,25 @@ class AgentResponse:
 
     text: str
     trace: Trace
+
+
+@dataclass(frozen=True)
+class RoutePlan:
+    """
+    Resultado de la Etapa 2: todo lo necesario para generar, ya decidido.
+
+    Separarlo de la generación permite que ``eval/compare_fewshot.py`` genere dos
+    veces (con y sin few-shot) a partir del MISMO plan: mismo prompt y mismos
+    fragmentos RAG, sin repetir la búsqueda.
+    """
+
+    route: str
+    system_prompt: str
+    user_content: str
+    max_tokens: int
+    tool_io: dict[str, Any] | None = None
+    chunks: tuple[RetrievedChunk, ...] = ()
+    error: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -288,8 +311,7 @@ class Agent:
         """
         started = time.perf_counter()
         query = (query or "").strip()
-        tool_io: dict[str, Any] | None = None
-        chunks: list[RetrievedChunk] = []
+        plan: RoutePlan | None = None
         examples: list[Example] = []
         error: str | None = None
 
@@ -309,33 +331,15 @@ class Agent:
 
             # ---- Etapa 3: few-shot dinámico de la misma categoría -----------
             examples = self._selector.select(query, category, self._fewshot_n)
-            fewshot = build_fewshot_messages(examples)
 
-            # ---- Etapa 2: enrutamiento explícito ----------------------------
-            if category == CATEGORY_CALCULATION:
-                route = ROUTE_TOOL
-                result = calculator.execute(classification.operation or "", classification.params)
-                tool_io = result.to_dict()
-                user_content = TOOL_USER_TEMPLATE.format(
-                    tool_result=json.dumps(tool_io, ensure_ascii=False), query=query
-                )
-                system_prompt, max_tokens = GENERATOR_SYSTEM_PROMPT, GENERATOR_MAX_TOKENS
-            elif category in RAG_CATEGORIES:
-                route = ROUTE_RAG
-                chunks, error = self._retrieve(query)
-                user_content = RAG_USER_TEMPLATE.format(context=format_context(chunks), query=query)
-                system_prompt, max_tokens = GENERATOR_SYSTEM_PROMPT, GENERATOR_MAX_TOKENS
-            elif category == CATEGORY_DIRECT:
-                route = ROUTE_DIRECT
-                user_content = query
-                system_prompt, max_tokens = DIRECT_SYSTEM_PROMPT, DIRECT_MAX_TOKENS
-            else:  # Inalcanzable: parse_classification solo devuelve categorías válidas.
-                raise AssertionError(f"Categoría no enrutada: {category}")
+            # ---- Etapa 2: enrutamiento explícito (if / elif) ----------------
+            plan = self.plan_route(query, classification)
+            route, error = plan.route, plan.error
 
             # ---- Etapa 4: generación ----------------------------------------
-            text, generation_error = self._generate(system_prompt, fewshot, user_content, max_tokens)
+            text, generation_error = self.generate(plan, build_fewshot_messages(examples))
             if generation_error:
-                error = generation_error
+                error = "; ".join(e for e in (error, generation_error) if e)
                 text = FALLBACK_DIRECT_MESSAGE if route == ROUTE_DIRECT else FALLBACK_ERROR_MESSAGE
 
         # ---- Etapa 5: traza ------------------------------------------------
@@ -345,9 +349,9 @@ class Agent:
             query=query,
             category=classification.category,
             route_taken=route,
-            tool_input_output=tool_io,
+            tool_input_output=plan.tool_io if plan else None,
             fewshot_example_ids=[e.id for e in examples],
-            rag_sources=[c.to_trace() for c in chunks],
+            rag_sources=[c.to_trace() for c in plan.chunks] if plan else [],
             response=text,
             latency_seconds=round(time.perf_counter() - started, 3),
             classifier=classification.to_trace(),
@@ -355,6 +359,43 @@ class Agent:
         )
         self._tracer.write(trace)
         return AgentResponse(text=text, trace=trace)
+
+    def plan_route(self, query: str, classification: Classification) -> RoutePlan:
+        """
+        Etapa 2: ENRUTAMIENTO EXPLÍCITO. Decide la ruta con un ``if / elif`` y
+        prepara el contexto (resultado de la herramienta o fragmentos del RAG).
+
+        Args:
+            query: Pregunta del usuario (ya validada).
+            classification: Resultado de la Etapa 1.
+
+        Returns:
+            ``RoutePlan`` inmutable listo para la Etapa 4.
+        """
+        category = classification.category
+        if category == CATEGORY_CALCULATION:
+            # Ruta HERRAMIENTA: cálculo exacto; NO se consulta el RAG.
+            tool_io = calculator.execute(classification.operation or "", classification.params).to_dict()
+            user_content = TOOL_USER_TEMPLATE.format(
+                tool_result=json.dumps(tool_io, ensure_ascii=False), query=query
+            )
+            return RoutePlan(ROUTE_TOOL, GENERATOR_SYSTEM_PROMPT, user_content, GENERATOR_MAX_TOKENS,
+                             tool_io=tool_io)
+        elif category in RAG_CATEGORIES:
+            # Ruta RAG: top-k fragmentos con fuente y página/sección.
+            chunks, error = self._retrieve(query)
+            user_content = RAG_USER_TEMPLATE.format(context=format_context(chunks), query=query)
+            return RoutePlan(ROUTE_RAG, GENERATOR_SYSTEM_PROMPT, user_content, GENERATOR_MAX_TOKENS,
+                             chunks=tuple(chunks), error=error)
+        elif category == CATEGORY_DIRECT:
+            # Ruta DIRECTO: respuesta breve, sin RAG ni herramienta.
+            return RoutePlan(ROUTE_DIRECT, DIRECT_SYSTEM_PROMPT, query, DIRECT_MAX_TOKENS)
+        else:  # Inalcanzable: parse_classification solo devuelve categorías válidas.
+            raise AssertionError(f"Categoría no enrutada: {category}")
+
+    def generate(self, plan: RoutePlan, fewshot: list[Message]) -> tuple[str, str | None]:
+        """Etapa 4 a partir de un plan ya decidido (la usan answer() y la evaluación)."""
+        return self._generate(plan.system_prompt, fewshot, plan.user_content, plan.max_tokens)
 
     def _retrieve(self, query: str) -> tuple[list[RetrievedChunk], str | None]:
         """Consulta el RAG; si falla, continúa sin contexto y devuelve el error."""

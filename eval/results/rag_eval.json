@@ -1,0 +1,608 @@
+[
+  {
+    "id": "RAG-01",
+    "question": "¿Cuáles son las seis partes de un escenario de atributo de calidad?",
+    "expected": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 2: Escenarios de atributos de calidad"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 2: Escenarios de atributos de calidad",
+        "score": 0.6859
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 4: Los pasos del ATAM",
+        "score": 0.6721
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 1: Qué es un atributo de calidad",
+        "score": 0.6619
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 4: Los pasos del ATAM",
+        "score": 0.6418
+      }
+    ]
+  },
+  {
+    "id": "RAG-02",
+    "question": "¿Qué diferencia hay entre redundancia activa y redundancia pasiva?",
+    "expected": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 4: Tácticas de disponibilidad"
+      }
+    ],
+    "rank": null,
+    "retrieved": [
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 6: Disponibilidad frente a costo",
+        "score": 0.6091
+      },
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 2: Contexto",
+        "score": 0.5767
+      },
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 4: Alternativas consideradas",
+        "score": 0.564
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 7: Compromisos frecuentes entre atributos de calidad",
+        "score": 0.5595
+      }
+    ]
+  },
+  {
+    "id": "RAG-03",
+    "question": "¿Qué tácticas sirven para gestionar recursos y mejorar el rendimiento?",
+    "expected": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 5: Rendimiento y sus tácticas"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 5: Rendimiento y sus tácticas",
+        "score": 0.7802
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 5: Rendimiento y sus tácticas",
+        "score": 0.6458
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 6: Modificabilidad y sus tácticas",
+        "score": 0.5983
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.5896
+      }
+    ]
+  },
+  {
+    "id": "RAG-04",
+    "question": "¿Qué significa diferir el enlace como táctica de modificabilidad?",
+    "expected": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 6: Modificabilidad y sus tácticas"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 6: Modificabilidad y sus tácticas",
+        "score": 0.7349
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 6: Modificabilidad y sus tácticas",
+        "score": 0.6754
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 5: Rendimiento y sus tácticas",
+        "score": 0.6375
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 4: Los pasos del ATAM",
+        "score": 0.5653
+      }
+    ]
+  },
+  {
+    "id": "RAG-05",
+    "question": "¿Cómo se calcula la disponibilidad a partir del MTBF y el MTTR?",
+    "expected": [
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 2: MTBF, MTTR y disponibilidad en estado estacionario"
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 3: Disponibilidad"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 3: Disponibilidad",
+        "score": 0.7799
+      },
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 2: MTBF, MTTR y disponibilidad en estado estacionario",
+        "score": 0.7008
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 3: Disponibilidad",
+        "score": 0.6685
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 4: Los pasos del ATAM",
+        "score": 0.5126
+      }
+    ]
+  },
+  {
+    "id": "RAG-06",
+    "question": "¿Qué pasa cuando un equipo agota su presupuesto de errores?",
+    "expected": [
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 5: Presupuesto de errores (error budget)"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 5: Presupuesto de errores (error budget)",
+        "score": 0.6373
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 2: Escenarios de atributos de calidad",
+        "score": 0.5415
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.5192
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 6: PACELC: latencia frente a consistencia",
+        "score": 0.5124
+      }
+    ]
+  },
+  {
+    "id": "RAG-07",
+    "question": "¿Por qué el SLA suele ser menos estricto que el SLO?",
+    "expected": [
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 4: SLI, SLO y SLA"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "disponibilidad_y_slas.md",
+        "page": "Sección 4: SLI, SLO y SLA",
+        "score": 0.5829
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 3: Puntos de sensibilidad y puntos de compromiso",
+        "score": 0.5058
+      },
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 1: Principio de responsabilidad única (SRP)",
+        "score": 0.4973
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.4952
+      }
+    ]
+  },
+  {
+    "id": "RAG-08",
+    "question": "¿Qué describe la vista física del modelo 4+1 y a quién va dirigida?",
+    "expected": [
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 5: Vista física (modelo 4+1)"
+      }
+    ],
+    "rank": 2,
+    "retrieved": [
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 2: Vista lógica (modelo 4+1)",
+        "score": 0.6331
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 5: Vista física (modelo 4+1)",
+        "score": 0.6204
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 7: Modelo C4: cuatro niveles de abstracción",
+        "score": 0.573
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 6: Vista de escenarios: el \"+1\"",
+        "score": 0.5596
+      }
+    ]
+  },
+  {
+    "id": "RAG-09",
+    "question": "En el modelo C4, ¿qué es un contenedor?",
+    "expected": [
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 7: Modelo C4: cuatro niveles de abstracción"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 7: Modelo C4: cuatro niveles de abstracción",
+        "score": 0.6894
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 8: Diagramas complementarios de C4 y comparación con 4+1",
+        "score": 0.6234
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 7: Modelo C4: cuatro niveles de abstracción",
+        "score": 0.6178
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 2: Vista lógica (modelo 4+1)",
+        "score": 0.5846
+      }
+    ]
+  },
+  {
+    "id": "RAG-10",
+    "question": "¿Qué establece el principio de inversión de dependencias?",
+    "expected": [
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 5: Principio de inversión de dependencias (DIP)"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 5: Principio de inversión de dependencias (DIP)",
+        "score": 0.7204
+      },
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 2: Principio abierto/cerrado (OCP)",
+        "score": 0.4881
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.4843
+      },
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 3: Principio de sustitución de Liskov (LSP)",
+        "score": 0.4809
+      }
+    ]
+  },
+  {
+    "id": "RAG-11",
+    "question": "¿Para qué sirve una capa anticorrupción en DDD?",
+    "expected": [
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 8: Mapa de contextos"
+      }
+    ],
+    "rank": null,
+    "retrieved": [
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 9: DDD táctico: entidades, objetos de valor y agregados",
+        "score": 0.5342
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 5: Teorema CAP",
+        "score": 0.489
+      },
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 9: DDD táctico: entidades, objetos de valor y agregados",
+        "score": 0.4875
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 2: Contexto",
+        "score": 0.4685
+      }
+    ]
+  },
+  {
+    "id": "RAG-12",
+    "question": "¿Qué reglas recomienda Vernon para diseñar agregados?",
+    "expected": [
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 9: DDD táctico: entidades, objetos de valor y agregados"
+      }
+    ],
+    "rank": null,
+    "retrieved": [
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 4: Alternativas consideradas",
+        "score": 0.6019
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.5529
+      },
+      {
+        "source": "adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md",
+        "page": "Sección 3: Decisión",
+        "score": 0.548
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.533
+      }
+    ]
+  },
+  {
+    "id": "RAG-13",
+    "question": "¿Qué son los adaptadores primarios y secundarios en la arquitectura hexagonal?",
+    "expected": [
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)",
+        "score": 0.686
+      },
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)",
+        "score": 0.6386
+      },
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 1: Arquitectura en capas (Layered)",
+        "score": 0.4586
+      },
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 3: Monolito modular",
+        "score": 0.4552
+      }
+    ]
+  },
+  {
+    "id": "RAG-14",
+    "question": "¿En qué se diferencia la topología broker de la topología mediator en event-driven?",
+    "expected": [
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)",
+        "score": 0.5974
+      },
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)",
+        "score": 0.4781
+      },
+      {
+        "source": "estilos_arquitectonicos.md",
+        "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)",
+        "score": 0.4685
+      },
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 3: Saga: coreografía frente a orquestación",
+        "score": 0.427
+      }
+    ]
+  },
+  {
+    "id": "RAG-15",
+    "question": "¿Por qué una saga no tiene aislamiento y cómo se mitiga?",
+    "expected": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 2: Saga: transacciones distribuidas con compensaciones"
+      }
+    ],
+    "rank": null,
+    "retrieved": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 3: Saga: coreografía frente a orquestación",
+        "score": 0.46
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 4: Los pasos del ATAM",
+        "score": 0.4599
+      },
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 3: Saga: coreografía frente a orquestación",
+        "score": 0.4578
+      },
+      {
+        "source": "atributos_calidad_y_tacticas.md",
+        "page": "Sección 1: Qué es un atributo de calidad",
+        "score": 0.4484
+      }
+    ]
+  },
+  {
+    "id": "RAG-16",
+    "question": "¿Qué ocurre en el estado semiabierto de un circuit breaker?",
+    "expected": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 4: Circuit Breaker (cortocircuito)"
+      },
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 3: Decisión"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 4: Circuit Breaker (cortocircuito)",
+        "score": 0.7669
+      },
+      {
+        "source": "patrones_sistemas_distribuidos.md",
+        "page": "Sección 4: Circuit Breaker (cortocircuito)",
+        "score": 0.745
+      },
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 3: Decisión",
+        "score": 0.5191
+      },
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.5109
+      }
+    ]
+  },
+  {
+    "id": "RAG-17",
+    "question": "¿Qué es un punto de compromiso (tradeoff point) en el ATAM?",
+    "expected": [
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 3: Puntos de sensibilidad y puntos de compromiso"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 3: Puntos de sensibilidad y puntos de compromiso",
+        "score": 0.6313
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 2: ATAM: propósito y resultados",
+        "score": 0.5981
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 3: Puntos de sensibilidad y puntos de compromiso",
+        "score": 0.591
+      },
+      {
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 1: Todo en arquitectura es un compromiso",
+        "score": 0.5714
+      }
+    ]
+  },
+  {
+    "id": "RAG-18",
+    "question": "¿Por qué PedidosUni descartó el commit en dos fases para el flujo de pedidos?",
+    "expected": [
+      {
+        "source": "adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md",
+        "page": "Sección 4: Alternativas consideradas"
+      },
+      {
+        "source": "adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md",
+        "page": "Sección 2: Contexto"
+      }
+    ],
+    "rank": 1,
+    "retrieved": [
+      {
+        "source": "adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md",
+        "page": "Sección 2: Contexto",
+        "score": 0.5842
+      },
+      {
+        "source": "adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md",
+        "page": "Sección 3: Decisión",
+        "score": 0.5491
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 2: Contexto",
+        "score": 0.5383
+      },
+      {
+        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
+        "page": "Sección 2: Contexto",
+        "score": 0.5117
+      }
+    ]
+  }
+]

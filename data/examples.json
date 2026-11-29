@@ -1,0 +1,816 @@
+[
+  {
+    "id": "CON-001",
+    "category": "conceptual",
+    "question": "¿Qué es un atributo de calidad y en qué se diferencia de la funcionalidad?",
+    "answer": "Un atributo de calidad es una propiedad medible o comprobable que indica qué tan bien el sistema satisface a sus interesados, más allá de la funcionalidad básica [Fuente: atributos_calidad_y_tacticas.md, Sección 1: Qué es un atributo de calidad].\n\n- La funcionalidad describe lo que el sistema hace.\n- Los atributos de calidad describen qué tan bien lo hace: disponibilidad, rendimiento, modificabilidad, seguridad, entre otros [Fuente: atributos_calidad_y_tacticas.md, Sección 1: Qué es un atributo de calidad].\n\nLa arquitectura es la principal responsable de estos atributos: dos sistemas con la misma funcionalidad pueden tener arquitecturas muy distintas según los atributos que prioricen [Fuente: atributos_calidad_y_tacticas.md, Sección 1: Qué es un atributo de calidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-002",
+    "category": "conceptual",
+    "question": "¿Cuáles son las partes de un escenario de atributo de calidad?",
+    "answer": "Un escenario de atributo de calidad tiene seis partes [Fuente: atributos_calidad_y_tacticas.md, Sección 2: Escenarios de atributos de calidad]:\n\n- Fuente del estímulo: quién lo genera (usuario, atacante, componente).\n- Estímulo: la condición que llega (petición, fallo, ataque, cambio).\n- Artefacto: la parte del sistema afectada.\n- Entorno: las condiciones (operación normal, sobrecarga, modo degradado).\n- Respuesta: lo que hace el sistema.\n- Medida de la respuesta: el valor cuantificable que permite verificar el requisito.\n\nSin la medida de la respuesta, el requisito no es verificable [Fuente: atributos_calidad_y_tacticas.md, Sección 2: Escenarios de atributos de calidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-003",
+    "category": "conceptual",
+    "question": "¿Por qué \"el sistema debe ser rápido\" no sirve como requisito de calidad?",
+    "answer": "Porque no es medible: un requisito de calidad debe expresarse como un escenario con una medida de la respuesta cuantificable [Fuente: atributos_calidad_y_tacticas.md, Sección 2: Escenarios de atributos de calidad].\n\nUna versión verificable sería: \"ante 500 peticiones por segundo en operación normal, el 99 % de las respuestas se entrega en menos de 300 ms\". Ahí aparecen el estímulo, el entorno y la medida, como la latencia en un percentil [Fuente: atributos_calidad_y_tacticas.md, Sección 2: Escenarios de atributos de calidad]. El rendimiento se caracteriza justamente con medidas como latencia, percentiles y throughput [Fuente: atributos_calidad_y_tacticas.md, Sección 5: Rendimiento y sus tácticas].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-004",
+    "category": "conceptual",
+    "question": "¿Cuál es la diferencia entre una falla y una falta en disponibilidad?",
+    "answer": "Son conceptos distintos [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad]:\n\n- Falla (failure): la desviación observable del comportamiento especificado, la que percibe el usuario.\n- Falta o defecto (fault): la causa que puede producir esa falla.\n\nLas tácticas de disponibilidad buscan que una falta no se convierta en una falla visible: detectarla a tiempo, recuperarse o prevenirla [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad]. Por eso un sistema puede tener faltas y seguir siendo altamente disponible si se recupera rápido [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-005",
+    "category": "conceptual",
+    "question": "¿Qué es una táctica arquitectónica?",
+    "answer": "Una táctica es una decisión de diseño que influye en la respuesta de un atributo de calidad [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad].\n\nPor ejemplo, para disponibilidad las tácticas se agrupan en detectar fallas (heartbeat, ping/echo), recuperarse de fallas (redundancia activa o pasiva, rollback, reintento) y prevenir fallas (transacciones, retirar de servicio) [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad]. Para modificabilidad, tácticas como encapsular o usar un intermediario reducen el acoplamiento [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].\n\nLas tácticas son más pequeñas que los patrones: un patrón suele combinar varias tácticas.\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-006",
+    "category": "conceptual",
+    "question": "¿Cómo funcionan las tácticas heartbeat y ping/echo?",
+    "answer": "Ambas son tácticas para detectar fallas [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad]:\n\n- Ping/echo: un componente envía un mensaje y espera la respuesta dentro de un tiempo límite; si no llega, se considera que el otro falló.\n- Heartbeat (latido): el componente vigilado emite periódicamente una señal de vida y un monitor detecta su ausencia.\n\nLa diferencia es quién inicia la comunicación: en ping/echo pregunta el monitor; en heartbeat informa el componente vigilado [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-007",
+    "category": "conceptual",
+    "question": "¿En qué se diferencian la redundancia activa, la pasiva y el repuesto en frío?",
+    "answer": "Son tácticas de recuperación con distinto tiempo de conmutación [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad]:\n\n- Redundancia activa (hot spare): todas las réplicas procesan en paralelo y una toma el control de inmediato.\n- Redundancia pasiva (warm spare): solo la primaria procesa y las secundarias reciben actualizaciones periódicas de estado.\n- Repuesto en frío (cold spare): la réplica se inicia solo cuando ocurre la falla, con mayor tiempo de recuperación.\n\nA mayor preparación de la réplica, menor tiempo de recuperación, pero mayor consumo de recursos [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-008",
+    "category": "conceptual",
+    "question": "¿Qué es la degradación elegante?",
+    "answer": "La degradación elegante (graceful degradation) es una táctica de recuperación de fallas: cuando falla una parte del sistema, se mantienen las funciones más críticas en lugar de caer por completo [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad].\n\nUn ejemplo es el de PedidosUni: si la pasarela de pagos falla, el circuit breaker se abre y el catálogo sigue disponible aunque temporalmente no se puedan cobrar pedidos [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias]. Es preferible a una caída total: el usuario conserva las funciones esenciales mientras se repara la parte afectada.\n\nFuentes: atributos_calidad_y_tacticas.md, adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+  },
+  {
+    "id": "CON-009",
+    "category": "conceptual",
+    "question": "¿Qué tácticas existen para controlar la demanda de recursos en rendimiento?",
+    "answer": "Las tácticas para controlar la demanda de recursos son [Fuente: atributos_calidad_y_tacticas.md, Sección 5: Rendimiento y sus tácticas]:\n\n- Gestionar la tasa de peticiones (muestreo, rate limiting).\n- Limitar la respuesta a eventos.\n- Priorizar eventos.\n- Reducir la sobrecarga computacional, por ejemplo eliminando intermediarios.\n- Acotar los tiempos de ejecución.\n- Aumentar la eficiencia de los algoritmos.\n\nSe complementan con las tácticas para gestionar recursos, como aumentar recursos, introducir concurrencia o usar caché [Fuente: atributos_calidad_y_tacticas.md, Sección 5: Rendimiento y sus tácticas].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-010",
+    "category": "conceptual",
+    "question": "¿Qué diferencia hay entre latencia y throughput?",
+    "answer": "Son dos medidas del rendimiento [Fuente: atributos_calidad_y_tacticas.md, Sección 5: Rendimiento y sus tácticas]:\n\n- Latencia: cuánto tarda el sistema en responder a un evento. Se mide con promedios y percentiles como p95 o p99.\n- Throughput: cuántos eventos procesa por unidad de tiempo.\n\nPueden mejorar o empeorar por separado: procesar en lotes grandes aumenta el throughput pero puede elevar la latencia de cada petición. Otras medidas útiles son el jitter y la tasa de eventos descartados [Fuente: atributos_calidad_y_tacticas.md, Sección 5: Rendimiento y sus tácticas].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-011",
+    "category": "conceptual",
+    "question": "¿De qué depende la modificabilidad de un sistema?",
+    "answer": "La modificabilidad trata del costo y el riesgo de hacer cambios, y depende principalmente de dos propiedades [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas]:\n\n- Cohesión: qué tan relacionadas están las responsabilidades de un módulo. Más cohesión facilita los cambios.\n- Acoplamiento: qué tanto un cambio en un módulo obliga a cambiar otros. Menos acoplamiento reduce el impacto.\n\nPor eso sus tácticas buscan aumentar la cohesión (dividir módulos, redistribuir responsabilidades) y reducir el acoplamiento (encapsular, usar intermediarios, restringir dependencias) [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-012",
+    "category": "conceptual",
+    "question": "¿Qué significa diferir el enlace (defer binding)?",
+    "answer": "Diferir el enlace es una táctica de modificabilidad: decidir un comportamiento en tiempo de configuración o de ejecución en lugar de fijarlo en tiempo de compilación [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].\n\nEjemplos:\n- Archivos de configuración.\n- Plugins cargados en ejecución.\n- Inyección de dependencias.\n\nAsí se puede cambiar el comportamiento sin modificar ni recompilar el código [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas]. El costo es que parte del comportamiento queda fuera del código fuente, así que la configuración también debe versionarse y probarse.\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-013",
+    "category": "conceptual",
+    "question": "¿Qué es la tríada CIA en seguridad?",
+    "answer": "La seguridad se caracteriza con la tríada CIA [Fuente: atributos_calidad_y_tacticas.md, Sección 7: Seguridad y sus tácticas]:\n\n- Confidencialidad: los datos solo los ven quienes están autorizados.\n- Integridad: los datos no se alteran sin autorización.\n- Disponibilidad: el sistema sigue dando acceso a los usuarios legítimos.\n\nLas tácticas de seguridad se organizan en detectar, resistir, reaccionar y recuperarse de ataques; por ejemplo, autenticar y autorizar actores, cifrar datos o mantener una pista de auditoría [Fuente: atributos_calidad_y_tacticas.md, Sección 7: Seguridad y sus tácticas].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-014",
+    "category": "conceptual",
+    "question": "¿Qué diferencia hay entre escalado vertical y escalado horizontal?",
+    "answer": "Son dos formas de manejar más carga [Fuente: atributos_calidad_y_tacticas.md, Sección 8: Escalabilidad]:\n\n- Vertical (scale up): se añade capacidad a una sola máquina (más CPU o memoria). Tiene un límite físico y de costo.\n- Horizontal (scale out): se añaden más instancias. Requiere que los componentes sean preferiblemente sin estado o que el estado se particione (sharding).\n\nEl escalado horizontal también mejora la disponibilidad, porque hay varias instancias que pueden atender si una falla [Fuente: atributos_calidad_y_tacticas.md, Sección 8: Escalabilidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "CON-015",
+    "category": "conceptual",
+    "question": "¿Qué relación hay entre MTBF, MTTR y la disponibilidad?",
+    "answer": "La disponibilidad en estado estacionario es A = MTBF / (MTBF + MTTR) [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario]:\n\n- MTBF: tiempo medio entre fallas, es decir, cada cuánto falla el sistema.\n- MTTR: tiempo medio de reparación, es decir, cuánto tarda en volver a operar.\n\nCon un MTBF de 1000 horas y un MTTR de 1 hora, A ≈ 0,999. Si el MTTR baja a 6 minutos, A ≈ 0,9999 [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario]. Por eso recuperarse rápido es tan efectivo como evitar fallos [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario].\n\nFuentes: disponibilidad_y_slas.md"
+  },
+  {
+    "id": "CON-016",
+    "category": "conceptual",
+    "question": "¿Qué diferencia hay entre un SLI, un SLO y un SLA?",
+    "answer": "Son tres niveles relacionados [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA]:\n\n- SLI (indicador): una métrica cuantitativa del servicio, como el porcentaje de peticiones exitosas o la latencia p99.\n- SLO (objetivo): el valor objetivo para un SLI en un periodo, por ejemplo 99,9 % de peticiones exitosas en 30 días.\n- SLA (acuerdo): un contrato con los usuarios que incluye consecuencias, como reembolsos, si no se cumplen los SLO.\n\nEl SLA suele ser menos estricto que el SLO interno, para dejar un margen de seguridad [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA].\n\nFuentes: disponibilidad_y_slas.md"
+  },
+  {
+    "id": "CON-017",
+    "category": "conceptual",
+    "question": "¿Qué es un presupuesto de errores?",
+    "answer": "Es la cantidad de indisponibilidad aceptable que deja un SLO [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)]. Con un SLO de 99,9 %, el presupuesto es el 0,1 % del tiempo o de las peticiones, unos 43 minutos en un mes de 30 días [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nSe usa para decidir:\n- Si queda presupuesto, el equipo puede desplegar y asumir riesgos.\n- Si se agota, se priorizan la estabilidad y la confiabilidad sobre las nuevas funcionalidades [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nFuentes: disponibilidad_y_slas.md"
+  },
+  {
+    "id": "CON-018",
+    "category": "conceptual",
+    "question": "¿Qué es un agregado en DDD?",
+    "answer": "Un agregado es un grupo de entidades y objetos de valor que se trata como una unidad de consistencia, con una entidad raíz que es el único punto de acceso desde fuera [Fuente: principios_solid_y_ddd.md, Sección 9: DDD táctico: entidades, objetos de valor y agregados].\n\nLas reglas de Vernon recomiendan [Fuente: principios_solid_y_ddd.md, Sección 9: DDD táctico: entidades, objetos de valor y agregados]:\n- Modelar invariantes verdaderos dentro del límite de consistencia.\n- Diseñar agregados pequeños.\n- Referenciar otros agregados solo por su identidad.\n- Usar consistencia eventual fuera del límite del agregado.\n\nUna transacción debería modificar un solo agregado [Fuente: principios_solid_y_ddd.md, Sección 9: DDD táctico: entidades, objetos de valor y agregados].\n\nFuentes: principios_solid_y_ddd.md"
+  },
+  {
+    "id": "CON-019",
+    "category": "conceptual",
+    "question": "¿Qué es una vista arquitectónica?",
+    "answer": "Una vista es una representación de un conjunto de elementos del sistema y sus relaciones, elegida para atender las preocupaciones de un grupo de interesados [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].\n\nSe necesitan varias porque una arquitectura es demasiado compleja para un solo diagrama: un desarrollador necesita la estructura de módulos y un operador la topología de despliegue [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas]. Documentar una arquitectura consiste en elegir las vistas relevantes, documentarlas y añadir la información común a varias, como la justificación de las decisiones [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].\n\nFuentes: vistas_4mas1_y_c4.md"
+  },
+  {
+    "id": "CON-020",
+    "category": "conceptual",
+    "question": "¿Qué representa la vista lógica del modelo 4+1?",
+    "answer": "La vista lógica describe la funcionalidad que el sistema ofrece a los usuarios finales [Fuente: vistas_4mas1_y_c4.md, Sección 2: Vista lógica (modelo 4+1)].\n\n- Elementos: abstracciones del dominio como clases, objetos, módulos o paquetes, y sus relaciones.\n- Notación habitual: diagramas de clases o de paquetes UML.\n- Pregunta que responde: ¿qué hace el sistema y con qué conceptos?\n\nEs una de las cuatro vistas del modelo de Kruchten, junto con la de procesos, la de desarrollo y la física [Fuente: vistas_4mas1_y_c4.md, Sección 2: Vista lógica (modelo 4+1)].\n\nFuentes: vistas_4mas1_y_c4.md"
+  },
+  {
+    "id": "CON-021",
+    "category": "conceptual",
+    "question": "¿Para qué sirve la vista de escenarios del modelo 4+1?",
+    "answer": "La vista de escenarios es el \"+1\" del modelo [Fuente: vistas_4mas1_y_c4.md, Sección 6: Vista de escenarios: el \"+1\"]. Un pequeño conjunto de casos de uso importantes muestra cómo colaboran los elementos de las otras cuatro vistas.\n\nCumple dos funciones [Fuente: vistas_4mas1_y_c4.md, Sección 6: Vista de escenarios: el \"+1\"]:\n- Guía el descubrimiento de los elementos de la arquitectura durante el diseño.\n- Sirve para validar e ilustrar la arquitectura una vez diseñada.\n\nTambién muestra la correspondencia entre las vistas, que no son independientes [Fuente: vistas_4mas1_y_c4.md, Sección 6: Vista de escenarios: el \"+1\"].\n\nFuentes: vistas_4mas1_y_c4.md"
+  },
+  {
+    "id": "CON-022",
+    "category": "conceptual",
+    "question": "¿Cuáles son los niveles del modelo C4?",
+    "answer": "El modelo C4 de Simon Brown describe la arquitectura en cuatro niveles de zoom [Fuente: vistas_4mas1_y_c4.md, Sección 7: Modelo C4: cuatro niveles de abstracción]:\n\n- Contexto del sistema: el sistema, sus usuarios y los sistemas externos.\n- Contenedores: unidades desplegables por separado (aplicación web, API, base de datos, cola). No son necesariamente contenedores Docker.\n- Componentes: las agrupaciones de funcionalidad dentro de un contenedor.\n- Código: clases e interfaces, recomendado solo para las partes más complejas.\n\nSe añaden diagramas complementarios: paisaje del sistema, dinámico y de despliegue [Fuente: vistas_4mas1_y_c4.md, Sección 8: Diagramas complementarios de C4 y comparación con 4+1].\n\nFuentes: vistas_4mas1_y_c4.md"
+  },
+  {
+    "id": "CON-023",
+    "category": "conceptual",
+    "question": "¿Qué dice el principio de responsabilidad única?",
+    "answer": "El SRP establece que un módulo debe ser responsable ante uno, y solo un, actor [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)]. Un actor es un grupo de interesados que pide cambios por la misma razón. No significa \"hacer una sola cosa\", sino tener una sola razón para cambiar [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)].\n\nEjemplo: si una clase Empleado calcula el pago (finanzas) y también genera reportes de horas (recursos humanos), un cambio pedido por un actor puede romper lo del otro. La solución es separar esas responsabilidades [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)].\n\nFuentes: principios_solid_y_ddd.md"
+  },
+  {
+    "id": "CON-024",
+    "category": "conceptual",
+    "question": "¿Qué establece el principio de sustitución de Liskov?",
+    "answer": "El LSP, propuesto por Barbara Liskov, establece que los objetos de un subtipo deben poder sustituir a los de su tipo base sin alterar la corrección del programa [Fuente: principios_solid_y_ddd.md, Sección 3: Principio de sustitución de Liskov (LSP)].\n\nPara cumplirlo, el subtipo debe [Fuente: principios_solid_y_ddd.md, Sección 3: Principio de sustitución de Liskov (LSP)]:\n- No reforzar las precondiciones.\n- No debilitar las poscondiciones.\n- Preservar los invariantes.\n\nEl ejemplo clásico de violación es el cuadrado que hereda de rectángulo. A nivel arquitectónico aplica a interfaces y servicios: todas las implementaciones deben respetar el mismo contrato [Fuente: principios_solid_y_ddd.md, Sección 3: Principio de sustitución de Liskov (LSP)].\n\nFuentes: principios_solid_y_ddd.md"
+  },
+  {
+    "id": "CON-025",
+    "category": "conceptual",
+    "question": "¿Qué es un contexto delimitado y qué relación tiene con el lenguaje ubicuo?",
+    "answer": "En DDD, el lenguaje ubicuo es un vocabulario común y riguroso que comparten expertos y desarrolladores, y que se usa en conversaciones, documentación y código [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados].\n\nEl contexto delimitado (bounded context) es el límite explícito dentro del cual un modelo y su lenguaje ubicuo son válidos y consistentes [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados]. Un mismo término como \"Cliente\" puede significar cosas distintas en Ventas y en Soporte; cada contexto tiene su propio modelo. Los contextos delimitados son un criterio muy usado para definir límites de microservicios [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados].\n\nFuentes: principios_solid_y_ddd.md"
+  },
+  {
+    "id": "PAT-001",
+    "category": "patron",
+    "question": "¿Qué es la arquitectura en capas y qué ventajas tiene?",
+    "answer": "La arquitectura en capas organiza los componentes en capas horizontales con roles definidos: presentación, lógica de negocio, persistencia y base de datos [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)]. En la variante cerrada, una petición solo pasa a la capa inmediatamente inferior, lo que aísla los cambios [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nVentajas [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)]:\n- Simplicidad y bajo costo.\n- Familiaridad para la mayoría de los equipos.\n- Buen punto de partida para aplicaciones pequeñas.\n\nSu partición es técnica y no por dominio, así que un cambio de negocio suele tocar todas las capas [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-002",
+    "category": "patron",
+    "question": "¿Qué es el antipatrón sumidero en una arquitectura en capas?",
+    "answer": "El antipatrón sumidero (architecture sinkhole) ocurre cuando las peticiones atraviesan las capas sin que estas añadan lógica: cada capa solo pasa la petición a la siguiente [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nEs una desventaja típica de la arquitectura en capas, junto con su tendencia a convertirse en un monolito difícil de desplegar y escalar por partes [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)]. Si la mayoría de las peticiones son de paso, la separación en capas añade costo sin beneficio.\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-003",
+    "category": "patron",
+    "question": "¿Qué son los puertos y adaptadores en la arquitectura hexagonal?",
+    "answer": "En la arquitectura hexagonal de Alistair Cockburn, el núcleo contiene la lógica de negocio y se comunica con el exterior solo a través de puertos [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]:\n\n- Puertos: interfaces definidas por la propia aplicación.\n- Adaptadores: implementaciones de esos puertos para una tecnología concreta.\n\nAsí la lógica de negocio no depende de frameworks ni de infraestructura, se puede probar con adaptadores falsos y se puede cambiar una tecnología sustituyendo solo su adaptador [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-004",
+    "category": "patron",
+    "question": "¿Cuál es la diferencia entre adaptadores primarios y secundarios en la arquitectura hexagonal?",
+    "answer": "Se distinguen por quién inicia la interacción [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]:\n\n- Adaptadores primarios o de entrada (driving): invocan a la aplicación. Por ejemplo, un controlador REST, una interfaz de línea de comandos o un bot de mensajería.\n- Adaptadores secundarios o de salida (driven): son invocados por la aplicación. Por ejemplo, un repositorio de base de datos, un cliente de correo o un cliente de una API externa.\n\nAmbos implementan puertos definidos por el núcleo, que nunca conoce la tecnología concreta [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-005",
+    "category": "patron",
+    "question": "¿Qué es un monolito modular?",
+    "answer": "Un monolito modular es una aplicación que se despliega como una sola unidad, pero cuyo código está organizado en módulos alineados con el dominio, como Pedidos, Catálogo o Pagos [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular].\n\nCaracterísticas [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]:\n- Límites explícitos e interfaces públicas entre módulos.\n- Ningún módulo accede directamente a los datos internos de otro.\n- Llamadas en proceso, sin latencia de red, y transacciones locales ACID.\n\nSi los límites están bien definidos, un módulo puede extraerse más adelante como microservicio [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular].\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-006",
+    "category": "patron",
+    "question": "¿Qué limitaciones tiene un monolito modular?",
+    "answer": "Sus principales limitaciones son [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]:\n\n- Todo el sistema escala y se despliega junto.\n- Una falla grave en un módulo puede afectar a todo el proceso.\n\nAdemás, mantener los límites exige disciplina: si los módulos empiezan a acceder a los datos internos de otros, se pierde la ventaja de la modularidad [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]. A cambio ofrece un solo despliegue, transacciones locales y una observabilidad más simple [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular].\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-007",
+    "category": "patron",
+    "question": "¿Cuáles son las características de los microservicios según Lewis y Fowler?",
+    "answer": "Lewis y Fowler describen los microservicios como servicios pequeños, cada uno en su propio proceso, que se comunican con mecanismos ligeros como HTTP o mensajería [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. Sus características son [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]:\n\n- Componentización mediante servicios.\n- Organización alrededor de capacidades de negocio.\n- Productos en lugar de proyectos.\n- Endpoints inteligentes y tuberías tontas.\n- Gobierno y gestión de datos descentralizados.\n- Automatización de la infraestructura.\n- Diseño para la falla y diseño evolutivo.\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-008",
+    "category": "patron",
+    "question": "¿Qué significa \"smart endpoints and dumb pipes\" en microservicios?",
+    "answer": "Es una de las características de los microservicios descritas por Lewis y Fowler [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. La lógica de negocio vive en los servicios (endpoints inteligentes) y el canal de comunicación solo transporta mensajes (tuberías tontas), normalmente con HTTP o mensajería ligera [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].\n\nSe opone a poner reglas de negocio o transformaciones complejas en el bus de integración, lo que acoplaría a los servicios con ese intermediario. Así cada servicio conserva su autonomía y puede evolucionar y desplegarse sin depender de un bus de integración central.\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-009",
+    "category": "patron",
+    "question": "¿Por qué en microservicios cada servicio debe ser dueño de su base de datos?",
+    "answer": "La gestión de datos descentralizada es una característica de los microservicios: cada servicio es dueño de su base de datos [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. Así un servicio puede cambiar su esquema y desplegarse de forma independiente sin coordinarse con los demás.\n\nEl costo es que ya no hay transacciones ACID entre servicios [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. Por eso se necesitan patrones como la saga, una secuencia de transacciones locales con compensaciones, en lugar del commit en dos fases [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nFuentes: estilos_arquitectonicos.md, patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-010",
+    "category": "patron",
+    "question": "¿Qué diferencia hay entre la topología broker y la topología mediator en una arquitectura orientada a eventos?",
+    "answer": "Richards y Ford distinguen dos topologías [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]:\n\n- Broker: no hay coordinador central. Los eventos se difunden por un intermediario de mensajes y cada procesador reacciona y publica nuevos eventos. Tiene alta escalabilidad y desacoplamiento, pero el manejo de errores y del flujo global es difícil.\n- Mediator: un mediador orquesta los pasos de un evento complejo. Da mejor control del flujo y de los errores, a cambio de más acoplamiento y un posible cuello de botella.\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-011",
+    "category": "patron",
+    "question": "¿Qué diferencia hay entre notificación de eventos y transferencia de estado transportada por el evento?",
+    "answer": "Fowler los distingue dentro de lo que suele llamarse \"event-driven\" [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]:\n\n- Notificación de eventos: el evento solo avisa que algo cambió y el consumidor consulta los detalles al productor.\n- Transferencia de estado transportada por el evento (event-carried state transfer): el evento lleva los datos necesarios y el consumidor no tiene que consultar.\n\nLa segunda reduce las llamadas de vuelta al productor, a cambio de eventos más grandes y de que el consumidor mantenga una copia de los datos.\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "PAT-012",
+    "category": "patron",
+    "question": "¿Qué es event sourcing?",
+    "answer": "Event sourcing es un patrón en el que el estado de una entidad no se guarda directamente, sino que se reconstruye a partir del registro completo de los eventos que le ocurrieron [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]. Fowler lo incluye entre los patrones que suelen confundirse bajo el nombre \"event-driven\" [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)].\n\nSe combina con frecuencia con CQRS: el modelo de escritura registra eventos y el de lectura mantiene proyecciones que se actualizan a partir de ellos [Fuente: patrones_sistemas_distribuidos.md, Sección 1: CQRS: separación de comandos y consultas].\n\nFuentes: estilos_arquitectonicos.md, patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-013",
+    "category": "patron",
+    "question": "¿Por qué los consumidores de eventos deben ser idempotentes?",
+    "answer": "En una arquitectura orientada a eventos hay que manejar mensajes duplicados, por eso se necesitan consumidores idempotentes [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]. Un consumidor es idempotente si procesar el mismo evento dos veces deja el mismo resultado que procesarlo una vez.\n\nEs una de las desventajas del estilo, junto con la consistencia eventual, la dificultad para depurar flujos y el orden de los eventos [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]. En el ADR-D02 de PedidosUni, cada comando lleva un identificador de idempotencia para no generar cobros duplicados [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: estilos_arquitectonicos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+  },
+  {
+    "id": "PAT-014",
+    "category": "patron",
+    "question": "¿Qué es CQRS y de qué principio deriva?",
+    "answer": "CQRS (Command Query Responsibility Segregation) consiste en usar un modelo para actualizar la información (comandos) distinto del modelo para leerla (consultas) [Fuente: patrones_sistemas_distribuidos.md, Sección 1: CQRS: separación de comandos y consultas].\n\nDeriva del principio CQS de Bertrand Meyer, que separa los métodos que cambian el estado de los que lo consultan, pero lo lleva al nivel de los modelos y, opcionalmente, de los almacenes de datos [Fuente: patrones_sistemas_distribuidos.md, Sección 1: CQRS: separación de comandos y consultas]:\n- El lado de escritura aplica las reglas de negocio y valida invariantes.\n- El lado de lectura mantiene proyecciones optimizadas que se actualizan a partir de eventos.\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-015",
+    "category": "patron",
+    "question": "¿Qué es una saga y por qué se usa en lugar del commit en dos fases?",
+    "answer": "Una saga es una secuencia de transacciones locales: cada una actualiza datos de un solo servicio y publica un evento o mensaje que dispara la siguiente [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. Si un paso falla, se ejecutan transacciones compensatorias que deshacen los pasos anteriores [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nSe usa porque en microservicios cada servicio tiene su propia base de datos y el commit en dos fases (2PC) reduce la disponibilidad y bloquea recursos [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. El concepto lo propusieron Garcia-Molina y Salem en 1987.\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-016",
+    "category": "patron",
+    "question": "¿Qué es una transacción compensatoria en una saga?",
+    "answer": "Es la operación que deshace semánticamente un paso ya completado de la saga cuando un paso posterior falla [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. No es un rollback de base de datos, sino una nueva acción de negocio: reembolsar un pago o liberar el inventario reservado [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nEn PedidosUni, si la cocina rechaza la orden, el orquestador ejecuta las compensaciones en orden inverso (cancelar la orden en cocina y solicitar el reembolso) y marca el pedido como CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+  },
+  {
+    "id": "PAT-017",
+    "category": "patron",
+    "question": "¿Cómo se maneja la falta de aislamiento en una saga?",
+    "answer": "A diferencia de una transacción ACID, una saga no tiene aislamiento: otros procesos pueden ver sus estados intermedios [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. Se aplican contramedidas como [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]:\n\n- Bloqueos semánticos: estados como PENDIENTE que indican que el proceso no ha terminado.\n- Versionado.\n- Relecturas de los datos.\n\nEn PedidosUni, el estado PENDIENTE actúa como bloqueo semántico para que el usuario no vea su pedido como confirmado antes de tiempo [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+  },
+  {
+    "id": "PAT-018",
+    "category": "patron",
+    "question": "¿Cuál es la diferencia entre una saga por coreografía y una por orquestación?",
+    "answer": "La diferencia es quién coordina el flujo [Fuente: patrones_sistemas_distribuidos.md, Sección 3: Saga: coreografía frente a orquestación]:\n\n- Coreografía: no hay coordinador central. Cada servicio escucha eventos y decide qué hacer. Es simple y con bajo acoplamiento para pocos pasos, pero el flujo queda disperso y hay riesgo de dependencias cíclicas.\n- Orquestación: un orquestador envía comandos a cada participante y mantiene el estado de la saga como máquina de estados. Facilita entender, probar y monitorear.\n\nRichardson recomienda la orquestación para sagas no triviales [Fuente: patrones_sistemas_distribuidos.md, Sección 3: Saga: coreografía frente a orquestación].\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-019",
+    "category": "patron",
+    "question": "¿Cuáles son los estados de un circuit breaker?",
+    "answer": "El circuit breaker funciona como una máquina de tres estados [Fuente: patrones_sistemas_distribuidos.md, Sección 4: Circuit Breaker (cortocircuito)]:\n\n- Cerrado: las llamadas pasan y se cuentan las fallas. Si superan un umbral, el circuito se abre.\n- Abierto: las llamadas fallan de inmediato sin invocar a la dependencia (fail fast), con un error o una respuesta alternativa. Tras un tiempo de espera pasa a semiabierto.\n- Semiabierto: se permiten pocas llamadas de prueba. Si tienen éxito, se cierra; si fallan, vuelve a abrirse.\n\nAsí se evitan las fallas en cascada [Fuente: patrones_sistemas_distribuidos.md, Sección 4: Circuit Breaker (cortocircuito)].\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-020",
+    "category": "patron",
+    "question": "¿Por qué un circuit breaker debe combinarse con timeouts?",
+    "answer": "Porque una llamada remota sin tiempo límite puede bloquearse indefinidamente y el circuit breaker nunca llegaría a contar esa falla [Fuente: patrones_sistemas_distribuidos.md, Sección 4: Circuit Breaker (cortocircuito)].\n\nEn PedidosUni ocurrió así: sin timeout, la pasarela de pagos lenta bloqueó los hilos del servidor, agotó el pool de conexiones y tumbó también el catálogo [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 2: Contexto]. Por eso la decisión combinó un timeout de 3 segundos, reintentos limitados y un circuit breaker [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+  },
+  {
+    "id": "PAT-021",
+    "category": "patron",
+    "question": "¿Qué buenas prácticas tiene el patrón Retry?",
+    "answer": "El patrón Retry reintenta una operación que falló por una causa transitoria, como un error de red momentáneo [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. Buenas prácticas [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]:\n\n- Reintentar solo errores transitorios y operaciones idempotentes.\n- Limitar el número de reintentos.\n- Usar espera exponencial (exponential backoff) con jitter, para no sincronizar a todos los clientes.\n- No reintentar cuando el circuit breaker está abierto.\n\nSin estas reglas, los reintentos pueden empeorar una sobrecarga [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-022",
+    "category": "patron",
+    "question": "¿Qué es una tormenta de reintentos?",
+    "answer": "Es lo que ocurre cuando muchos clientes reintentan sin control contra un servicio que ya está sobrecargado: los reintentos multiplican la carga y empeoran la falla [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. Se evita limitando los reintentos y usando espera exponencial con jitter [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nEn PedidosUni se descartó usar solo reintentos por este motivo: ante una pasarela caída, multiplican la carga y prolongan el bloqueo [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+  },
+  {
+    "id": "PAT-023",
+    "category": "patron",
+    "question": "¿Qué responsabilidades puede asumir un API Gateway y qué riesgo tiene?",
+    "answer": "Un API Gateway es un punto de entrada único que enruta las peticiones de los clientes a los servicios internos [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig]. Puede encargarse de responsabilidades transversales [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig]:\n\n- Autenticación.\n- Limitación de tasa.\n- Terminación TLS.\n- Agregación de respuestas y traducción de protocolos.\n\nSu riesgo es convertirse en un cuello de botella o en un punto único de falla si no se escala y se replica [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig].\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "PAT-024",
+    "category": "patron",
+    "question": "¿Cómo funciona la saga orquestada de PedidosUni?",
+    "answer": "El orquestador vive en el módulo de Pedidos y lleva cada pedido como una máquina de estados: PENDIENTE, PAGADO, EN_PREPARACION, CONFIRMADO y CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión]. Los pasos son [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión]:\n\n- Crear el pedido en PENDIENTE.\n- Cobrar en la pasarela (compensación: reembolso).\n- Enviar la orden a cocina (compensación: cancelarla).\n- Marcar como CONFIRMADO.\n\nSi un paso falla, se compensan los anteriores en orden inverso y el pedido queda CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+  },
+  {
+    "id": "PAT-025",
+    "category": "patron",
+    "question": "¿Por qué PedidosUni descartó la saga por coreografía?",
+    "answer": "La descartó por dos razones [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 4: Alternativas consideradas]:\n\n- Los sistemas externos (la pasarela de pagos y la cocina) no publican eventos en un bus común.\n- El flujo quedaría disperso y sería difícil de rastrear para el equipo de soporte.\n\nEsto coincide con la desventaja general de la coreografía: el flujo global no está en un solo lugar y cuesta entenderlo y depurarlo [Fuente: patrones_sistemas_distribuidos.md, Sección 3: Saga: coreografía frente a orquestación]. Con la orquestación, el estado de cada pedido es consultable [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 5: Consecuencias].\n\nFuentes: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "TRA-001",
+    "category": "tradeoff",
+    "question": "¿Qué dice la primera ley de la arquitectura de software?",
+    "answer": "Richards y Ford la formulan así: todo en arquitectura de software es un compromiso (trade-off) [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso]. Si un arquitecto cree haber encontrado algo que no implica un compromiso, probablemente aún no lo ha identificado [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso].\n\nPor eso \"¿cuál es la mejor arquitectura?\" no tiene respuesta absoluta: depende de qué atributos de calidad se prioricen en el contexto del negocio. La tarea del arquitecto es hacer explícitos los compromisos, justificarlos y documentarlos, por ejemplo en ADRs [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-002",
+    "category": "tradeoff",
+    "question": "¿Qué es el ATAM y qué resultados produce?",
+    "answer": "El ATAM (Architecture Tradeoff Analysis Method) es un método del SEI de Carnegie Mellon para evaluar una arquitectura frente a sus objetivos de atributos de calidad, descubriendo riesgos y compromisos antes de que sea costoso cambiarla [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados]. No califica la arquitectura [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados].\n\nSus resultados son [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados]:\n- Los enfoques arquitectónicos identificados.\n- Un árbol de utilidad con escenarios priorizados.\n- Riesgos, no riesgos, puntos de sensibilidad y puntos de compromiso.\n- Temas de riesgo que agrupan riesgos sistémicos.\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-003",
+    "category": "tradeoff",
+    "question": "¿Qué es un punto de sensibilidad en ATAM?",
+    "answer": "Es una propiedad de uno o más componentes, o de sus relaciones, que es crítica para lograr una respuesta particular de un atributo de calidad [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nEjemplos [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso]:\n- La latencia de un servicio es sensible al número de saltos de red entre componentes.\n- La confidencialidad es sensible al nivel de cifrado.\n\nSi esa propiedad afecta a más de un atributo en direcciones opuestas, además es un punto de compromiso [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-004",
+    "category": "tradeoff",
+    "question": "¿Qué diferencia hay entre un punto de sensibilidad y un punto de compromiso?",
+    "answer": "Un punto de sensibilidad afecta de forma crítica a un atributo de calidad [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso]. Un punto de compromiso (tradeoff point) es una propiedad que es punto de sensibilidad para más de un atributo, en direcciones opuestas [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nEjemplo de compromiso: aumentar el nivel de cifrado mejora la seguridad pero empeora el rendimiento. Otro: más réplicas mejoran la disponibilidad pero aumentan el costo y la complejidad de mantener la consistencia [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-005",
+    "category": "tradeoff",
+    "question": "¿Qué es un riesgo y qué es un no riesgo en ATAM?",
+    "answer": "Son dos de las clasificaciones que produce el ATAM [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso]:\n\n- Riesgo: una decisión arquitectónica potencialmente problemática a la luz de los atributos de calidad.\n- No riesgo: una buena decisión que se apoya en supuestos que deben hacerse explícitos.\n\nLos riesgos relacionados se agrupan en temas de riesgo, que señalan problemas sistémicos de la arquitectura [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados]. Hacer explícitos los supuestos de los no riesgos importa: si un supuesto cambia, una buena decisión puede convertirse en un riesgo.\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-006",
+    "category": "tradeoff",
+    "question": "¿Cuáles son los pasos del ATAM?",
+    "answer": "El ATAM tiene nueve pasos [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]:\n\n- 1. Presentar el método.\n- 2. Presentar los impulsores de negocio.\n- 3. Presentar la arquitectura.\n- 4. Identificar los enfoques arquitectónicos.\n- 5. Generar el árbol de utilidad.\n- 6. Analizar los enfoques arquitectónicos.\n- 7. Generar y priorizar escenarios con todos los interesados.\n- 8. Volver a analizar los enfoques con los nuevos escenarios.\n- 9. Presentar los resultados.\n\nLos pasos 7 y 8 amplían el análisis con escenarios de todos los interesados y no solo del equipo de arquitectura [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-007",
+    "category": "tradeoff",
+    "question": "¿Cómo se priorizan los escenarios en el árbol de utilidad del ATAM?",
+    "answer": "El árbol de utilidad descompone la utilidad del sistema en atributos de calidad, luego en refinamientos y finalmente en escenarios concretos [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]. Cada escenario recibe dos calificaciones (Alta, Media o Baja) [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]:\n\n- Su importancia para el negocio.\n- La dificultad o el riesgo de lograrlo.\n\nLos escenarios calificados (A, A) reciben la mayor atención en el análisis, porque son a la vez críticos y difíciles [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-008",
+    "category": "tradeoff",
+    "question": "¿Qué plantea el teorema CAP?",
+    "answer": "El teorema CAP, planteado por Brewer en 2000 y demostrado por Gilbert y Lynch en 2002, dice que un sistema de datos distribuido no puede garantizar a la vez [Fuente: tradeoffs_y_atam.md, Sección 5: Teorema CAP]:\n\n- Consistencia: todas las lecturas ven la escritura más reciente.\n- Disponibilidad: toda petición a un nodo sano recibe respuesta.\n- Tolerancia a particiones: el sistema opera aunque se pierdan mensajes entre nodos.\n\nComo las particiones no se pueden descartar, la decisión práctica es qué sacrificar durante una partición: un sistema CP o un sistema AP [Fuente: tradeoffs_y_atam.md, Sección 5: Teorema CAP].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-009",
+    "category": "tradeoff",
+    "question": "¿Qué agrega PACELC al teorema CAP?",
+    "answer": "Daniel Abadi propuso PACELC: si hay partición (P), se elige entre disponibilidad (A) y consistencia (C); en caso contrario (E), en operación normal, se elige entre latencia (L) y consistencia (C) [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nLo que agrega es que el compromiso entre latencia y consistencia existe siempre, no solo durante fallos [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia]. Por ejemplo, Cassandra o DynamoDB por defecto son PA/EL, mientras que las bases relacionales distribuidas con consistencia fuerte son PC/EC [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-010",
+    "category": "tradeoff",
+    "question": "¿Por qué la consistencia fuerte aumenta la latencia entre regiones?",
+    "answer": "Porque garantizar consistencia fuerte exige replicación síncrona o lecturas y escrituras por quórum: cada operación espera confirmaciones de otros nodos, lo que añade viajes de red [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia]. Entre regiones geográficas esos viajes son más largos, así que el costo en latencia crece [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nLa alternativa es la consistencia eventual con resolución de conflictos, aceptable cuando leer un dato algo desactualizado no causa daño de negocio [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-011",
+    "category": "tradeoff",
+    "question": "¿Es aceptable la consistencia eventual para un contador de \"me gusta\"?",
+    "answer": "Sí, es un caso típico en el que la consistencia eventual es aceptable: leer un contador de \"me gusta\" ligeramente desactualizado no causa daño de negocio [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad]. Así se evita el costo en latencia de la replicación síncrona y los quórums [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nLa decisión cambia con datos donde un valor incorrecto sí tiene costo de negocio. El criterio es comparar el costo de devolver un dato incorrecto con el costo de responder más lento o de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-012",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso implica aumentar el número de réplicas de un servicio?",
+    "answer": "Aumentar las réplicas es un punto de compromiso típico [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso]:\n\n- Mejora la disponibilidad, porque hay más copias que pueden atender si una falla.\n- Aumenta el costo y la complejidad de mantener la consistencia entre réplicas.\n\nAdemás, cada nueve adicional de disponibilidad requiere más redundancia, monitoreo y personal, con un costo que crece de forma aproximadamente exponencial [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]. Por eso el número de réplicas debe justificarse con la disponibilidad objetivo del negocio.\n\nFuentes: tradeoffs_y_atam.md, disponibilidad_y_slas.md"
+  },
+  {
+    "id": "TRA-013",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso hay al cifrar todas las comunicaciones internas?",
+    "answer": "El nivel de cifrado es un ejemplo clásico de punto de compromiso: mejora la seguridad, en concreto la confidencialidad, pero empeora el rendimiento [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso]. Los atributos de calidad no se logran aislados; añadir cifrado aumenta la latencia [Fuente: atributos_calidad_y_tacticas.md, Sección 1: Qué es un atributo de calidad].\n\nLa decisión debe partir de escenarios concretos: qué datos viajan, qué amenaza se mitiga y cuánta latencia adicional es aceptable para el negocio.\n\nFuentes: tradeoffs_y_atam.md, atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "TRA-014",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso hay entre seguridad y usabilidad?",
+    "answer": "Medidas como la autenticación multifactor, las sesiones cortas y las validaciones estrictas reducen riesgos de seguridad, pero añaden fricción para el usuario [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nEs un compromiso que conviene hacer explícito: no todas las operaciones necesitan el mismo nivel de protección. Una práctica habitual es exigir más controles solo en las operaciones sensibles y mantener simples las de bajo riesgo. Por ejemplo, pedir un segundo factor al cambiar los datos de pago, pero no al consultar el catálogo.\n\nFuentes: tradeoffs_y_atam.md"
+  },
+  {
+    "id": "TRA-015",
+    "category": "tradeoff",
+    "question": "¿Cómo se debería fijar la disponibilidad objetivo de un servicio?",
+    "answer": "Debe derivarse del impacto de negocio de una interrupción, no fijarse arbitrariamente en el valor más alto posible [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]. Factores a considerar [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]:\n\n- Pérdidas por hora de caída.\n- Penalizaciones contractuales.\n- Daño a la reputación.\n\nEl motivo es el costo: cada nueve adicional requiere más redundancia, monitoreo, automatización y guardias, y crece de forma aproximadamente exponencial [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]. El 100 % no es un objetivo correcto [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nFuentes: disponibilidad_y_slas.md"
+  },
+  {
+    "id": "TRA-016",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso gestiona el presupuesto de errores?",
+    "answer": "El presupuesto de errores equilibra la velocidad de cambio con la estabilidad [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)]:\n\n- Mientras quede presupuesto, el equipo puede desplegar cambios y asumir riesgos.\n- Si se agota, se priorizan la estabilidad y la confiabilidad sobre las nuevas funcionalidades.\n\nCon un SLO de 99,9 %, el presupuesto es el 0,1 % del tiempo, unos 43 minutos en 30 días [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)]. Convierte una discusión subjetiva en una regla basada en datos.\n\nFuentes: disponibilidad_y_slas.md"
+  },
+  {
+    "id": "TRA-017",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso asume PedidosUni al usar una saga en lugar del commit en dos fases?",
+    "answer": "PedidosUni acepta la consistencia eventual y la complejidad de diseñar compensaciones a cambio de no depender de transacciones distribuidas bloqueantes y de mantener la disponibilidad del flujo de pedidos [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 5: Consecuencias].\n\nConsecuencias negativas que asume [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 5: Consecuencias]:\n- Estados intermedios visibles (PENDIENTE) que hay que comunicar al usuario.\n- Compensaciones que deben diseñarse y probarse para cada paso.\n- Reembolsos no instantáneos.\n- Un orquestador que debe persistir su estado.\n\nEl compromiso se justifica porque los participantes externos no soportan el commit en dos fases [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 2: Contexto].\n\nFuentes: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+  },
+  {
+    "id": "TRA-018",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso asume PedidosUni al proteger la pasarela de pagos con un circuit breaker?",
+    "answer": "Acepta rechazar temporalmente algunos pagos para proteger la disponibilidad global del sistema y evitar fallas en cascada [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n\n- Ganancia: si la pasarela falla, el catálogo y el resto de funcionalidades siguen disponibles, y se liberan hilos y conexiones rápidamente [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n- Costo: mientras el circuito está abierto no se pueden cobrar pedidos y algunos usuarios deben reintentar [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n\nEs aceptable porque un pago rechazado temporalmente afecta a pocos usuarios, mientras que una falla en cascada dejaría sin servicio a todos.\n\nFuentes: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+  },
+  {
+    "id": "TRA-019",
+    "category": "tradeoff",
+    "question": "¿Por qué los umbrales de un circuit breaker son puntos de sensibilidad?",
+    "answer": "Porque la respuesta del sistema depende críticamente de esos valores: un punto de sensibilidad es una propiedad crítica para lograr una respuesta de un atributo de calidad [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nEn PedidosUni, el 50 % de fallas, los 30 segundos de apertura y los 3 segundos de timeout son puntos de sensibilidad que deben calibrarse con datos reales [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias]. Si son muy sensibles, se rechazan pagos innecesariamente; si son muy laxos, vuelven las fallas en cascada.\n\nFuentes: tradeoffs_y_atam.md, adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+  },
+  {
+    "id": "TRA-020",
+    "category": "tradeoff",
+    "question": "¿Por qué PedidosUni no agregó una segunda pasarela de pagos en paralelo?",
+    "answer": "Una segunda pasarela independiente elevaría la disponibilidad del pago de 99,5 % a aproximadamente 99,9975 %, pero duplicaría los costos de integración, la conciliación contable y los contratos [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas]. Por eso se pospuso hasta que el volumen de ventas lo justifique [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas].\n\nEs un caso de disponibilidad frente a costo: la disponibilidad objetivo debe derivarse del impacto de negocio y no del máximo técnico posible [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo].\n\nFuentes: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, disponibilidad_y_slas.md"
+  },
+  {
+    "id": "TRA-021",
+    "category": "tradeoff",
+    "question": "¿Qué se gana y qué se pierde al adoptar una arquitectura orientada a eventos?",
+    "answer": "Se gana [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]:\n- Escalabilidad y desacoplamiento entre productores y consumidores.\n- Capacidad de reaccionar en tiempo real.\n- Extensibilidad: se agregan consumidores sin cambiar productores.\n\nSe pierde [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]:\n- Consistencia inmediata: pasa a ser eventual.\n- Facilidad para depurar y probar flujos.\n- Simplicidad: hay que manejar mensajes duplicados y el orden de los eventos.\n\nConviene cuando el desacoplamiento y la escalabilidad pesan más que la necesidad de consistencia inmediata.\n\nFuentes: estilos_arquitectonicos.md"
+  },
+  {
+    "id": "TRA-022",
+    "category": "tradeoff",
+    "question": "En una saga, ¿qué se gana y qué se pierde al elegir orquestación en lugar de coreografía?",
+    "answer": "Con orquestación se gana [Fuente: patrones_sistemas_distribuidos.md, Sección 3: Saga: coreografía frente a orquestación]:\n- La lógica del flujo centralizada y fácil de entender, probar y monitorear.\n- Ausencia de dependencias cíclicas entre servicios.\n\nSe pierde [Fuente: patrones_sistemas_distribuidos.md, Sección 3: Saga: coreografía frente a orquestación]:\n- Parte del bajo acoplamiento de la coreografía.\n- Simplicidad: se concentra lógica en el orquestador, que no debe convertirse en un servicio con demasiada lógica de negocio.\n\nPara flujos de pocos pasos la coreografía puede bastar [Fuente: patrones_sistemas_distribuidos.md, Sección 3: Saga: coreografía frente a orquestación].\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "TRA-023",
+    "category": "tradeoff",
+    "question": "¿Cuándo los reintentos empeoran la disponibilidad en lugar de mejorarla?",
+    "answer": "Cuando el fallo no es transitorio o el servicio ya está sobrecargado: los reintentos sin control multiplican la carga y provocan una tormenta de reintentos [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. También son riesgosos en operaciones no idempotentes, porque pueden duplicar efectos [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nLa mitigación es limitar los reintentos, usar espera exponencial con jitter y no reintentar mientras el circuit breaker está abierto [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nFuentes: patrones_sistemas_distribuidos.md"
+  },
+  {
+    "id": "TRA-024",
+    "category": "tradeoff",
+    "question": "¿Qué compromiso hay entre la redundancia activa y la pasiva?",
+    "answer": "Es un compromiso entre tiempo de recuperación y consumo de recursos [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad]:\n\n- Redundancia activa (hot spare): todas las réplicas procesan en paralelo, así que el relevo es inmediato, pero consume recursos de todas las réplicas todo el tiempo.\n- Redundancia pasiva (warm spare): solo la primaria procesa y las secundarias reciben actualizaciones periódicas. Consume menos, pero la conmutación tarda más y puede perder el estado más reciente.\n\nEl repuesto en frío es aún más barato y más lento de recuperar [Fuente: atributos_calidad_y_tacticas.md, Sección 4: Tácticas de disponibilidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+  },
+  {
+    "id": "TRA-025",
+    "category": "tradeoff",
+    "question": "¿Por qué el SLA suele ser menos estricto que el SLO interno?",
+    "answer": "Para dejar un margen de seguridad [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA]. El SLA es un contrato con los usuarios con consecuencias, como reembolsos o créditos, si no se cumple; el SLO es el objetivo interno del equipo [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA].\n\nSi el SLO es más exigente, el equipo detecta y corrige la degradación antes de incumplir el contrato. El compromiso es operar con objetivos internos más costosos para reducir el riesgo financiero y de reputación.\n\nFuentes: disponibilidad_y_slas.md"
+  },
+  {
+    "id": "CAL-001",
+    "category": "calculo",
+    "question": "Un servidor web de 99,9 % depende de una base de datos de 99,95 %. ¿Cuál es la disponibilidad del sistema?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.999 × 0.9995 = 0.9985005.\n\n- Disponibilidad: 0.9985005 (99.85005 %).\n- Downtime anual esperado: 13.1356 horas (788.14 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.999,
+          0.9995
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-002",
+    "category": "calculo",
+    "question": "Tengo CDN de 99,99 %, API de 99,9 %, caché de 99,95 % y base de datos de 99,9 % en serie. ¿Qué disponibilidad y downtime tengo?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.9999 × 0.999 × 0.9995 × 0.999 = 0.9974022493.\n\n- Disponibilidad: 0.9974022493 (99.74022493 %).\n- Downtime anual esperado: 22.7563 horas (1365.38 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.9999,
+          0.999,
+          0.9995,
+          0.999
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-003",
+    "category": "calculo",
+    "question": "Un microservicio de 99,9 % llama de forma síncrona a tres servicios de 99,5 % cada uno. ¿Cuál es su disponibilidad efectiva?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.999 × 0.995 × 0.995 × 0.995 = 0.9840898001.\n\n- Disponibilidad: 0.9840898001 (98.40898001 %).\n- Downtime anual esperado: 139.3734 horas (8362.4 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.999,
+          0.995,
+          0.995,
+          0.995
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-004",
+    "category": "calculo",
+    "question": "Balanceador de 99,99 %, aplicación de 99,9 %, base de datos de 99,95 % y pasarela de pagos de 99,5 % en serie: ¿qué disponibilidad tiene el flujo de pago?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.9999 × 0.999 × 0.9995 × 0.995 = 0.9934086467.\n\n- Disponibilidad: 0.9934086467 (99.34086467 %).\n- Downtime anual esperado: 57.7403 horas (3464.42 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.9999,
+          0.999,
+          0.9995,
+          0.995
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-005",
+    "category": "calculo",
+    "question": "Si el DNS tiene 99,99 % y la aplicación 99,7 %, ¿qué disponibilidad ve el usuario?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.9999 × 0.997 = 0.9969003.\n\n- Disponibilidad: 0.9969003 (99.69003 %).\n- Downtime anual esperado: 27.1534 horas (1629.2 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.9999,
+          0.997
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-006",
+    "category": "calculo",
+    "question": "Una petición atraviesa cinco componentes de 99,9 % cada uno. ¿Qué disponibilidad tiene la ruta completa?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.999 × 0.999 × 0.999 × 0.999 × 0.999 = 0.99500999.\n\n- Disponibilidad: 0.99500999 (99.500999 %).\n- Downtime anual esperado: 43.7125 horas (2622.75 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.999,
+          0.999,
+          0.999,
+          0.999,
+          0.999
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-007",
+    "category": "calculo",
+    "question": "Un proceso de facturación usa una cola de 99,9 %, un worker de 99,5 % y un almacenamiento de 99,99 %. ¿Cuál es la disponibilidad y el downtime anual?",
+    "answer": "En serie el sistema funciona solo si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.999 × 0.995 × 0.9999 = 0.9939055995.\n\n- Disponibilidad: 0.9939055995 (99.39055995 %).\n- Downtime anual esperado: 53.3869 horas (3203.22 minutos).\n\nLa disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "serie",
+      "params": {
+        "availabilities": [
+          0.999,
+          0.995,
+          0.9999
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-008",
+    "category": "calculo",
+    "question": "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?",
+    "answer": "En paralelo el sistema falla solo si todas las réplicas fallan: A = 1 − (1 − 0.99) × (1 − 0.99) = 0.9999.\n\n- Disponibilidad: 0.9999 (99.99 %).\n- Downtime anual esperado: 0.876 horas (52.56 minutos).\n\nLa redundancia en paralelo supera a la mejor réplica individual; para que se cumpla, la conmutación o el balanceo entre réplicas también debe ser confiable.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "paralelo",
+      "params": {
+        "availabilities": [
+          0.99,
+          0.99
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-009",
+    "category": "calculo",
+    "question": "Tengo tres instancias de 95 % detrás de un balanceador; basta con que una funcione. ¿Qué disponibilidad logro?",
+    "answer": "En paralelo el sistema falla solo si todas las réplicas fallan: A = 1 − (1 − 0.95) × (1 − 0.95) × (1 − 0.95) = 0.999875.\n\n- Disponibilidad: 0.999875 (99.9875 %).\n- Downtime anual esperado: 1.095 horas (65.7 minutos).\n\nLa redundancia en paralelo supera a la mejor réplica individual; para que se cumpla, la conmutación o el balanceo entre réplicas también debe ser confiable.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "paralelo",
+      "params": {
+        "availabilities": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-010",
+    "category": "calculo",
+    "question": "Despliego la aplicación en dos regiones de 99,9 % cada una en activo-activo. ¿Qué disponibilidad combinada obtengo?",
+    "answer": "En paralelo el sistema falla solo si todas las réplicas fallan: A = 1 − (1 − 0.999) × (1 − 0.999) = 0.999999.\n\n- Disponibilidad: 0.999999 (99.9999 %).\n- Downtime anual esperado: 0.0088 horas (0.53 minutos).\n\nLa redundancia en paralelo supera a la mejor réplica individual; para que se cumpla, la conmutación o el balanceo entre réplicas también debe ser confiable.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "paralelo",
+      "params": {
+        "availabilities": [
+          0.999,
+          0.999
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-011",
+    "category": "calculo",
+    "question": "Una base de datos primaria de 99,5 % tiene un standby de 99 % que puede asumir la carga. ¿Cuál es la disponibilidad del par?",
+    "answer": "En paralelo el sistema falla solo si todas las réplicas fallan: A = 1 − (1 − 0.995) × (1 − 0.99) = 0.99995.\n\n- Disponibilidad: 0.99995 (99.995 %).\n- Downtime anual esperado: 0.438 horas (26.28 minutos).\n\nLa redundancia en paralelo supera a la mejor réplica individual; para que se cumpla, la conmutación o el balanceo entre réplicas también debe ser confiable.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "paralelo",
+      "params": {
+        "availabilities": [
+          0.995,
+          0.99
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-012",
+    "category": "calculo",
+    "question": "La oficina tiene dos proveedores de Internet, uno de 99,5 % y otro de 99,7 %. ¿Qué disponibilidad de conexión tiene?",
+    "answer": "En paralelo el sistema falla solo si todas las réplicas fallan: A = 1 − (1 − 0.995) × (1 − 0.997) = 0.999985.\n\n- Disponibilidad: 0.999985 (99.9985 %).\n- Downtime anual esperado: 0.1314 horas (7.88 minutos).\n\nLa redundancia en paralelo supera a la mejor réplica individual; para que se cumpla, la conmutación o el balanceo entre réplicas también debe ser confiable.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "paralelo",
+      "params": {
+        "availabilities": [
+          0.995,
+          0.997
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-013",
+    "category": "calculo",
+    "question": "Cuatro réplicas de 90 % en paralelo, ¿qué disponibilidad dan?",
+    "answer": "En paralelo el sistema falla solo si todas las réplicas fallan: A = 1 − (1 − 0.9) × (1 − 0.9) × (1 − 0.9) × (1 − 0.9) = 0.9999.\n\n- Disponibilidad: 0.9999 (99.99 %).\n- Downtime anual esperado: 0.876 horas (52.56 minutos).\n\nLa redundancia en paralelo supera a la mejor réplica individual; para que se cumpla, la conmutación o el balanceo entre réplicas también debe ser confiable.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "paralelo",
+      "params": {
+        "availabilities": [
+          0.9,
+          0.9,
+          0.9,
+          0.9
+        ]
+      }
+    }
+  },
+  {
+    "id": "CAL-014",
+    "category": "calculo",
+    "question": "Un clúster de 3 nodos de 99 % necesita que al menos 2 estén activos. ¿Qué disponibilidad tiene?",
+    "answer": "Con redundancia 2-de-3 y componentes idénticos de 0.99, se usa la binomial: A = Σ de i=2 a 3 de C(3, i) · 0.99^i · (1 − 0.99)^(3 − i) = 0.999702.\n\n- Disponibilidad: 0.999702 (99.9702 %).\n- Downtime anual esperado: 2.6105 horas (156.63 minutos).\n\nEl sistema tolera la caída de hasta 1 componente(s) sin dejar de operar, por eso la redundancia k-de-n es la base de los clústeres con quórum.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "k_de_n",
+      "params": {
+        "k": 2,
+        "n": 3,
+        "availability": 0.99
+      }
+    }
+  },
+  {
+    "id": "CAL-015",
+    "category": "calculo",
+    "question": "Con 3 réplicas de 95 % y quórum de 2, ¿cuál es la disponibilidad del sistema?",
+    "answer": "Con redundancia 2-de-3 y componentes idénticos de 0.95, se usa la binomial: A = Σ de i=2 a 3 de C(3, i) · 0.95^i · (1 − 0.95)^(3 − i) = 0.99275.\n\n- Disponibilidad: 0.99275 (99.275 %).\n- Downtime anual esperado: 63.51 horas (3810.6 minutos).\n\nEl sistema tolera la caída de hasta 1 componente(s) sin dejar de operar, por eso la redundancia k-de-n es la base de los clústeres con quórum.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "k_de_n",
+      "params": {
+        "k": 2,
+        "n": 3,
+        "availability": 0.95
+      }
+    }
+  },
+  {
+    "id": "CAL-016",
+    "category": "calculo",
+    "question": "Un almacenamiento distribuido tiene 4 nodos de 99 % y necesita 3 activos para operar. ¿Qué disponibilidad tiene?",
+    "answer": "Con redundancia 3-de-4 y componentes idénticos de 0.99, se usa la binomial: A = Σ de i=3 a 4 de C(4, i) · 0.99^i · (1 − 0.99)^(4 − i) = 0.99940797.\n\n- Disponibilidad: 0.99940797 (99.940797 %).\n- Downtime anual esperado: 5.1862 horas (311.17 minutos).\n\nEl sistema tolera la caída de hasta 1 componente(s) sin dejar de operar, por eso la redundancia k-de-n es la base de los clústeres con quórum.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "k_de_n",
+      "params": {
+        "k": 3,
+        "n": 4,
+        "availability": 0.99
+      }
+    }
+  },
+  {
+    "id": "CAL-017",
+    "category": "calculo",
+    "question": "Un sistema de 6 servidores de 97 % funciona si al menos 4 están activos. ¿Cuál es su disponibilidad?",
+    "answer": "Con redundancia 4-de-6 y componentes idénticos de 0.97, se usa la binomial: A = Σ de i=4 a 6 de C(6, i) · 0.97^i · (1 − 0.97)^(6 − i) = 0.9994955825.\n\n- Disponibilidad: 0.9994955825 (99.94955825 %).\n- Downtime anual esperado: 4.4187 horas (265.12 minutos).\n\nEl sistema tolera la caída de hasta 2 componente(s) sin dejar de operar, por eso la redundancia k-de-n es la base de los clústeres con quórum.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "k_de_n",
+      "params": {
+        "k": 4,
+        "n": 6,
+        "availability": 0.97
+      }
+    }
+  },
+  {
+    "id": "CAL-018",
+    "category": "calculo",
+    "question": "Para soportar la carga pico necesito 4 servidores web activos y tengo 7 instancias de 95 %. ¿Qué disponibilidad de capacidad logro?",
+    "answer": "Con redundancia 4-de-7 y componentes idénticos de 0.95, se usa la binomial: A = Σ de i=4 a 7 de C(7, i) · 0.95^i · (1 − 0.95)^(7 − i) = 0.9998064219.\n\n- Disponibilidad: 0.9998064219 (99.98064219 %).\n- Downtime anual esperado: 1.6957 horas (101.74 minutos).\n\nEl sistema tolera la caída de hasta 3 componente(s) sin dejar de operar, por eso la redundancia k-de-n es la base de los clústeres con quórum.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "k_de_n",
+      "params": {
+        "k": 4,
+        "n": 7,
+        "availability": 0.95
+      }
+    }
+  },
+  {
+    "id": "CAL-019",
+    "category": "calculo",
+    "question": "Si los 3 de 3 componentes de 99,9 % deben funcionar, ¿qué disponibilidad da la fórmula k-de-n?",
+    "answer": "Con redundancia 3-de-3 y componentes idénticos de 0.999, se usa la binomial: A = Σ de i=3 a 3 de C(3, i) · 0.999^i · (1 − 0.999)^(3 − i) = 0.997002999.\n\n- Disponibilidad: 0.997002999 (99.7002999 %).\n- Downtime anual esperado: 26.2537 horas (1575.22 minutos).\n\nCon k = n el resultado equivale a la serie.\n\nSupuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "k_de_n",
+      "params": {
+        "k": 3,
+        "n": 3,
+        "availability": 0.999
+      }
+    }
+  },
+  {
+    "id": "CAL-020",
+    "category": "calculo",
+    "question": "¿Cuánto downtime anual permite una disponibilidad de 99,9 %?",
+    "answer": "Con una disponibilidad de 0.999, el tiempo restante del año es el downtime esperado. El downtime anual es (1 − A) × 8760 horas.\n\n- Disponibilidad: 0.999 (99.9 %).\n- Downtime anual esperado: 8.76 horas (525.6 minutos).\n\nCada nueve adicional divide el downtime permitido entre 10.\n\nSupuesto del cálculo: año de 365 días (8760 horas); el resultado no distingue entre caídas planificadas y no planificadas, así que un SLA real debe aclarar si excluye las ventanas de mantenimiento.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "downtime",
+      "params": {
+        "availability": 0.999
+      }
+    }
+  },
+  {
+    "id": "CAL-021",
+    "category": "calculo",
+    "question": "¿Cuántas horas al año puede estar caído un servicio con 99,95 %?",
+    "answer": "Con una disponibilidad de 0.9995, el tiempo restante del año es el downtime esperado. El downtime anual es (1 − A) × 8760 horas.\n\n- Disponibilidad: 0.9995 (99.95 %).\n- Downtime anual esperado: 4.38 horas (262.8 minutos).\n\nCada nueve adicional divide el downtime permitido entre 10.\n\nSupuesto del cálculo: año de 365 días (8760 horas); el resultado no distingue entre caídas planificadas y no planificadas, así que un SLA real debe aclarar si excluye las ventanas de mantenimiento.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "downtime",
+      "params": {
+        "availability": 0.9995
+      }
+    }
+  },
+  {
+    "id": "CAL-022",
+    "category": "calculo",
+    "question": "¿Cuánto tiempo de inactividad al año implica un SLA de cuatro nueves?",
+    "answer": "4 nueves equivalen a A = 1 − 10^(−4) = 0.9999. El downtime anual es (1 − A) × 8760 horas.\n\n- Disponibilidad: 0.9999 (99.99 %).\n- Downtime anual esperado: 0.876 horas (52.56 minutos).\n\nCada nueve adicional divide el downtime permitido entre 10.\n\nSupuesto del cálculo: año de 365 días (8760 horas); el resultado no distingue entre caídas planificadas y no planificadas, así que un SLA real debe aclarar si excluye las ventanas de mantenimiento.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "downtime",
+      "params": {
+        "nines": 4
+      }
+    }
+  },
+  {
+    "id": "CAL-023",
+    "category": "calculo",
+    "question": "¿Cuántos minutos de caída al año permiten cinco nueves?",
+    "answer": "5 nueves equivalen a A = 1 − 10^(−5) = 0.99999. El downtime anual es (1 − A) × 8760 horas.\n\n- Disponibilidad: 0.99999 (99.999 %).\n- Downtime anual esperado: 0.0876 horas (5.26 minutos).\n\nCada nueve adicional divide el downtime permitido entre 10.\n\nSupuesto del cálculo: año de 365 días (8760 horas); el resultado no distingue entre caídas planificadas y no planificadas, así que un SLA real debe aclarar si excluye las ventanas de mantenimiento.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "downtime",
+      "params": {
+        "nines": 5
+      }
+    }
+  },
+  {
+    "id": "CAL-024",
+    "category": "calculo",
+    "question": "Mi proveedor ofrece un SLA de 99,5 %. ¿Cuánto downtime anual debo esperar?",
+    "answer": "Con una disponibilidad de 0.995, el tiempo restante del año es el downtime esperado. El downtime anual es (1 − A) × 8760 horas.\n\n- Disponibilidad: 0.995 (99.5 %).\n- Downtime anual esperado: 43.8 horas (2628.0 minutos).\n\nCada nueve adicional divide el downtime permitido entre 10.\n\nSupuesto del cálculo: año de 365 días (8760 horas); el resultado no distingue entre caídas planificadas y no planificadas, así que un SLA real debe aclarar si excluye las ventanas de mantenimiento.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "downtime",
+      "params": {
+        "availability": 0.995
+      }
+    }
+  },
+  {
+    "id": "CAL-025",
+    "category": "calculo",
+    "question": "¿Qué downtime anual corresponde a dos nueves?",
+    "answer": "2 nueves equivalen a A = 1 − 10^(−2) = 0.99. El downtime anual es (1 − A) × 8760 horas.\n\n- Disponibilidad: 0.99 (99.0 %).\n- Downtime anual esperado: 87.6 horas (5256.0 minutos).\n\nCada nueve adicional divide el downtime permitido entre 10.\n\nSupuesto del cálculo: año de 365 días (8760 horas); el resultado no distingue entre caídas planificadas y no planificadas, así que un SLA real debe aclarar si excluye las ventanas de mantenimiento.\n\nFuentes: herramienta de cálculo src/calculator.py",
+    "tool_call": {
+      "operation": "downtime",
+      "params": {
+        "nines": 2
+      }
+    }
+  }
+]

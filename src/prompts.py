@@ -91,7 +91,9 @@ RAG_USER_TEMPLATE = """CONTEXTO (fragmentos recuperados del corpus, ordenados po
 {context}
 
 PREGUNTA DEL USUARIO:
-{query}"""
+{query}
+
+Recuerda: cita únicamente archivos y secciones que aparezcan en el CONTEXTO de arriba."""
 
 TOOL_USER_TEMPLATE = """CONTEXTO (resultado exacto de la herramienta de cálculo src/calculator.py, en json):
 {tool_result}

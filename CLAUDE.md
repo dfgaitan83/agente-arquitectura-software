@@ -9,9 +9,12 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 4. **Reporte de cierre por fase:** Al terminar cada fase, muéstrame un resumen corto de 3 líneas con: (a) qué archivos quedaron listos, (b) qué se chuleó en `CLAUDE.md`, y (c) el comando exacto para probarlo o confirmar el paso a la siguiente fase.
 
 ### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
-- **Última fase completada:** Fase 4 — Motor de Decisión, Few-Shot Dinámico y Bot Telegram (2026-11-29)
-- **Siguiente acción obligatoria:** Ejecutar **Fase 5** (`data/examples.json` con 100+ ejemplos usando el esquema `{"id", "category", "question", "answer"}` que ya valida `src/fewshot.py`, datasets de evaluación y scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`, que pueden usar `build_agent(fewshot_mode="ninguno")` como línea base).
-- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 3 subidas; Fase 4 sin commit todavía).
+- **Última fase completada:** Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación (2026-11-29)
+- **Siguiente acción obligatoria:** Ejecutar **Fase 6** (3 ADRs del agente, `GUIA_SUSTENTACION.md` final, `TRAZAS_EVIDENCIA.md` con 10 trazas reales, README final). Material ya disponible:
+  - Evidencia de fallo y corrección: CMP-03 v1 frente a v2, en `eval/results/v1_compare_fewshot_respuestas.md` y `compare_fewshot_respuestas.md`.
+  - 4 trazas reales en `logs/traces.jsonl`.
+  - Datos para el ADR-002: Hit Rate de 77,8 % y fallos en secciones vecinas por usar MiniLM en español.
+- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 4 subidas; Fase 5 sin commit todavía).
 - **Credenciales:** `.env` creado con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` (ignorado por git y por `.dockerignore`).
 - **Entorno local:** `.venv` con Python 3.11.9 (instalado con winget en `%LOCALAPPDATA%\Programs\Python\Python311`). El Python 3.11 de la Microsoft Store está roto y Python 3.13 no tiene wheels de `torch==2.5.1` ni de `chroma-hnswlib`.
 - **Bloqueos / Pendientes del usuario:** (1) Iniciar Docker Desktop y correr `docker compose build` (pendiente desde Fase 1). (2) Las credenciales se compartieron en el chat: rotarlas antes de la entrega final (DeepSeek → nueva API key; Telegram → `/revoke` en @BotFather) y actualizar `.env`.
@@ -91,15 +94,25 @@ Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas
   - `src/config.py` (+`FEWSHOT_MODE`), `src/rag.py` (+`embed()` público), `.env.example`.
   - Pruebas: `tests/test_router.py`, `test_fewshot.py`, `test_bot.py`, `test_traces.py`, `test_config.py`, con DeepSeek y Telegram simulados. También se actualizaron `README.md` y `docs/GUIA_SUSTENTACION.md`.
   - Verificado: `pytest` → 171 passed, 91 % de cobertura; prueba real con DeepSeek de las 4 rutas (RAG/patron, HERRAMIENTA/k_de_n, RAG/tradeoff, DIRECTO), con 4 trazas en `logs/traces.jsonl`; el bot arrancó y se conectó a Telegram ("Application started").
-- [ ] **Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación:** Generar `data/examples.json` (100 entradas reales de Arquitectura de Software: 25 por categoría), `eval/eval_rag_dataset.json` (18 preguntas), `eval/eval_compare_dataset.json` (10 preguntas nuevas sin fuga de datos) y los scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`.
+- [x] **Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación:** Generar `data/examples.json` (100 entradas reales de Arquitectura de Software: 25 por categoría), `eval/eval_rag_dataset.json` (18 preguntas), `eval/eval_compare_dataset.json` (10 preguntas nuevas sin fuga de datos) y los scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`. **[COMPLETADO]** Archivos:
+  - `data/examples.json` (100 = 25×4) generado por `data/build_examples.py`, con citas exactas del corpus y números de la calculadora.
+  - `eval/eval_rag_dataset.json` (18) y `eval/eval_compare_dataset.json` (10, cero fuga).
+  - `eval/metrics.py` (Hit Rate, MRR, rúbrica C1–C5, detector de fuga), `eval/evaluate_rag.py` y `eval/compare_fewshot.py`.
+  - Resultados en `eval/results/` (`rag_eval.md`, `compare_fewshot.md`, respuestas completas y la corrida `v1_*`).
+  - `src/router.py`: se extrajo `plan_route()`/`RoutePlan` y se añadieron `generate()` y `FEWSHOT_USER_PREFIX`. `src/prompts.py`: recordatorio de citas en `RAG_USER_TEMPLATE`.
+  - Pruebas `tests/test_examples_bank.py` y `tests/test_eval_metrics.py`. Se actualizaron `README.md` y `docs/GUIA_SUSTENTACION.md`.
+  - Verificado: `pytest` → 397 passed (87 % de cobertura en src + eval).
+  - RAG: Hit Rate @ 4 = 14/18 (77,8 %), MRR 0,750.
+  - Few-shot: v1 dio 5,00 sin frente a 4,60 con (contaminación de citas y ejemplos cortos). Tras la corrección, v2 dio 5,00 frente a 5,00, con más citas válidas (3,1 frente a 2,8).
+  - El detector encontró y se corrigió una fuga real (CMP-10 frente a CAL-018).
 - [ ] **Fase 6 — Consolidación de Documentación y ADRs:** Redactar `docs/adr/ADR-001-seleccion-modelo-y-fewshot.md`, `docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md`, `docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md`, `docs/GUIA_SUSTENTACION.md`, `docs/TRAZAS_EVIDENCIA.md` y actualizar `README.md` final.
 
 ### Checklist Final de Entregables Académicos
 - [ ] Repositorio limpio sin credenciales (`.env.example` y `.gitignore` activos). *(Base lista en Fase 1; se confirma al cierre.)*
 - [x] Corpus del RAG con al menos 2-3 ADRs propios del dominio + `FUENTES.md` con referencias completas. **[COMPLETADO]** 3 ADRs en `data/corpus/adr_dominio/` + `data/corpus/FUENTES.md` (24 referencias).
-- [ ] Banco `data/examples.json` con >= 100 entradas organizadas en las 4 categorías.
-- [ ] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$.
-- [ ] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos.
+- [x] Banco `data/examples.json` con >= 100 entradas organizadas en las 4 categorías. **[COMPLETADO]** 100 entradas, 25 por categoría.
+- [x] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$. **[COMPLETADO]** `eval/results/rag_eval.md`: 18 preguntas, 77,8 %.
+- [x] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos. **[COMPLETADO]** `eval/results/compare_fewshot.md` (rúbrica C1–C5 y chequeo de fuga).
 - [ ] Registro de 10 trazas reales en `docs/TRAZAS_EVIDENCIA.md` (incluyendo 1 fallo de decisión y su corrección).
 - [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure.
 

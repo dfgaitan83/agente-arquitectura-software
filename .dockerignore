@@ -1,0 +1,13 @@
+# Evita copiar al contexto de build: credenciales, datos generados y basura local.
+.env
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+data/chroma_db
+logs
+.cache
+.vscode
+.idea

@@ -1,0 +1,32 @@
+# --- Credenciales: jamás al repositorio ---
+.env
+*.env
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# --- Datos generados en tiempo de ejecución (se conservan las carpetas) ---
+data/chroma_db/*
+!data/chroma_db/.gitkeep
+logs/*
+!logs/.gitkeep
+# Excepción: evidencias de trazas que se versionan explícitamente
+!logs/traces_evidencia.jsonl
+
+# --- Caché de modelos de Hugging Face ---
+.cache/
+
+# --- Sistema operativo / editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

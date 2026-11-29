@@ -1,0 +1,28 @@
+# =============================================================================
+# requirements.txt — Dependencias del Agente de IA de Arquitectura de Software
+# -----------------------------------------------------------------------------
+# Versiones fijadas (pinned) para que el build sea reproducible en la VM de
+# Azure y en cualquier máquina del evaluador.
+#
+# NOTA sobre PyTorch: sentence-transformers depende de torch. En el Dockerfile
+# se instala primero la variante "CPU-only" de torch (≈200 MB) desde el índice
+# oficial de PyTorch, para NO descargar la versión con CUDA (≈2 GB) que es
+# inútil en una VM Standard_B2s sin GPU.
+# =============================================================================
+
+# --- LLM: DeepSeek se consume con el SDK oficial de OpenAI (API compatible) ---
+openai==1.59.6
+
+# --- RAG: base vectorial persistente + embeddings locales + lectura de PDFs ---
+chromadb==0.5.23
+sentence-transformers==3.3.1
+pypdf==5.1.0
+
+# --- Canal de mensajería: Telegram (v20+ asíncrona, modo Long Polling) ---
+python-telegram-bot==21.10
+
+# --- Configuración: carga de variables desde el archivo .env ---
+python-dotenv==1.0.1
+
+# --- Pruebas unitarias ---
+pytest==8.3.4

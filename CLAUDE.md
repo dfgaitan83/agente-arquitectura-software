@@ -1,0 +1,97 @@
+# CLAUDE.md — Especificación Completa del Proyecto: Agente de IA para Arquitectura de Software
+
+## 0. Protocolo Obligatorio de Auto-Marcación y Control de Progreso
+Este archivo funciona como la **única fuente de verdad del estado del proyecto**. Como tengo el tiempo limitado para entregar y sustentar, debes cumplir estas reglas estrictamente al finalizar cada fase o sub-tarea:
+
+1. **Auto-chuleo inmediato:** Apenas termines y verifiques una tarea o fase, **DEBES editar este mismo archivo `CLAUDE.md`** cambiando `- [ ]` por `- [x]`, agregando al lado la etiqueta `[COMPLETADO]` y listando brevemente los archivos creados/modificados.
+2. **Actualización del puntero de estado:** Inmediatamente después de chulearte una fase, actualiza el bloque `ESTADO ACTUAL DEL PROYECTO` (más abajo) indicando cuál fase acaba de terminar y cuál es exactamente la siguiente que debes ejecutar.
+3. **Regla de no-chuleo sin verificación:** Está **PROHIBIDO** marcar `- [x]` una tarea si el código tiene errores de sintaxis, si no has ejecutado una verificación básica (ej. importar el módulo o correr `pytest`) o si olvidaste actualizar la documentación (`README.md`, ADRs o `GUIA_SUSTENTACION.md`).
+4. **Reporte de cierre por fase:** Al terminar cada fase, muéstrame un resumen corto de 3 líneas con: (a) qué archivos quedaron listos, (b) qué se chuleó en `CLAUDE.md`, y (c) el comando exacto para probarlo o confirmar el paso a la siguiente fase.
+
+### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
+- **Última fase completada:** Fase 1 — Infraestructura Base y Contenedores (2026-11-29)
+- **Siguiente acción obligatoria:** Ejecutar **Fase 2** (`src/calculator.py` + `tests/test_calculator.py` con `pytest`)
+- **Bloqueos / Pendientes del usuario:** (1) Iniciar Docker Desktop y correr `docker compose build` para validar la imagen (no se pudo construir porque el daemon estaba apagado; las dependencias sí se resolvieron para Python 3.11/Linux con `pip --dry-run`). (2) Crear `.env` a partir de `.env.example` con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` antes de la Fase 4.
+
+---
+
+## 1. Contexto Académico y Objetivo del Proyecto
+Este proyecto es una actividad individual para la asignatura **Arquitectura de Software** (Corte 3). El objetivo es construir, evaluar y desplegar un **Agente de IA especializado en Arquitectura de Software** bajo la modalidad **Ruta 2: Few-Shot Dinámico**.
+
+El proyecto será sometido a una **sustentación técnica individual en vivo** donde debo explicar el código **línea por línea** y demostrar el agente funcionando 24/7 en producción desde un servidor remoto. Por lo tanto, la prioridad máxima es **claridad arquitectónica, código limpio/modular en Python puro y documentación exhaustiva sincronizada con el código**.
+
+---
+
+## 2. Arquitectura del Sistema y Stack Tecnológico (Decisiones Cerradas)
+No propongas ni cambies ninguna de estas herramientas. Este es el stack definitivo seleccionado por eficiencia, bajo costo operativo y facilidad de explicación:
+
+1. **Lenguaje y Orquestación:** `Python 3.11` puro.
+   - **Prohibición estricta:** NO usar funciones de agentes prefabricados ni grafos automáticos (`AgentExecutor`, `create_tool_calling_agent`, `LangGraph`, `OpenClaw`, `Hermes`). La lógica de decisión debe ser un flujo explícito (`if / elif / else`) escrito por nosotros para poder explicarlo línea por línea.
+2. **Modelo de Lenguaje (LLM):** `DeepSeek API` (modelo `deepseek-chat`) consumido mediante el SDK oficial `openai` de Python (`base_url="https://api.deepseek.com"`).
+   - Cumple dos funciones separadas en el flujo: (a) **Clasificador de intención** (salida JSON estructurada) y (b) **Generador de respuesta final** (redactando estrictamente sobre el contexto recuperado + ejemplos *few-shot*).
+3. **Sistema RAG (Recuperación Aumentada por Generación):**
+   - **Base Vectorial:** `ChromaDB` persistente en disco (`./data/chroma_db`).
+   - **Embeddings:** Modelo local gratuito `all-MiniLM-L6-v2` mediante `sentence-transformers` (corre en CPU sin consumir API).
+   - **Extracción de documentos:** `pypdf` para PDFs y lectura nativa para archivos `.md` / `.txt`.
+   - **Regla de metadatos:** Cada fragmento (*chunk*) indexado DEBE guardar obligatoriamente `source` (nombre del documento/estándar) y `page` (número de página o sección exacta). El agente tiene prohibido responder con su conocimiento paramétrico; toda respuesta de contenido debe basarse en los fragmentos recuperados y citar documento + página/sección.
+4. **Herramienta de Cálculo Propia (`src/calculator.py`):**
+   - Implementa cálculos matemáticos del dominio de Arquitectura de Software: **Disponibilidad Compuesta de Sistemas** (topologías en **serie**, en **paralelo** y **redundancia $k$-de-$n$**), además del cálculo de **tiempo de inactividad anual esperado (downtime)** en horas/minutos según los "nueves" de disponibilidad.
+   - Debe validar rigurosamente sus entradas (probabilidades estrictamente en el intervalo $(0, 1]$, listas no vacías, $1 \le k \le n$ enteros) y manejar casos límite devolviendo errores descriptivos sin romper la ejecución del bot.
+5. **Canal de Mensajería (`src/bot.py`):**
+   - **Telegram Bot API** usando la librería `python-telegram-bot` (versión 20+ asíncrona) en modo **Long Polling**. No requiere dominio, IP pública fija ni certificados SSL/HTTPS. Debe enviar la acción `typing` mientras procesa.
+6. **Infraestructura y Despliegue:**
+   - **Servidor:** Máquina Virtual Ubuntu 24.04 LTS en **Microsoft Azure** (`Standard_B2s`, 2 vCPU, 4 GB RAM).
+   - **Contenerización:** `Dockerfile` + `docker-compose.yml` con política `restart: unless-stopped` y volúmenes persistentes para `./data/chroma_db` y `./logs`.
+
+---
+
+## 3. Funcionamiento Detallado del Pipeline (Flujo de Ejecución)
+Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas 5 etapas trazables:
+
+1. **Etapa 1 — Clasificación de la Consulta:**
+   - Se envía la pregunta a `deepseek-chat` con `temperature=0` para clasificarla en una de estas **5 categorías exactas** (devolviendo JSON válido):
+     - `conceptual`: Definiciones, fundamentos de atributos de calidad, tácticas arquitectónicas, vistas (4+1, C4), principios SOLID/DDD.
+     - `patron`: Selección o comparación de estilos y patrones arquitectónicos (Microservicios, Monolito Modular, Event-Driven, CQRS, Hexagonal, Layered, Saga, Circuit Breaker).
+     - `calculo`: Cualquier solicitud que implique calcular disponibilidad en serie, paralelo, redundancia $k$-de-$n$ o downtime de componentes. (El clasificador también extrae los parámetros numéricos estructurados en JSON para pasarlos a la herramienta).
+     - `tradeoff`: Evaluación de compromisos (*trade-offs*) y puntos de sensibilidad entre atributos de calidad (ej. latencia vs. consistencia fuerte, escalabilidad vs. complejidad operativa, disponibilidad vs. costo).
+     - `directo`: Saludos, agradecimientos o preguntas fuera del dominio de arquitectura de software.
+2. **Etapa 2 — Enrutamiento Explícito (`if / elif`):**
+   - Si `categoria == "calculo"`: se invoca `src/calculator.py` con los parámetros extraídos. NO se consulta el RAG.
+   - Si `categoria in ["conceptual", "patron", "tradeoff"]`: se consulta `src/rag.py` recuperando los `top_k = 4` fragmentos más relevantes con su documento y página.
+   - Si `categoria == "directo"`: se prepara una respuesta breve directa (o aclaración de alcance si está fuera de tema) sin gastar RAG ni herramienta.
+3. **Etapa 3 — Selección de Few-Shot Dinámico (`data/examples.json`):**
+   - El sistema lee el banco `data/examples.json` (que contiene **al menos 100 ejemplos resueltos** etiquetados por categoría: mínimo 25 por cada una de las 4 categorías técnicas).
+   - Filtra únicamente los ejemplos que coinciden con la `categoria` clasificada y selecciona los `N = 3` más pertinentes (usando coincidencia por categoría como criterio activo obligatorio; opcionalmente se puede implementar un segundo modo por similitud coseno para comparar ambos en la evaluación).
+   - Los pesos del LLM no cambian; cambia dinámicamente el contexto inyectado en el prompt según el tipo de pregunta.
+4. **Etapa 4 — Generación de Respuesta Estructurada:**
+   - Se construye el prompt final combinando: (a) System Prompt con reglas estrictas de formato y citación, (b) los 3 ejemplos *few-shot* seleccionados dinámicamente para esa categoría, y (c) los fragmentos recuperados del RAG (con fuente y página) o el resultado exacto de la herramienta de cálculo.
+   - Se llama a `deepseek-chat` para redactar la respuesta final al usuario.
+5. **Etapa 5 — Registro de Trazas (`logs/traces.jsonl`):**
+   - Antes de responder en Telegram, se guarda una línea JSON en `logs/traces.jsonl` con: `timestamp`, `user_id`, `query`, `category`, `route_taken` (`RAG` | `HERRAMIENTA` | `DIRECTO`), `tool_input_output` (si aplica), `fewshot_example_ids` (IDs de los ejemplos inyectados), `rag_sources` (archivo, página y score), `response` y `latency_seconds`.
+
+---
+
+## 4. Tablero Maestro de Fases y Entregables (Auto-Chuleable)
+
+### Fases de Construcción del Código
+- [x] **Fase 1 — Infraestructura Base y Contenedores:** Crear estructura de carpetas (`src/`, `data/corpus/`, `eval/`, `tests/`, `docs/adr/`, `logs/`), `requirements.txt`, `.env.example`, `.gitignore`, `Dockerfile`, `docker-compose.yml` y `README.md` inicial. **[COMPLETADO]** Archivos: `src/__init__.py`, `src/config.py` (configuración inmutable + `require_secrets()`), `requirements.txt`, `.env.example`, `.gitignore`, `.dockerignore`, `Dockerfile` (torch CPU, modelo pre-descargado, usuario no-root), `docker-compose.yml`, `README.md`, carpetas con `.gitkeep` (incl. `data/chroma_db/`). Verificado: `py_compile`, import de `src.config`, `docker compose config`, resolución de dependencias py3.11/Linux.
+- [ ] **Fase 2 — Herramienta de Cálculo Propia:** Implementar y documentar `src/calculator.py` (disponibilidad serie, paralelo, $k$-de-$n$ y downtime) + pruebas unitarias en `tests/test_calculator.py` ejecutadas con `pytest`.
+- [ ] **Fase 3 — Sistema RAG Verificable:** Implementar y documentar `src/rag.py` (ingesta de PDFs/Markdown con metadatos de archivo y página, chunking, embeddings `all-MiniLM-L6-v2` y búsqueda top-$k$ en ChromaDB) + documentos base iniciales en `data/corpus/` y `data/corpus/FUENTES.md`.
+- [ ] **Fase 4 — Motor de Decisión, Few-Shot Dinámico y Bot Telegram:** Implementar `src/router.py` (clasificador JSON, selector de *few-shot*, enrutador explícito `if/elif`, generador con citación estricta y logger JSONL) + `src/bot.py` (Telegram Long Polling con acción `typing`).
+- [ ] **Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación:** Generar `data/examples.json` (100 entradas reales de Arquitectura de Software: 25 por categoría), `eval/eval_rag_dataset.json` (18 preguntas), `eval/eval_compare_dataset.json` (10 preguntas nuevas sin fuga de datos) y los scripts `eval/evaluate_rag.py` y `eval/compare_fewshot.py`.
+- [ ] **Fase 6 — Consolidación de Documentación y ADRs:** Redactar `docs/adr/ADR-001-seleccion-modelo-y-fewshot.md`, `docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md`, `docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md`, `docs/GUIA_SUSTENTACION.md`, `docs/TRAZAS_EVIDENCIA.md` y actualizar `README.md` final.
+
+### Checklist Final de Entregables Académicos
+- [ ] Repositorio limpio sin credenciales (`.env.example` y `.gitignore` activos). *(Base lista en Fase 1; se confirma al cierre.)*
+- [ ] Corpus del RAG con al menos 2-3 ADRs propios del dominio + `FUENTES.md` con referencias completas.
+- [ ] Banco `data/examples.json` con >= 100 entradas organizadas en las 4 categorías.
+- [ ] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$.
+- [ ] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos.
+- [ ] Registro de 10 trazas reales en `docs/TRAZAS_EVIDENCIA.md` (incluyendo 1 fallo de decisión y su corrección).
+- [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure.
+
+---
+
+## 5. Reglas de Estilo y Documentación Continua (OBLIGATORIO)
+1. **Comentarios pedagógicos en el código:** Escribe *docstrings* completos en español en todos los módulos, clases y funciones (explicando propósito, parámetros, retorno y decisiones de diseño) y comenta los bloques clave línea por línea para facilitar la sustentación oral.
+2. **Sincronización automática de documentación:** Cada vez que crees o modifiquemos un archivo de código en cualquier fase, **debes actualizar inmediatamente** el `README.md`, los ADRs correspondientes o la `docs/GUIA_SUSTENTACION.md` para que la documentación refleje exactamente la realidad del código.

@@ -9,7 +9,7 @@ git clone https://github.com/dfgaitan83/agente-arquitectura-software.git
 cd agente-arquitectura-software
 ```
 
-> **Estado:** Fase 1 completada (infraestructura base). Los módulos `calculator`, `rag`, `router` y `bot` se implementan en las fases 2 a 4.
+> **Estado:** Fases 1 y 2 completadas (infraestructura base + herramienta de cálculo). Los módulos `rag`, `router` y `bot` se implementan en las fases 3 y 4.
 
 ---
 
@@ -56,14 +56,17 @@ Mensaje Telegram
 .
 ├── src/                  # Código fuente del agente
 │   ├── __init__.py
-│   └── config.py         # Configuración centralizada e inmutable (lee .env)
+│   ├── config.py         # Configuración centralizada e inmutable (lee .env)
+│   └── calculator.py     # Herramienta propia: disponibilidad serie/paralelo/k-de-n y downtime
 ├── data/
 │   ├── corpus/           # Documentos fuente del RAG (PDF / MD / TXT) + FUENTES.md
 │   └── chroma_db/        # Base vectorial persistente (generada, no versionada)
 ├── eval/                 # Datasets y scripts de evaluación (Fase 5)
-├── tests/                # Pruebas unitarias con pytest (Fase 2+)
+├── tests/                # Pruebas unitarias con pytest (test_calculator.py)
 ├── docs/adr/             # Architecture Decision Records del agente (Fase 6)
 ├── logs/                 # Trazas traces.jsonl (generadas, no versionadas)
+├── docs/GUIA_SUSTENTACION.md  # Guía para explicar el código en la sustentación
+├── pytest.ini            # Configuración de pytest (pythonpath = .)
 ├── requirements.txt      # Dependencias con versiones fijas
 ├── .env.example          # Plantilla de variables de entorno (sin secretos)
 ├── Dockerfile            # Imagen python:3.11-slim + torch CPU + modelo pre-descargado
@@ -94,6 +97,33 @@ cp .env.example .env
 | `LOG_LEVEL` | Nivel de logging | `INFO` |
 
 `src/config.py` carga estas variables en un `dataclass(frozen=True)` inmutable. Las credenciales se validan al arrancar el bot con `settings.require_secrets()`: si falta alguna, el proceso se detiene con un mensaje claro.
+
+## Herramienta de cálculo (`src/calculator.py`)
+
+Resuelve de forma exacta y determinista los cálculos que el LLM no debe "adivinar":
+
+| Operación (`execute`) | Fórmula | Parámetros JSON |
+|-----------------------|---------|-----------------|
+| `serie` | $A = \prod A_i$ | `{"availabilities": [0.99, 0.999]}` |
+| `paralelo` | $A = 1 - \prod (1 - A_i)$ | `{"availabilities": [0.99, 0.99]}` |
+| `k_de_n` | $A = \sum_{i=k}^{n} \binom{n}{i} a^i (1-a)^{n-i}$ | `{"k": 2, "n": 3, "availability": 0.99}` |
+| `downtime` | $(1 - A) \cdot 8760$ h/año, con $A = 1 - 10^{-\text{nueves}}$ | `{"availability": 0.999}` o `{"nines": 3}` |
+
+- **Validación.** Las probabilidades deben estar en $(0, 1]$, las listas no pueden estar vacías, $k$ y $n$ deben ser enteros con $1 \le k \le n$ y los nueves deben estar entre 1 y 9. Si llega `99.9`, el error sugiere dividir entre 100.
+- **Robustez.** `execute()` nunca lanza excepciones. Devuelve un `CalculationResult` inmutable con `ok`, `inputs`, `output` (disponibilidad, porcentaje y downtime en horas y minutos) y `error`. El bot sigue vivo aunque el clasificador extraiga mal los parámetros.
+
+```python
+from src.calculator import execute
+execute("k_de_n", {"k": 2, "n": 3, "availability": 0.99}).to_dict()
+# {'ok': True, 'operation': 'k_de_n', ..., 'output': {'availability': 0.999702, ...}, 'error': None}
+```
+
+## Pruebas
+
+```bash
+pytest -v                                               # 63 pruebas
+pytest --cov=src.calculator --cov-report=term-missing   # cobertura: 100 %
+```
 
 ## Ejecución local (sin Docker)
 
@@ -129,7 +159,7 @@ La imagen ejecuta `python -m src.bot`, que se implementa en la Fase 4. Decisione
 ## Hoja de ruta
 
 - [x] Fase 1: infraestructura base y contenedores
-- [ ] Fase 2: herramienta de cálculo (`src/calculator.py`) + pruebas
+- [x] Fase 2: herramienta de cálculo (`src/calculator.py`) + pruebas
 - [ ] Fase 3: sistema RAG (`src/rag.py`) + corpus
 - [ ] Fase 4: router, few-shot dinámico y bot de Telegram
 - [ ] Fase 5: banco de 100 ejemplos y scripts de evaluación

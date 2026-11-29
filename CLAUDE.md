@@ -9,15 +9,12 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 4. **Reporte de cierre por fase:** Al terminar cada fase, muéstrame un resumen corto de 3 líneas con: (a) qué archivos quedaron listos, (b) qué se chuleó en `CLAUDE.md`, y (c) el comando exacto para probarlo o confirmar el paso a la siguiente fase.
 
 ### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
-- **Última fase completada:** Fase 5 — Banco de 100 Ejemplos y Scripts de Evaluación (2026-11-29)
-- **Siguiente acción obligatoria:** Ejecutar **Fase 6** (3 ADRs del agente, `GUIA_SUSTENTACION.md` final, `TRAZAS_EVIDENCIA.md` con 10 trazas reales, README final). Material ya disponible:
-  - Evidencia de fallo y corrección: CMP-03 v1 frente a v2, en `eval/results/v1_compare_fewshot_respuestas.md` y `compare_fewshot_respuestas.md`.
-  - 4 trazas reales en `logs/traces.jsonl`.
-  - Datos para el ADR-002: Hit Rate de 77,8 % y fallos en secciones vecinas por usar MiniLM en español.
-- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 4 subidas; Fase 5 sin commit todavía).
+- **Última fase completada:** Fase 6 — Consolidación de Documentación y ADRs (2026-11-29). **Las 6 fases de construcción están completas.**
+- **Siguiente acción obligatoria:** Desplegar en la VM de Azure siguiendo `README.md` §9 (es lo único que falta del checklist) y verificar `/start` en Telegram desde la VM.
+- **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 6 subidas).
 - **Credenciales:** `.env` creado con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` (ignorado por git y por `.dockerignore`).
 - **Entorno local:** `.venv` con Python 3.11.9 (instalado con winget en `%LOCALAPPDATA%\Programs\Python\Python311`). El Python 3.11 de la Microsoft Store está roto y Python 3.13 no tiene wheels de `torch==2.5.1` ni de `chroma-hnswlib`.
-- **Bloqueos / Pendientes del usuario:** (1) Iniciar Docker Desktop y correr `docker compose build` (pendiente desde Fase 1). (2) Las credenciales se compartieron en el chat: rotarlas antes de la entrega final (DeepSeek → nueva API key; Telegram → `/revoke` en @BotFather) y actualizar `.env`.
+- **Bloqueos / Pendientes del usuario:** (1) Crear la VM de Azure y desplegar (`README.md` §9); requiere tu cuenta de Azure. (2) Las credenciales se compartieron en el chat: rotarlas antes de la entrega final (DeepSeek → nueva API key; Telegram → `/revoke` en @BotFather) y actualizar `.env` local y de la VM. (3) Docker **validado** el 2026-11-29: `docker compose build` dio exit 0 (imagen de 2,65 GB) y `docker compose up` arrancó el bot en el contenedor ("Application started"); se detuvo después de la prueba.
 
 ---
 
@@ -105,16 +102,23 @@ Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas
   - RAG: Hit Rate @ 4 = 14/18 (77,8 %), MRR 0,750.
   - Few-shot: v1 dio 5,00 sin frente a 4,60 con (contaminación de citas y ejemplos cortos). Tras la corrección, v2 dio 5,00 frente a 5,00, con más citas válidas (3,1 frente a 2,8).
   - El detector encontró y se corrigió una fuga real (CMP-10 frente a CAL-018).
-- [ ] **Fase 6 — Consolidación de Documentación y ADRs:** Redactar `docs/adr/ADR-001-seleccion-modelo-y-fewshot.md`, `docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md`, `docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md`, `docs/GUIA_SUSTENTACION.md`, `docs/TRAZAS_EVIDENCIA.md` y actualizar `README.md` final.
+- [x] **Fase 6 — Consolidación de Documentación y ADRs:** Redactar `docs/adr/ADR-001-seleccion-modelo-y-fewshot.md`, `docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md`, `docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md`, `docs/GUIA_SUSTENTACION.md`, `docs/TRAZAS_EVIDENCIA.md` y actualizar `README.md` final. **[COMPLETADO]** Archivos:
+  - 3 ADRs en `docs/adr/` (contexto, alternativas, decisión, consecuencias y evidencia medida).
+  - `docs/TRAZAS_EVIDENCIA.md`: 13 conversaciones reales que cubren las 5 categorías, más el FALLO 1 (CMP-03, cita copiada de un ejemplo, v1 frente a v2) y el FALLO 2 (ATAM clasificado como `conceptual`, corregido y verificado).
+  - `logs/traces_evidencia.jsonl`: 17 trazas versionadas.
+  - `README.md` reescrito: resultados reales, declaración de cero fuga y pasos para local y Azure.
+  - `docs/GUIA_SUSTENTACION.md`: sección de la Fase 6, preguntas difíciles y guion de la demostración.
+  - `src/prompts.py`: corrección del FALLO 2 (ATAM pasa a `tradeoff`).
+  - Verificado: `pytest` → 397 passed; clasificación real de la pregunta que falló y de 4 controles.
 
 ### Checklist Final de Entregables Académicos
-- [ ] Repositorio limpio sin credenciales (`.env.example` y `.gitignore` activos). *(Base lista en Fase 1; se confirma al cierre.)*
+- [x] Repositorio limpio sin credenciales (`.env.example` y `.gitignore` activos). **[COMPLETADO]** Verificado en cada commit: 0 coincidencias de las claves en el diff y `.env` fuera del stage. Aun así, rotar las claves expuestas en el chat.
 - [x] Corpus del RAG con al menos 2-3 ADRs propios del dominio + `FUENTES.md` con referencias completas. **[COMPLETADO]** 3 ADRs en `data/corpus/adr_dominio/` + `data/corpus/FUENTES.md` (24 referencias).
 - [x] Banco `data/examples.json` con >= 100 entradas organizadas en las 4 categorías. **[COMPLETADO]** 100 entradas, 25 por categoría.
 - [x] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$. **[COMPLETADO]** `eval/results/rag_eval.md`: 18 preguntas, 77,8 %.
 - [x] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos. **[COMPLETADO]** `eval/results/compare_fewshot.md` (rúbrica C1–C5 y chequeo de fuga).
-- [ ] Registro de 10 trazas reales en `docs/TRAZAS_EVIDENCIA.md` (incluyendo 1 fallo de decisión y su corrección).
-- [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure.
+- [x] Registro de 10 trazas reales en `docs/TRAZAS_EVIDENCIA.md` (incluyendo 1 fallo de decisión y su corrección). **[COMPLETADO]** 13 conversaciones reales y 2 fallos de decisión con su corrección verificada.
+- [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure. *(Parcial: 3 ADRs y README reproducible **[COMPLETADO]**. Falta el despliegue en Azure, que requiere la cuenta del autor; los pasos están en `README.md` §9.)*
 
 ---
 

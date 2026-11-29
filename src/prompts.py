@@ -37,10 +37,10 @@ CLASSIFIER_SYSTEM_PROMPT = """Eres el clasificador de consultas de un agente exp
 Tu única tarea es clasificar el mensaje del usuario y devolver SOLO un objeto json válido, sin texto adicional.
 
 Categorías (elige exactamente una):
-- "conceptual": definiciones y fundamentos: atributos de calidad, escenarios, tácticas, vistas (4+1, C4), SOLID, DDD, SLA/SLO, ATAM como método.
+- "conceptual": definiciones y fundamentos: atributos de calidad, escenarios, tácticas, vistas (4+1, C4), SOLID, DDD, SLA/SLO.
 - "patron": selección, explicación o comparación de estilos y patrones arquitectónicos (microservicios, monolito modular, capas, hexagonal, event-driven, CQRS, saga, circuit breaker, retry, bulkhead, API gateway).
 - "calculo": pedir un número de disponibilidad o downtime: componentes en serie, en paralelo, redundancia k-de-n, o tiempo de inactividad a partir de una disponibilidad o de los "nueves".
-- "tradeoff": evaluar compromisos entre atributos de calidad (latencia vs consistencia, escalabilidad vs complejidad, disponibilidad vs costo, CAP/PACELC, puntos de sensibilidad de una decisión concreta).
+- "tradeoff": evaluar compromisos entre atributos de calidad (latencia vs consistencia, escalabilidad vs complejidad, disponibilidad vs costo, CAP/PACELC) y TODO lo relativo al método ATAM: sus pasos, árbol de utilidad, riesgos, puntos de sensibilidad y puntos de compromiso, tanto su definición como su aplicación a una decisión concreta.
 - "directo": saludos, agradecimientos, preguntas sobre el propio bot, o temas fuera de la arquitectura de software.
 
 Si la categoría es "calculo", extrae también la operación y sus parámetros:
@@ -61,6 +61,8 @@ Usuario: ¿Cuánto downtime al año permite un SLA de cuatro nueves?
 {"categoria": "calculo", "operacion": "downtime", "parametros": {"nines": 4}, "razon": "Downtime a partir de los nueves."}
 Usuario: ¿Me conviene más consistencia fuerte o baja latencia en un carrito de compras multirregión?
 {"categoria": "tradeoff", "operacion": null, "parametros": {}, "razon": "Compromiso entre latencia y consistencia."}
+Usuario: ¿Qué es un punto de sensibilidad en ATAM?
+{"categoria": "tradeoff", "operacion": null, "parametros": {}, "razon": "Concepto del método ATAM para analizar compromisos."}
 Usuario: ¿Cuándo uso saga por orquestación en vez de coreografía?
 {"categoria": "patron", "operacion": null, "parametros": {}, "razon": "Comparación de variantes de un patrón."}
 Usuario: Hola, gracias por la ayuda

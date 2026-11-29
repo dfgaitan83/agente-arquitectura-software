@@ -259,3 +259,64 @@ python -m eval.evaluate_rag
 python -m eval.compare_fewshot --only-leakage
 pytest tests/test_examples_bank.py -q
 ```
+
+---
+
+## Fase 6: Decisiones, evidencia y guion de la sustentación
+
+### Los 3 ADRs del agente en una frase cada uno
+- **ADR-001.** DeepSeek por API porque una VM de 4 GB sin GPU no puede alojar un LLM útil. El few-shot dinámico es por categoría porque la Ruta 2 adapta el contexto, no los pesos. La evaluación mostró que su valor depende de la calidad del banco.
+- **ADR-002.** Se fragmenta **dentro** de cada sección o página para que la cita sea exacta, con 800/150 para no superar los 256 tokens de MiniLM. El 77,8 % se explica por secciones vecinas en español.
+- **ADR-003.** Clasificar en JSON con `temperature=0` y enrutar con `if/elif` es determinista, trazable y se prueba sin red. Un agente autónomo podría saltarse el RAG y no se puede explicar línea por línea.
+
+### Los dos fallos de decisión (pregunta casi segura del jurado)
+
+| | Fallo 1: CMP-03 | Fallo 2: ATAM |
+|--|-----------------|---------------|
+| **Etapa** | 3 y 4 (few-shot y generación) | 1 (clasificación) |
+| **Síntoma** | Citó `patrones_sistemas_distribuidos.md, Sección 1` (CQRS) sin que estuviera en el contexto | Una pregunta de punto de compromiso se clasificó como `conceptual` |
+| **Causa raíz** | El RAG no recuperó CQRS y el modelo copió la cita del ejemplo PAT-014 | El prompt ponía ATAM en `conceptual` y el banco lo etiquetaba `tradeoff` |
+| **Corrección** | `FEWSHOT_USER_PREFIX` + recordatorio en `RAG_USER_TEMPLATE` | ATAM movido a `tradeoff` en el prompt + un ejemplo de clasificación |
+| **Verificación** | v2: 0 citas inválidas; responde "el corpus no cubre este punto" | Traza 17: `tradeoff`, con ejemplos TRA-003/004/002; los controles sin cambio |
+| **Evidencia** | `eval/results/v1_*` frente a `compare_fewshot*`, TRAZAS §3 | `logs/traces_evidencia.jsonl` líneas 13 y 17, TRAZAS §4 |
+
+**Mensaje para el jurado.** Los dos fallos se encontraron **midiendo**, no por intuición. En los dos, la causa raíz fue una **inconsistencia entre dos artefactos** (el banco frente al prompt). La corrección se verificó con datos reales y quedó protegida por pruebas (`tests/test_examples_bank.py`).
+
+### Preguntas difíciles y respuestas cortas
+- **"¿Por qué el few-shot no mejora el puntaje en v2?"** Porque la rúbrica mide formato y el system prompt ya lo garantiza: hay techo. El few-shot aportó más citas por respuesta y más concisión. Medir el contenido requeriría un juez; queda declarado como limitación.
+- **"¿No hiciste trampa ajustando el sistema con el conjunto de prueba?"**
+  - En el RAG, no se tocó nada tras ver el 77,8 %.
+  - En el few-shot, se corrigieron defectos **del banco y del prompt** que eran violaciones de las propias reglas del sistema (longitud mínima, citas fuera de contexto), no ajustes a las preguntas.
+  - Se conserva la corrida v1 para que cualquiera vea el antes y el después.
+- **"¿Qué pasa si DeepSeek se cae?"**
+  - Clasificador caído → `conceptual` (respuesta anclada al RAG).
+  - Generador caído → mensaje de respaldo.
+  - En ambos casos el error queda en la traza y el bot no se detiene.
+- **"¿Cómo sabes que el bot no responde con conocimiento propio?"**
+  - La regla 1 del system prompt lo exige.
+  - La rúbrica C2 detecta citas a secciones no recuperadas.
+  - CMP-03 y la traza 8 muestran al agente diciendo "el corpus no cubre este punto" cuando no hay contexto.
+- **"¿Por qué no LangGraph?"** Lo prohíbe la especificación. Además, toda la decisión cabe en `plan_route`, unas 25 líneas legibles, y se prueba con `FakeLLM`.
+- **"¿Cuánto cuesta un mensaje?"**
+  - Exactamente 2 llamadas al LLM: clasificación (unos 300 tokens de salida como máximo) y generación (hasta 900).
+  - El few-shot añade cerca de 1 000 tokens de entrada.
+  - Los embeddings son locales y gratuitos.
+
+### Guion de la demostración en vivo (unos 10 minutos)
+1. **Arquitectura (1 min).** Diagrama de 5 etapas del README §2.
+2. **Telegram en vivo (4 min)**, una pregunta por ruta, mientras otra terminal muestra `tail -f logs/traces.jsonl`:
+   - `/start`
+   - "¿Cuáles son los estados del patrón Circuit Breaker?" → RAG, citas de la Sección 4.
+   - "Tengo 3 réplicas de 99,5 % con quórum 2 de 3, ¿qué disponibilidad tengo?" → HERRAMIENTA, 0,99992525.
+   - "¿Qué compromiso hay entre latencia y consistencia en una base multirregión?" → RAG tradeoff, PACELC.
+   - "¿Me recomiendas una receta de arepas?" → DIRECTO.
+3. **Código (3 min).** `Agent.answer` → `classify` → `plan_route` (el `if/elif`) → `FewShotSelector.select` → `_generate` → `TraceLogger.write`.
+4. **Evidencia (2 min).**
+   - `pytest -q` (397 en verde, sin tokens).
+   - `eval/results/rag_eval.md`.
+   - El caso CMP-03 en `TRAZAS_EVIDENCIA.md`.
+
+### Checklist antes de la sustentación
+- [ ] Rotar las credenciales que se compartieron durante el desarrollo (DeepSeek: nueva key; Telegram: `/revoke` en @BotFather) y actualizar `.env` en la VM.
+- [ ] VM de Azure encendida: `docker compose ps` en estado `Up` y el bot respondiendo `/start`.
+- [ ] Una terminal con `tail -f logs/traces.jsonl` lista para mostrar las trazas en vivo.

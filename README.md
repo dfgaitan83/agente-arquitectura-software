@@ -9,7 +9,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 
 **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software
 
-> **Estado:** las 6 fases están completas y verificadas en local, con 482 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
+> **Estado:** las 6 fases están completas y verificadas en local, con 501 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
 
 ## Contenido
 1. [Stack tecnológico](#1-stack-tecnológico)
@@ -20,7 +20,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 6. [Separación de datos: cero fuga](#6-separación-de-datos-cero-fuga)
 7. [Configuración (.env)](#7-configuración-env)
 8. [Ejecución local (reproducible)](#8-ejecución-local-reproducible)
-9. [Despliegue productivo en contenedor Docker](#9-despliegue-productivo-en-contenedor-docker)
+9. [Despliegue productivo en contenedor Docker (local y Render.com)](#9-despliegue-productivo-en-contenedor-docker)
 10. [Documentación y decisiones](#10-documentación-y-decisiones)
 
 ---
@@ -70,6 +70,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── fewshot.py          # Etapa 3: carga y selección dinámica de ejemplos
 │   ├── traces.py           # Etapa 5: trazas JSONL
 │   ├── telegram_format.py  # HTML seguro, bloque de fuentes, /evidencia, anclas de GitHub, anti path traversal
+│   ├── health.py           # Healthcheck HTTP en $PORT (solo si la plataforma lo define, p. ej. Render)
 │   ├── router.py           # Etapas 1–5: classify, plan_route (if/elif), generate, Agent.answer
 │   └── bot.py              # Telegram long polling
 ├── data/
@@ -83,13 +84,13 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── metrics.py                  # Hit Rate, MRR, rúbrica C1–C5, detector de fuga
 │   ├── evaluate_rag.py · compare_fewshot.py
 │   └── results/                    # Informes reales (v1_* = corrida previa a la corrección)
-├── tests/                  # 482 pruebas pytest (DeepSeek y Telegram simulados)
+├── tests/                  # 501 pruebas pytest (DeepSeek y Telegram simulados)
 ├── docs/
 │   ├── adr/                # ADR-001 (modelo + few-shot), ADR-002 (RAG), ADR-003 (enrutamiento)
 │   ├── GUIA_SUSTENTACION.md
 │   └── TRAZAS_EVIDENCIA.md # 13 conversaciones reales + 2 fallos de decisión corregidos
 ├── logs/                   # traces.jsonl (no versionado) · traces_evidencia.jsonl (versionado)
-├── Dockerfile · docker-compose.yml · requirements.txt · .env.example · pytest.ini
+├── Dockerfile · docker-compose.yml · render.yaml · requirements.txt · .env.example · pytest.ini
 ```
 
 ## 4. Módulos
@@ -329,7 +330,7 @@ pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env               # y completar las 2 credenciales
 
-pytest -q                          # 482 pruebas (no gasta tokens)
+pytest -q                          # 501 pruebas (no gasta tokens)
 python -m src.rag ingest           # indexa el corpus → 391 fragmentos (2 PDFs + 16 Markdown)
 python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"   # respuesta + traza
 python -m src.bot                  # bot de Telegram en long polling
@@ -402,6 +403,42 @@ sudo systemctl enable docker      # Docker arranca con la VM → el bot también
 mkdir -p data/chroma_db logs      # carpetas de los volúmenes, propiedad del usuario UID 1000
 docker compose up -d --build
 ```
+
+### Despliegue en Render.com (Free Web Service)
+
+El mismo `Dockerfile` se despliega en Render como **Web Service gratuito**. La infraestructura como código está en [`render.yaml`](render.yaml): Docker, plan `free`, `healthCheckPath: /health`, una sola instancia, y los secretos con `sync: false` (no se versionan).
+
+**Qué se adaptó para Render:**
+
+| Requisito de Render | Solución |
+|---------------------|----------|
+| El contenedor debe escuchar en `$PORT` | `src/health.py`: si `PORT` está definida, abre un `ThreadingHTTPServer` (subclase de `http.server.HTTPServer`) en `0.0.0.0:$PORT`, en un **hilo daemon**, que responde `200 {"status": "ok"}` a cualquier `GET` o `HEAD`. Se inicia **antes** de construir el agente. El long polling de Telegram sigue en el hilo principal. Sin `PORT` (en local) no se abre ningún puerto. |
+| Instancia gratuita de **512 MB** y 0,1 CPU | **Medido** en el proceso real: la ingesta de 391 fragmentos llega a **664 MB** (no cabe) y la operación normal con el índice ya construido usa **444 MB** (cabe). Por eso el `Dockerfile` construye el índice **en el build** (`RUN python -m src.rag ingest`) y en Render el bot arranca sin indexar. También define `OMP_NUM_THREADS=1`, `TOKENIZERS_PARALLELISM=false` y `MALLOC_ARENA_MAX=2`. |
+| Disco efímero | El índice viaja dentro de la imagen y su huella SHA-256 coincide con el corpus, así que no se re-indexa en cada arranque. `logs/traces.jsonl` se pierde al reiniciar; la evidencia versionada está en `logs/traces_evidencia.jsonl`. |
+| Secretos | `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` se cargan en el panel de Render. `.env` no entra en la imagen (`.dockerignore`). |
+
+**Pasos:**
+1. **Detener cualquier otra instancia del bot.** Telegram rechaza dos procesos haciendo long polling con el mismo token (`409 Conflict`).
+2. En https://dashboard.render.com elegir **New → Blueprint**, seleccionar el repositorio `dfgaitan83/agente-arquitectura-software` y escribir los dos secretos cuando los pida. También sirve **New → Web Service → Docker** con los mismos valores de `render.yaml`.
+3. Render construye la imagen; la primera vez tarda varios minutos, porque descarga torch, el modelo e indexa el corpus. En *Logs* deben aparecer:
+   - `Healthcheck HTTP escuchando en 0.0.0.0:10000`
+   - `Bot iniciado en modo Long Polling.`
+   - `Application started`
+4. Verificar que `https://<servicio>.onrender.com/health` responde `{"status":"ok"}` y que `/start` responde en Telegram.
+
+**Disponibilidad 24/7 en el plan gratuito (importante).** Render suspende los Web Services gratuitos tras unos 15 minutos **sin tráfico HTTP entrante**. Los mensajes de Telegram **no** cuentan como tráfico: los recoge el bot con conexiones salientes. Sin tráfico, el servicio se duerme y el bot deja de responder.
+- **Mitigación gratuita:** un monitor externo, como [UptimeRobot](https://uptimerobot.com) o cron-job.org, que haga `GET https://<servicio>.onrender.com/health` cada 5 minutos.
+- **Horas del plan:** el plan gratuito incluye 750 horas de instancia al mes, suficientes para un servicio encendido todo el mes.
+
+Conviene confirmar estas condiciones en la documentación vigente de Render.
+
+**Verificación hecha sin Docker** (2026-11-30; no se levantó Docker localmente, a pedido del autor):
+- `tests/test_health.py` (19 pruebas):
+  - 200 y `{"status":"ok"}` en cualquier ruta;
+  - `HEAD`, validación de `PORT` y que el servidor corre en un hilo daemon;
+  - con `PORT`, el orden en `main()` es healthcheck, agente y polling; sin `PORT`, no se abre ningún puerto.
+- Simulación del build: sobre una copia limpia del repositorio, sin `.env` ni credenciales, se ejecutó el mismo `python -m src.rag ingest` del `Dockerfile`. Indexó 391 fragmentos, y un proceso nuevo confirmó `is_stale() = False`, es decir, que no re-indexaría al arrancar.
+- **Pendiente:** el `docker build` real lo hará Render en el primer despliegue.
 
 ## 10. Documentación y decisiones
 

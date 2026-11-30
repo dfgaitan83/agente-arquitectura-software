@@ -29,6 +29,7 @@ Ejecutar:  python -m src.bot
 import asyncio
 import contextlib
 import logging
+import os
 import re
 import time
 from collections import OrderedDict, defaultdict, deque
@@ -48,6 +49,7 @@ from telegram.ext import (
 )
 
 from src.config import settings
+from src.health import maybe_start_health_server
 from src.router import Agent, build_agent
 from src.telegram_format import (
     document_caption,
@@ -326,6 +328,10 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)  # Evita filtrar el token en los logs.
 
     settings.require_secrets()  # Fail fast si faltan credenciales en .env.
+    # Render (Web Service) define PORT y exige un puerto abierto. Se inicia ANTES de
+    # construir el agente para que el healthcheck responda desde el primer segundo.
+    # En local (sin PORT) no se abre ningún puerto.
+    maybe_start_health_server(os.environ)
     agent = build_agent()
     application = build_application(agent)
     logger.info("Bot iniciado en modo Long Polling.")

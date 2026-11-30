@@ -438,3 +438,28 @@ Porque **la evaluación puntúa el texto crudo**. La rúbrica C1/C2 detecta cita
 
 ### Compatibilidad
 `AgentResponse` ganó el campo `chunks`. Si un agente no lo entrega, el bot responde en texto plano como antes, y por eso **las 428 pruebas anteriores pasan sin modificarse**.
+
+---
+
+## Despliegue en Render.com (Free Web Service)
+
+### Qué cambió
+- **`src/health.py`.** Healthcheck HTTP en `$PORT`, que solo se activa si la variable existe. Es un `ThreadingHTTPServer` en un hilo daemon que responde `200 {"status": "ok"}` a cualquier `GET`. `main()` lo inicia **antes** de `build_agent()`, para que Render vea el puerto abierto desde el primer segundo.
+- **`Dockerfile`.**
+  - `RUN python -m src.rag ingest`: el índice se construye en el build.
+  - `OMP_NUM_THREADS=1`, `TOKENIZERS_PARALLELISM=false` y `MALLOC_ARENA_MAX=2`.
+- **`render.yaml`.** Infraestructura como código sin secretos (`sync: false`), con `numInstances: 1`.
+
+### Pregunta probable: "¿por qué construir el índice en la imagen?"
+Por una **medición**, no por intuición:
+- la ingesta de 391 fragmentos llega a **664 MB** de RAM y Render Free da **512 MB**;
+- un proceso que solo carga el índice ya construido y responde usa **444 MB**.
+
+Con el índice dentro de la imagen, el arranque en Render nunca indexa: la huella SHA-256 del corpus coincide y `is_stale()` devuelve `False`. Es un trade-off: la imagen pesa un poco más y el build tarda más, a cambio de un arranque viable en 512 MB.
+
+### Pregunta probable: "¿es realmente 24/7?"
+- **El problema.** Render suspende los servicios gratuitos sin tráfico HTTP entrante, y el long polling es tráfico **saliente**, así que no cuenta.
+- **La mitigación.** Un monitor externo gratuito consulta `/health` cada 5 minutos. Para eso sirve también el healthcheck.
+- **Lo que no puede pasar.** No debe haber dos instancias del bot a la vez: Telegram responde `409 Conflict`. Por eso `numInstances: 1` y no se ejecuta el bot en local mientras corre en Render.
+
+Es un buen ejemplo de **disponibilidad frente a costo** (`disponibilidad_y_slas.md` §6): el plan gratuito cambia disponibilidad garantizada por costo cero.

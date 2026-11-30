@@ -32,6 +32,13 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
   - Comandos `/evidencia` (fragmentos literales y enlace a GitHub con ancla), `/fuentes` y `/fuente <archivo>` (archivo real, con protección contra path traversal).
   - Prompt y banco: citas agrupadas por párrafo (las repetidas bajaron de 25 % a 4 %).
   - Evaluación sin pérdida (5,00/5); `pytest` → 481 passed y 1 skipped (symlink en Windows).
+- **Render.com (2026-11-30):**
+  - `src/health.py`: healthcheck en `$PORT`, solo si existe, en un hilo daemon, iniciado antes de `build_agent()`.
+  - `Dockerfile`: índice construido en el build y variables de bajo consumo.
+  - `render.yaml`: sin secretos.
+  - Memoria medida: ingesta 664 MB, operación 444 MB (límite de 512 MB).
+  - `pytest` → 500 passed y 1 skipped.
+  - Pendiente del autor: crear el servicio en Render, configurar un monitor de `/health` cada 5 min y no ejecutar el bot en local a la vez (409 Conflict).
 - **Credenciales:** rotadas el 2026-11-30 (nueva API key de DeepSeek y nuevo token de Telegram) y verificadas en el contenedor. `.env` sigue ignorado por git y por `.dockerignore`.
 - **Pendientes del usuario:**
   1. Mantener el equipo encendido, sin suspensión, y Docker Desktop con *Start when you sign in* activado.

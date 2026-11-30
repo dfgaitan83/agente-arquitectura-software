@@ -18,7 +18,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    HF_HOME=/app/.cache/huggingface
+    HF_HOME=/app/.cache/huggingface \
+    OMP_NUM_THREADS=1 \
+    TOKENIZERS_PARALLELISM=false \
+    MALLOC_ARENA_MAX=2
+# Las tres últimas reducen CPU y memoria: Render Free ofrece 0,1 CPU y 512 MB
+# (medido: ~444 MB en operación normal con el índice ya construido).
 
 WORKDIR /app
 
@@ -40,11 +45,18 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 COPY src/ ./src/
 COPY data/ ./data/
 
+# Paso 5: índice vectorial construido EN EL BUILD. En Render el disco es efímero y la
+# ingesta en caliente alcanza ~664 MB (más que los 512 MB del plan gratuito); así el
+# bot arranca con el índice listo. La huella del corpus coincide, por lo que no
+# re-indexa al iniciar. En local, docker-compose monta ./data/chroma_db encima.
+RUN python -m src.rag ingest
+
 # Carpetas persistentes (montadas como volúmenes en docker-compose.yml).
 RUN mkdir -p /app/data/chroma_db /app/logs \
     && chown -R agente:agente /app
 
 USER agente
 
-# Punto de entrada: bot de Telegram en modo Long Polling (se implementa en Fase 4).
+# Punto de entrada: bot de Telegram en modo Long Polling. Si la plataforma define
+# PORT (Render), src/health.py abre además un healthcheck HTTP en ese puerto.
 CMD ["python", "-m", "src.bot"]

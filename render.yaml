@@ -1,0 +1,44 @@
+# =============================================================================
+# render.yaml — Infraestructura como código para Render.com (Blueprint)
+# -----------------------------------------------------------------------------
+# Despliega el MISMO Dockerfile del proyecto como Web Service gratuito.
+# - SIN SECRETOS: las claves usan "sync: false" → Render las pide en su panel al
+#   crear el Blueprint y nunca quedan en el repositorio.
+# - PORT no se define aquí: Render lo inyecta (por defecto 10000) y src/health.py
+#   abre en ese puerto el healthcheck HTTP que Render exige.
+# - Una sola instancia: Telegram rechaza dos procesos haciendo Long Polling con el
+#   mismo token (409 Conflict). No ejecutes el bot en local mientras corre aquí.
+# =============================================================================
+services:
+  - type: web
+    name: agente-arquitectura-software
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    numInstances: 1
+    envVars:
+      # --- Secretos: se ingresan en el panel de Render (no se versionan) ---
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      # --- Configuración no sensible (mismos valores por defecto que .env.example) ---
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: RAG_TOP_K
+        value: "4"
+      - key: FEWSHOT_N
+        value: "3"
+      - key: FEWSHOT_MODE
+        value: categoria
+      - key: LOG_LEVEL
+        value: INFO
+      - key: GITHUB_CORPUS_URL
+        value: https://github.com/dfgaitan83/agente-arquitectura-software/blob/main/data/corpus

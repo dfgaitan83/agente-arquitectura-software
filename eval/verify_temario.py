@@ -39,33 +39,40 @@ QUESTIONS = [
     ("¿Cuándo conviene RAG y cuándo fine-tuning?", "seguridad_zerotrust_ia_rag"),
 ]
 
-agent = build_agent()
-rows = []
-for question, expected_doc in QUESTIONS:
-    t = agent.answer(question, user_id="verificacion-temario").trace
-    top_docs = [s["source"].split("/")[-1].removesuffix(".md") for s in t.rag_sources]
-    hit = expected_doc in top_docs
-    rank = top_docs.index(expected_doc) + 1 if hit else None
-    no_cubre = "no cubre" in t.response.lower()
-    cites_expected = expected_doc in t.response
-    rows.append({"q": question, "category": t.category, "route": t.route_taken, "rank": rank,
-                 "no_cubre": no_cubre, "cita_doc_nuevo": cites_expected, "error": t.error,
-                 "top1": f"{top_docs[0]} | {t.rag_sources[0]['page'][:45]}" if top_docs else "-"})
-    print(f"{'OK ' if hit else 'MISS'} rank={rank} {t.category:10} no_cubre={no_cubre!s:5} cita={cites_expected!s:5} | {question[:62]}")
-print("recuperado en top-4:", sum(r["rank"] is not None for r in rows), "/", len(rows))
-print("respuestas con 'no cubre':", sum(r["no_cubre"] for r in rows), "/", len(rows))
-print("respuestas que citan el documento nuevo:", sum(r["cita_doc_nuevo"] for r in rows), "/", len(rows))
-out = ["# Verificación de cobertura del temario ampliado", "",
-       "Corrida real con DeepSeek a través de `Agent.answer` (`python -m eval.verify_temario`).",
-       "Estas preguntas se usaron para depurar la ampliación del corpus: **no es una evaluación ciega** (ver docstring).", "",
-       f"**Recuperadas en el top-4: {sum(r['rank'] is not None for r in rows)}/{len(rows)} · "
-       f"Respuestas con \"no cubre\": {sum(r['no_cubre'] for r in rows)}/{len(rows)} · "
-       f"Citan el documento nuevo: {sum(r['cita_doc_nuevo'] for r in rows)}/{len(rows)}**", "",
-       "| Pregunta | Categoría | Ruta | Posición del doc. esperado | ¿\"No cubre\"? | Top-1 recuperado |",
-       "|----------|-----------|------|----------------------------|---------------|------------------|"]
-for r in rows:
-    out.append(f"| {r['q']} | {r['category']} | {r['route']} | {r['rank'] or '—'} | {'sí' if r['no_cubre'] else 'no'} | {r['top1']} |")
-(ROOT / "eval" / "results").mkdir(parents=True, exist_ok=True)
-(ROOT / "eval" / "results" / "temario_cobertura.md").write_text("\n".join(out) + "\n", encoding="utf-8")
-if len(sys.argv) > 1:
-    json.dump(rows, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+def main() -> None:
+    """Ejecuta la verificación (solo al correr el script; importar el módulo no llama a DeepSeek)."""
+    agent = build_agent()
+    rows = []
+    for question, expected_doc in QUESTIONS:
+        t = agent.answer(question, user_id="verificacion-temario").trace
+        top_docs = [s["source"].split("/")[-1].removesuffix(".md") for s in t.rag_sources]
+        hit = expected_doc in top_docs
+        rank = top_docs.index(expected_doc) + 1 if hit else None
+        no_cubre = "no cubre" in t.response.lower()
+        cites_expected = expected_doc in t.response
+        rows.append({"q": question, "category": t.category, "route": t.route_taken, "rank": rank,
+                     "no_cubre": no_cubre, "cita_doc_nuevo": cites_expected, "error": t.error,
+                     "top1": f"{top_docs[0]} | {t.rag_sources[0]['page'][:45]}" if top_docs else "-"})
+        print(f"{'OK ' if hit else 'MISS'} rank={rank} {t.category:10} no_cubre={no_cubre!s:5} cita={cites_expected!s:5} | {question[:62]}")
+    print("recuperado en top-4:", sum(r["rank"] is not None for r in rows), "/", len(rows))
+    print("respuestas con 'no cubre':", sum(r["no_cubre"] for r in rows), "/", len(rows))
+    print("respuestas que citan el documento nuevo:", sum(r["cita_doc_nuevo"] for r in rows), "/", len(rows))
+    out = ["# Verificación de cobertura del temario ampliado", "",
+           "Corrida real con DeepSeek a través de `Agent.answer` (`python -m eval.verify_temario`).",
+           "Estas preguntas se usaron para depurar la ampliación del corpus: **no es una evaluación ciega** (ver docstring).", "",
+           f"**Recuperadas en el top-4: {sum(r['rank'] is not None for r in rows)}/{len(rows)} · "
+           f"Respuestas con \"no cubre\": {sum(r['no_cubre'] for r in rows)}/{len(rows)} · "
+           f"Citan el documento nuevo: {sum(r['cita_doc_nuevo'] for r in rows)}/{len(rows)}**", "",
+           "| Pregunta | Categoría | Ruta | Posición del doc. esperado | ¿\"No cubre\"? | Top-1 recuperado |",
+           "|----------|-----------|------|----------------------------|---------------|------------------|"]
+    for r in rows:
+        out.append(f"| {r['q']} | {r['category']} | {r['route']} | {r['rank'] or '—'} | {'sí' if r['no_cubre'] else 'no'} | {r['top1']} |")
+    (ROOT / "eval" / "results").mkdir(parents=True, exist_ok=True)
+    (ROOT / "eval" / "results" / "temario_cobertura.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    if len(sys.argv) > 1:
+        json.dump(rows, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,7 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 
 ## Naturaleza del corpus
 
-- Los dos archivos `.pdf` son **documentos reales, descargados de su fuente oficial y sin modificar** (ver [42] y [43]).
+- Los archivos `.pdf` son **documentos reales, sin modificar** (ver [42], [43] y [44]). Todo el crédito es de sus autores.
   Cada página se cita como "Página N". Todo el corpus está en español (requisito del autor, verificado por `tests/test_corpus_idioma.py`).
 - Los documentos `.md` de `data/corpus/` son **síntesis originales en español** escritas para este proyecto a partir de las fuentes listadas abajo. No son copias ni traducciones literales de material con derechos de autor.
 - Cada documento indica al inicio sus fuentes base, con capítulo o sección cuando aplica. Así una afirmación citada por el agente (documento + sección) se puede contrastar con la fuente original.
@@ -34,6 +34,7 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 | `01_cisa_modelo_madurez_confianza_cero_v2_es.pdf` (**PDF oficial, original sin modificar**) | [42] |
 | `02_articulo_norma_iso_iec_25000_udistrital_es.pdf` (**PDF original sin modificar**) | [43] |
 | `04_compendio_estandares_diseno_arquitectonico.md` (glosario de repaso) | todas las anteriores, [42], [43] |
+| `introduccion-a-la-arquitectura-de-software.pdf` (**PDF original sin modificar**, compilación de 4 documentos) | [44] |
 
 ## Referencias completas
 
@@ -80,3 +81,10 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 41. Brown, T. B., Mann, B., Ryder, N. et al. (2020). Language Models are Few-Shot Learners. *NeurIPS 2020*. https://arxiv.org/abs/2005.14165
 42. Cybersecurity and Infrastructure Security Agency (CISA) (2023). *Modelo de madurez de confianza cero*, versión 2.0 (abril de 2023), traducción oficial al español. TLP:CLEAR (divulgación no limitada; obra del gobierno de EE. UU.). https://www.cisa.gov/sites/default/files/2024-05/zero_trust_maturity_model_v2_508%20%281%29_ES.pdf
 43. "Norma ISO/IEC 25000". *Revista Tecnología, Investigación y Academia (TIA)*, Universidad Distrital Francisco José de Caldas, Vol. 3, No. 2 (julio-diciembre 2015), pp. 26-32. ISSN 2344-8288. Revista de acceso abierto. https://revistas.udistrital.edu.co/index.php/tia/article/download/8373/11349
+44. Reynoso, C. y Kicillof, N. (2004). *Introducción a la Arquitectura de Software* (compilación). Universidad de Buenos Aires. © Carlos Reynoso, 2004. Compilación en PDF distribuida gratuitamente por OpenLibro (`introduccion-a-la-arquitectura-de-software.pdf`). Reúne cuatro documentos (las páginas son las del PDF):
+    - Reynoso, C. B. *Introducción a la Arquitectura de Software*, versión 1.0, marzo de 2004, Universidad de Buenos Aires (págs. 1–42).
+    - Reynoso, C. y Kicillof, N. *Estilos y Patrones en la Estrategia de Arquitectura de Microsoft*, versión 1.0, marzo de 2004, Universidad de Buenos Aires (págs. 43–115).
+    - Reynoso, C. y Kicillof, N. *Lenguajes de Descripción de Arquitectura (ADL)*, versión 1.0, marzo de 2004, Universidad de Buenos Aires (págs. 116–166).
+    - Reynoso, C. *Métodos Heterodoxos en Desarrollo de Software*, versión 1.0, abril de 2004, Universidad de Buenos Aires; revisión técnica de N. Kicillof (págs. 167–245).
+
+    Se incluye sin modificaciones y con atribución completa a sus autores, con fines académicos y sin ánimo de lucro. Si el titular de los derechos solicita su retiro, se eliminará del repositorio.

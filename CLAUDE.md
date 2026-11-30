@@ -39,6 +39,9 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
   - Memoria medida: ingesta 664 MB, operación 444 MB (límite de 512 MB).
   - `pytest` → 500 passed y 1 skipped.
   - Pendiente del autor: crear el servicio en Render, configurar un monitor de `/health` cada 5 min y no ejecutar el bot en local a la vez (409 Conflict).
+- **Libro de Reynoso y Kicillof (UBA, 2004) añadido al corpus:** `introduccion-a-la-arquitectura-de-software.pdf` (245 págs., 1166 fragmentos), con crédito completo en `FUENTES.md` [44].
+  - Corpus: 19 archivos y 1557 fragmentos.
+  - Recuperación: libro 5/5 en la posición 1 para sus temas; temario 12/12; evaluación formal 66,7 % (antes 72,2 %).
 - **Credenciales:** rotadas el 2026-11-30 (nueva API key de DeepSeek y nuevo token de Telegram) y verificadas en el contenedor. `.env` sigue ignorado por git y por `.dockerignore`.
 - **Pendientes del usuario:**
   1. Mantener el equipo encendido, sin suspensión, y Docker Desktop con *Start when you sign in* activado.

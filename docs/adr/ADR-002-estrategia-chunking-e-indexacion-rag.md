@@ -150,3 +150,9 @@ Ambos se guardan sin modificar, junto con un glosario del temario (`04_compendio
   - con anclaje, MVC recupera sus secciones en las posiciones 1 y 2, la evaluación vuelve a 72,2 % / MRR 0,597 y el temario a 12/12.
 
 **Observación de fragilidad.** Cambiar una sola palabra del glosario movió la evaluación entre 12/18 y 13/18. Con 18 preguntas y un modelo débil en español, diferencias de ±1 pregunta están dentro del ruido.
+
+**Actualización (2026-11-30): libro de Reynoso y Kicillof.**
+- Se añadió el PDF *Introducción a la Arquitectura de Software* (UBA, 2004; 245 páginas en español, 1166 fragmentos). El corpus pasó a 1557 fragmentos.
+- Ganancia: 5/5 preguntas propias del libro con el libro en la posición 1, y el temario se mantiene en 12/12.
+- Costo: la evaluación formal baja a 66,7 % (MRR 0,542). Es el mismo trade-off de cobertura frente a precisión de §7: cuanto más grande el índice, más competencia por las 4 posiciones con un modelo de embeddings débil en español.
+

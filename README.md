@@ -74,7 +74,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── router.py           # Etapas 1–5: classify, plan_route (if/elif), generate, Agent.answer
 │   └── bot.py              # Telegram long polling
 ├── data/
-│   ├── corpus/             # 2 PDFs oficiales en español + 13 síntesis + adr_dominio/ (3 ADRs) + FUENTES.md (43 referencias)
+│   ├── corpus/             # 3 PDFs reales en español + 13 síntesis + adr_dominio/ (3 ADRs) + FUENTES.md (44 referencias)
 │   ├── examples.json       # Banco few-shot: 100 ejemplos (25 × 4 categorías)
 │   ├── build_examples.py   # Generador reproducible del banco
 │   └── chroma_db/          # Índice vectorial (generado, no versionado)
@@ -112,7 +112,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 - **Lectura.** Una sección citable por página de PDF (`"Página N"`), por encabezado `##` (`"Sección N: Título"`) o por subencabezado `###` (`"Sección N.M: Padre › Subtítulo"`, que lleva el contexto del padre al fragmento).
 - **Chunking.** 800 caracteres con 150 de solapamiento, siempre dentro de la sección.
 - **Metadatos y IDs.** `source`, `page`, `title`, `chunk_index`, `doc_type`; IDs SHA-1 deterministas.
-- **Corpus actual.** 18 documentos (2 PDFs oficiales + 16 Markdown), 210 secciones, 391 fragmentos. **Todo en español** (requisito del autor, verificado por `tests/test_corpus_idioma.py`). Ver §5.3 y §5.4.
+- **Corpus actual.** 19 documentos (3 PDFs reales + 16 Markdown), 455 secciones, 1557 fragmentos. **Todo en español** (requisito del autor, verificado por `tests/test_corpus_idioma.py`). Ver §5.3 y §5.4.
 - **PDFs.** Cada página es una unidad citable: `[Fuente: 01_cisa_modelo_madurez_confianza_cero_v2_es.pdf, Página 10]`. El título del documento se toma del nombre del archivo y se antepone a cada página al vectorizar, para anclar el fragmento a su tema. Para añadir otro PDF basta con copiarlo en `data/corpus/` con un nombre descriptivo y reiniciar: el bot re-indexa solo.
 - **Re-indexación automática.** Se guarda una huella SHA-256 del corpus junto al índice (`corpus_fingerprint.txt`). Si el corpus cambia, `build_agent()` re-indexa al arrancar, así que basta con `docker compose up -d --build`.
 
@@ -184,8 +184,9 @@ Hay acierto si el **documento y la sección** esperados aparecen entre los 4 fra
 
 | Métrica | Resultado |
 |---------|-----------|
-| **Hit Rate @ 4** (corpus actual, 391 fragmentos) | **13/18 = 72,2 %** |
-| MRR @ 4 (corpus actual) | 0,597 |
+| **Hit Rate @ 4** (corpus actual, 1557 fragmentos) | **12/18 = 66,7 %** |
+| MRR @ 4 (corpus actual) | 0,542 |
+| Hit Rate @ 4 / MRR con 391 fragmentos (antes del libro de Reynoso) | 13/18 = 72,2 % / 0,597 |
 | Hit Rate @ 4 / MRR con el corpus original (94 fragmentos) | 14/18 = 77,8 % / 0,750 |
 
 | Fallo | Diagnóstico ([ADR-002 §5](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md#5-resultado-de-la-evaluación-y-análisis-fase-5)) |
@@ -274,6 +275,23 @@ El modelo de embeddings no conecta preguntas en español con texto en inglés, a
 
 **Hallazgo corregido.** Sin el anclaje por título, una página del PDF de CISA salía primera para "¿Qué responsabilidad tiene el controlador en MVC?". El motivo: la etiqueta "Página 9" no da contexto semántico. La evaluación formal había caído a 66,7 % y aparecía un "no cubre" en el temario. Ahora `Chunk.embedding_text()` antepone el título del documento a cada página de PDF.
 
+### Libro *Introducción a la Arquitectura de Software* (Reynoso y Kicillof, UBA, 2004)
+
+`introduccion-a-la-arquitectura-de-software.pdf`: **crédito completo a Carlos Reynoso y Nicolás Kicillof** (Universidad de Buenos Aires, 2004), en la compilación gratuita de OpenLibro. Son 245 páginas en español que reúnen cuatro documentos:
+- *Introducción a la Arquitectura de Software* (C. B. Reynoso);
+- *Estilos y Patrones en la Estrategia de Arquitectura de Microsoft* (Reynoso y Kicillof);
+- *Lenguajes de Descripción de Arquitectura (ADL)* (Reynoso y Kicillof);
+- *Métodos Heterodoxos en Desarrollo de Software* (Reynoso, con revisión técnica de Kicillof).
+
+La referencia completa está en `FUENTES.md` [44]. Se incluye sin modificaciones y con fines académicos.
+
+| Medición (2026-11-30) | Resultado |
+|-----------------------|-----------|
+| Lectura | 245/245 páginas con texto extraíble, 97 % en español, 1166 fragmentos |
+| Preguntas propias del libro (historia, ADL, arquitectura frente a diseño, problemas abiertos, Perry y Wolf) | 5/5 con el libro en la **posición 1** |
+| Temario (12 preguntas, DeepSeek real) | 12/12 en el top-4 · 0 "no cubre": el libro no desplaza a los documentos del temario (ocupa 5 de 48 posiciones) |
+| Evaluación formal (18 preguntas) | 66,7 % / MRR 0,542 (antes 72,2 % / 0,597): con 4 veces más fragmentos, algunas secciones esperadas salen del top-4 |
+
 ### 5.5 Trazas reales ([TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md))
 
 Son 13 conversaciones reales que cubren las 5 categorías (`conceptual` × 4, `patron` × 2, `calculo` × 3, `tradeoff` × 2, `directo` × 2). Incluyen **2 fallos de decisión con su corrección verificada**:
@@ -331,7 +349,7 @@ pip install -r requirements.txt
 cp .env.example .env               # y completar las 2 credenciales
 
 pytest -q                          # 501 pruebas (no gasta tokens)
-python -m src.rag ingest           # indexa el corpus → 391 fragmentos (2 PDFs + 16 Markdown)
+python -m src.rag ingest           # indexa el corpus → 1557 fragmentos (3 PDFs + 16 Markdown)
 python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"   # respuesta + traza
 python -m src.bot                  # bot de Telegram en long polling
 

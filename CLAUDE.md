@@ -10,11 +10,20 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 
 ### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
 - **Última fase completada:** Fase 6 — Consolidación de Documentación y ADRs (2026-11-29). **Las 6 fases de construcción están completas.**
-- **Siguiente acción obligatoria:** Desplegar en la VM de Azure siguiendo `README.md` §9 (es lo único que falta del checklist) y verificar `/start` en Telegram desde la VM.
+- **Siguiente acción obligatoria:** Desplegar en **Hugging Face Spaces** (Azure bloqueó la suscripción). El código y la imagen ya están listos y simulados en local; seguir `README.md` §9 (crear el Space Docker, cargar los 2 Secrets y `git push space main`), y luego verificar `/health` y `/start`.
 - **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 6 subidas).
 - **Credenciales:** `.env` creado con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` (ignorado por git y por `.dockerignore`).
 - **Entorno local:** `.venv` con Python 3.11.9 (instalado con winget en `%LOCALAPPDATA%\Programs\Python\Python311`). El Python 3.11 de la Microsoft Store está roto y Python 3.13 no tiene wheels de `torch==2.5.1` ni de `chroma-hnswlib`.
-- **Bloqueos / Pendientes del usuario:** (1) Crear la VM de Azure y desplegar (`README.md` §9); requiere tu cuenta de Azure. (2) Las credenciales se compartieron en el chat: rotarlas antes de la entrega final (DeepSeek → nueva API key; Telegram → `/revoke` en @BotFather) y actualizar `.env` local y de la VM. (3) Docker **validado** el 2026-11-29: `docker compose build` dio exit 0 (imagen de 2,65 GB) y `docker compose up` arrancó el bot en el contenedor ("Application started"); se detuvo después de la prueba.
+- **Bloqueos / Pendientes del usuario:**
+  1. **El token de Telegram del `.env` local fue rechazado** (`InvalidToken`, 2026-11-30); probablemente ya lo revocaste. Pon el token nuevo en `.env` y en los Secrets del Space.
+  2. Crear el Space y subir el código (requiere tu cuenta de HF y un access token con permiso `write`).
+  3. Tras el despliegue, confirmar `/health` = OK y `/start` en Telegram. Solo entonces marcar el último ítem del checklist (regla 3: no marcar sin verificación).
+  4. Opcional: un monitor de uptime contra `/health` para evitar la suspensión del free tier.
+- **Despliegue en la nube (preparado y verificado en local, 2026-11-30):**
+  - `src/bot.py`: `start_health_server()` (hilo daemon, `GET /health` → 200 en el puerto 7860) y manejo de `InvalidToken` sin filtrar el token.
+  - `Dockerfile` con `EXPOSE 7860`, `docker-compose.yml` con el puerto 7860 y bloque YAML de HF al inicio de `README.md`.
+  - Simulación de HF con `docker run` sin volúmenes: `/health` respondió 200 a los 2 s, la ingesta dio 94 fragmentos y el token apareció 0 veces en los logs.
+  - `pytest` → 403 passed.
 
 ---
 
@@ -118,7 +127,7 @@ Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas
 - [x] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$. **[COMPLETADO]** `eval/results/rag_eval.md`: 18 preguntas, 77,8 %.
 - [x] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos. **[COMPLETADO]** `eval/results/compare_fewshot.md` (rúbrica C1–C5 y chequeo de fuga).
 - [x] Registro de 10 trazas reales en `docs/TRAZAS_EVIDENCIA.md` (incluyendo 1 fallo de decisión y su corrección). **[COMPLETADO]** 13 conversaciones reales y 2 fallos de decisión con su corrección verificada.
-- [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure. *(Parcial: 3 ADRs y README reproducible **[COMPLETADO]**. Falta el despliegue en Azure, que requiere la cuenta del autor; los pasos están en `README.md` §9.)*
+- [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure. *(Parcial: 3 ADRs y README reproducible **[COMPLETADO]**. Despliegue reorientado a **Hugging Face Spaces (Docker)** porque Azure bloqueó la suscripción. Contenedor con healthcheck `/health:7860` **[LISTO Y SIMULADO EN LOCAL]**. Pendiente solo la verificación en el Space real: `/health` OK y `/start` en Telegram.)*
 
 ---
 

@@ -1,3 +1,16 @@
+---
+title: Agente Arquitectura de Software
+emoji: 🏛️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Bot de Telegram con RAG y few-shot dinámico
+---
+
+<!-- El bloque YAML de arriba lo exige Hugging Face Spaces (sdk: docker, app_port: 7860). -->
+
 # Agente de IA para Arquitectura de Software
 
 Agente conversacional especializado en **Arquitectura de Software**, construido para la asignatura *Arquitectura de Software (Corte 3)* bajo la modalidad **Ruta 2: Few-Shot Dinámico**.
@@ -9,7 +22,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 
 **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software
 
-> **Estado:** las 6 fases están completas y verificadas en local, con 397 pruebas, evaluación real, trazas reales e imagen Docker construida y probada (`docker compose up` → "Application started"). Queda pendiente del autor el despliegue en la VM de Azure; los pasos están en la [sección 9](#9-despliegue-en-azure-vm-ubuntu-2404--standard_b2s).
+> **Estado:** las 6 fases están completas y verificadas en local, con 403 pruebas, evaluación real, trazas reales e imagen Docker construida y probada. El despliegue en la nube se hace en **Hugging Face Spaces** (contenedor Docker); los pasos están en la [sección 9](#9-despliegue-en-hugging-face-spaces-docker).
 
 ## Contenido
 1. [Stack tecnológico](#1-stack-tecnológico)
@@ -20,7 +33,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 6. [Separación de datos: cero fuga](#6-separación-de-datos-cero-fuga)
 7. [Configuración (.env)](#7-configuración-env)
 8. [Ejecución local (reproducible)](#8-ejecución-local-reproducible)
-9. [Despliegue en Azure VM](#9-despliegue-en-azure-vm-ubuntu-2404--standard_b2s)
+9. [Despliegue en Hugging Face Spaces (Docker)](#9-despliegue-en-hugging-face-spaces-docker)
 10. [Documentación y decisiones](#10-documentación-y-decisiones)
 
 ---
@@ -35,12 +48,12 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 | Embeddings | `all-MiniLM-L6-v2` (sentence-transformers, CPU local, 384 dimensiones) |
 | Extracción | `pypdf` (PDF, por página) y lectura nativa (`.md` por sección, `.txt`) |
 | Canal | Telegram Bot API, `python-telegram-bot` 21 (long polling) |
-| Despliegue | Docker y docker-compose (`restart: unless-stopped`) en una VM Azure Ubuntu 24.04 `Standard_B2s` |
+| Despliegue | Contenedor Docker en **Hugging Face Spaces** (SDK Docker, healthcheck en el puerto 7860). Alternativa: docker-compose en una VM |
 
 ## 2. Pipeline de 5 etapas
 
 ```
-Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.to_thread)
+Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.to_thread)   ·   hilo aparte: GET /health :7860 → 200 OK
    │
    ▼
 [1] CLASIFICACIÓN   deepseek-chat · temperature=0 · response_format=json_object
@@ -82,7 +95,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── metrics.py                  # Hit Rate, MRR, rúbrica C1–C5, detector de fuga
 │   ├── evaluate_rag.py · compare_fewshot.py
 │   └── results/                    # Informes reales (v1_* = corrida previa a la corrección)
-├── tests/                  # 397 pruebas pytest (DeepSeek y Telegram simulados)
+├── tests/                  # 403 pruebas pytest (DeepSeek y Telegram simulados)
 ├── docs/
 │   ├── adr/                # ADR-001 (modelo + few-shot), ADR-002 (RAG), ADR-003 (enrutamiento)
 │   ├── GUIA_SUSTENTACION.md
@@ -135,7 +148,8 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 - Límite de 8 mensajes por minuto por usuario.
 - División de respuestas en partes de 4096 caracteres.
 - `error_handler` global.
-- `httpx` en WARNING, para no filtrar el token en los logs.
+- `httpx` en WARNING y `InvalidToken` atrapada sin el token, para no filtrarlo en los logs.
+- Servidor HTTP de salud en un hilo daemon (`GET /health` → 200 OK, puerto `HEALTH_PORT` = 7860) para el healthcheck de Hugging Face Spaces.
 
 ## 5. Resultados de la evaluación
 
@@ -220,6 +234,7 @@ cp .env.example .env     # completar DEEPSEEK_API_KEY y TELEGRAM_BOT_TOKEN (nunc
 | `EMBEDDING_MODEL` / `RAG_TOP_K` | Embeddings y k | `all-MiniLM-L6-v2` / `4` |
 | `EXAMPLES_PATH` / `FEWSHOT_N` / `FEWSHOT_MODE` | Few-shot | `./data/examples.json` / `3` / `categoria` |
 | `TRACES_PATH` / `LOG_LEVEL` | Trazas y logs | `./logs/traces.jsonl` / `INFO` |
+| `HEALTH_PORT` | Puerto del healthcheck HTTP (`/health`) | `7860` |
 
 Seguridad:
 - `.env` está en `.gitignore` y en `.dockerignore`.
@@ -239,7 +254,7 @@ pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env               # y completar las 2 credenciales
 
-pytest -q                          # 397 pruebas (no gasta tokens)
+pytest -q                          # 403 pruebas (no gasta tokens)
 python -m src.rag ingest           # indexa el corpus → 94 fragmentos
 python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"   # respuesta + traza
 python -m src.bot                  # bot de Telegram en long polling
@@ -253,51 +268,65 @@ python -m eval.compare_fewshot                 # con vs. sin few-shot (~30 llama
 
 Con Docker en local: `docker compose up -d --build` y después `docker compose logs -f`.
 
-## 9. Despliegue en Azure (VM Ubuntu 24.04 · `Standard_B2s`)
+## 9. Despliegue en Hugging Face Spaces (Docker)
 
-El bot usa **long polling**: solo hace conexiones **salientes** a Telegram y DeepSeek. No hace falta abrir puertos de entrada (excepto SSH), ni dominio, ni certificados.
+La suscripción de Azure se bloqueó, así que el despliegue en la nube se hace en un **Space de Hugging Face con SDK Docker** (free tier: 2 vCPU y 16 GB de RAM). HF construye el mismo `Dockerfile` que se usa en local.
 
-**1. Crear la VM** (Azure CLI, o el portal con los mismos valores):
+### Cómo encaja el contenedor en HF Spaces
+
+| Requisito de HF Spaces | Cómo lo cumple el proyecto |
+|------------------------|----------------------------|
+| El contenedor debe responder en `app_port` | `src/bot.py` inicia `start_health_server(7860)`: un `ThreadingHTTPServer` en un **hilo daemon** que responde `GET /health` y `GET /` con `200 OK`. Arranca **antes** de la ingesta del corpus, así que el puerto responde desde el segundo 2. El long polling de Telegram sigue en el hilo principal y no se ve afectado. |
+| Metadatos del Space | Bloque YAML al inicio de este README: `sdk: docker` y `app_port: 7860`. El `Dockerfile` declara `EXPOSE 7860` y `ENV HEALTH_PORT=7860`. |
+| Usuario sin privilegios (UID 1000) | El `Dockerfile` ya ejecuta como `agente` (UID 1000), con `/app` y la caché del modelo como propiedad de ese usuario. |
+| Credenciales | Se definen como **Secrets** del Space: `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN`. Llegan como variables de entorno, las lee `src/config.py` y no hay `.env` en la imagen. |
+| HF **no** usa `docker-compose.yml` ni volúmenes | El disco es efímero. En cada arranque, `build_agent()` encuentra el índice vacío y re-indexa el corpus (94 fragmentos, unos 20 s). |
+
+### Pasos
+
+1. **Crear el Space.** En https://huggingface.co/new-space elige SDK **Docker** (plantilla *Blank*) y hardware **CPU basic (free)**.
+2. **Configurar los Secrets.** En *Settings → Variables and secrets* agrega `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` como **Secrets**, no como Variables.
+3. **Subir el código.** HF pide un *access token* con permiso `write` como contraseña:
+   ```bash
+   git remote add space https://huggingface.co/spaces/<tu-usuario>/<nombre-del-space>
+   git push space main          # HF construye la imagen automáticamente (~10 min la primera vez)
+   ```
+4. **Verificar:**
+   - en la pestaña *Logs* del Space deben aparecer `Servidor de salud escuchando en 0.0.0.0:7860/health`, `Ingesta: 10 archivos, 66 secciones, 94 fragmentos.` y `Application started`;
+   - `https://<tu-usuario>-<nombre-del-space>.hf.space/health` debe responder `OK`;
+   - `/start` en Telegram debe responder con la presentación del bot.
+5. **Actualizar:** `git push origin main && git push space main`.
+
+### Limitaciones conocidas del free tier (para declararlas en la sustentación)
+- **Suspensión por inactividad.** HF suspende los Spaces gratuitos que no reciben **tráfico HTTP** durante un tiempo, y el long polling es saliente, así que no cuenta. Mitigación: un monitor externo gratuito (por ejemplo UptimeRobot) que consulte `/health` cada 5 minutos. Conviene revisar la política vigente en la documentación de HF.
+- **Trazas efímeras.** `logs/traces.jsonl` se pierde en cada reinicio o rebuild. La evidencia de la entrega está versionada en `logs/traces_evidencia.jsonl`. El almacenamiento persistente de HF es de pago.
+- **Arranque en frío.** Cada reinicio re-indexa el corpus (~20 s) antes de atender Telegram. El `/health` responde desde el principio.
+- **Salida a Internet.** El bot necesita conectarse a `api.telegram.org` y `api.deepseek.com` por el puerto 443. Si los logs muestran errores de conexión hacia Telegram, la causa está en la red de la plataforma y no en el código.
+
+### Verificación local previa (simulación de HF: sin volúmenes, credenciales como variables de entorno)
+
 ```bash
-az group create --name rg-agente-arq --location eastus
-az vm create --resource-group rg-agente-arq --name vm-agente-arq \
-  --image Ubuntu2404 --size Standard_B2s \
-  --admin-username azureuser --generate-ssh-keys
-# Opcional: restringir SSH a tu IP en el NSG que crea az vm create.
-ssh azureuser@<IP_PUBLICA>
+docker compose build
+docker run --rm --env-file .env -p 7860:7860 agente-arquitectura:latest
+curl http://localhost:7860/health        # → OK
 ```
 
-**2. Instalar Docker Engine y el plugin compose** (repositorio oficial de Docker):
-```bash
-sudo apt-get update && sudo apt-get install -y ca-certificates curl git
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
-  https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" \
-  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
-sudo usermod -aG docker $USER && newgrp docker
-sudo systemctl enable docker       # Docker arranca con la VM → el bot también (restart: unless-stopped)
-```
+Resultado de la simulación (2026-11-30):
+- `/health` respondió 200 a los 2 s;
+- la ingesta sin volúmenes generó 94 fragmentos;
+- `python-telegram-bot` incluía el token completo en el mensaje de `InvalidToken`, así que `src/bot.py` atrapa esa excepción y registra un aviso **sin el token**: 0 apariciones en los logs, verificado.
 
-**3. Clonar, configurar y levantar:**
-```bash
-git clone https://github.com/dfgaitan83/agente-arquitectura-software.git
-cd agente-arquitectura-software
-cp .env.example .env && nano .env  # pegar DEEPSEEK_API_KEY y TELEGRAM_BOT_TOKEN
-mkdir -p data/chroma_db logs       # volúmenes; el usuario azureuser tiene UID 1000, igual que el del contenedor
-docker compose up -d --build       # el primer arranque indexa el corpus automáticamente
-docker compose logs -f             # esperar a "Bot iniciado en modo Long Polling."
-```
+### Alternativa: VM con Docker (por ejemplo Azure Ubuntu 24.04 `Standard_B2s`)
 
-**4. Verificar la operación 24/7:**
-```bash
-docker compose ps                  # STATUS: Up
-sudo reboot                        # tras reiniciar, el contenedor vuelve solo
-tail -f logs/traces.jsonl          # trazas de las conversaciones reales
-```
+Si se dispone de una VM, el despliegue es el de `docker-compose.yml`, con volúmenes persistentes y `restart: unless-stopped`:
 
-**Actualizar:** `git pull && docker compose up -d --build`. **Re-indexar el corpus:** `docker compose run --rm agente python -m src.rag ingest`.
+```bash
+# En la VM, con Docker Engine y el plugin compose instalados (docs.docker.com/engine/install/ubuntu):
+git clone https://github.com/dfgaitan83/agente-arquitectura-software.git && cd agente-arquitectura-software
+cp .env.example .env && nano .env
+mkdir -p data/chroma_db logs
+docker compose up -d --build && docker compose logs -f
+```
 
 ## 10. Documentación y decisiones
 

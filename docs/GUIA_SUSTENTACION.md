@@ -303,7 +303,7 @@ pytest tests/test_examples_bank.py -q
   - Los embeddings son locales y gratuitos.
 
 ### Guion de la demostración en vivo (unos 10 minutos)
-1. **Arquitectura (1 min).** Diagrama de 5 etapas del README §2.
+1. **Arquitectura (1 min).** Diagrama de 5 etapas del README §2, desplegado como contenedor Docker en Hugging Face Spaces (pestaña *Logs* del Space abierta).
 2. **Telegram en vivo (4 min)**, una pregunta por ruta, mientras otra terminal muestra `tail -f logs/traces.jsonl`:
    - `/start`
    - "¿Cuáles son los estados del patrón Circuit Breaker?" → RAG, citas de la Sección 4.
@@ -318,5 +318,38 @@ pytest tests/test_examples_bank.py -q
 
 ### Checklist antes de la sustentación
 - [ ] Rotar las credenciales que se compartieron durante el desarrollo (DeepSeek: nueva key; Telegram: `/revoke` en @BotFather) y actualizar `.env` en la VM.
-- [ ] VM de Azure encendida: `docker compose ps` en estado `Up` y el bot respondiendo `/start`.
+- [ ] Space de Hugging Face en estado *Running*: `https://<usuario>-<space>.hf.space/health` responde `OK` y el bot responde `/start`. Si el Space estuvo suspendido, abrir la URL un par de minutos antes para despertarlo.
 - [ ] Una terminal con `tail -f logs/traces.jsonl` lista para mostrar las trazas en vivo.
+
+---
+
+## Despliegue en la nube: Hugging Face Spaces (contenedor Docker)
+
+### Por qué cambió el despliegue
+La suscripción de Azure se bloqueó. Se eligió **Hugging Face Spaces con SDK Docker** por tres razones:
+- construye **el mismo `Dockerfile`** sin cambios de arquitectura;
+- el free tier da 16 GB de RAM, más que la B2s;
+- no necesita tarjeta.
+
+El sistema sigue siendo un contenedor Docker en la nube; solo cambia quién lo orquesta.
+
+### El único cambio de código: `start_health_server()` en `src/bot.py`
+- **Problema.** HF Spaces marca como caído un contenedor que no responde HTTP en su `app_port` (7860). El bot no tiene HTTP: usa long polling **saliente** hacia Telegram.
+- **Solución.** Un `ThreadingHTTPServer` de la biblioteca estándar en un **hilo daemon**:
+  - `HealthHandler.do_GET` responde `/health` y `/` con `200 OK` y cualquier otra ruta con 404;
+  - `log_message` está vacío para no llenar los logs con cada sondeo;
+  - no expone datos del agente.
+- **Por qué un hilo y no asyncio.** `run_polling()` es dueño de su propio bucle de eventos. Un servidor en un hilo aparte no comparte ese bucle, así que **no puede bloquear el polling**. `daemon=True` hace que muera junto con el proceso.
+- **Orden en `main()`.** Primero `start_health_server()`, después `build_agent()`. En HF el disco es efímero y cada arranque re-indexa el corpus (~20 s); el healthcheck tiene que responder mientras tanto. En la simulación local respondió a los 2 s.
+- **Configuración.** `HEALTH_PORT` está en `src/config.py`, por defecto 7860. El `Dockerfile` declara `ENV HEALTH_PORT=7860` y `EXPOSE 7860`, y el `README.md` lleva el bloque YAML `sdk: docker` / `app_port: 7860` que HF exige.
+- **Pruebas.** `tests/test_bot.py::TestHealthServer` levanta el servidor en el puerto 0 (uno libre) y verifica 200 en `/health` y `/`, 404 en otras rutas y que corre en un hilo daemon.
+
+### Hallazgo de seguridad durante la simulación
+- **Qué pasó.** Al ejecutar el contenedor como en HF (`docker run --env-file .env`, sin volúmenes), Telegram rechazó el token, que había sido revocado. `python-telegram-bot` lanzó `InvalidToken` con **el token completo en el mensaje**, y el traceback quedaba en los logs del contenedor.
+- **Corrección.** `main()` atrapa `InvalidToken`, registra "Telegram rechazó TELEGRAM_BOT_TOKEN…" **sin el token** y sale con `SystemExit(1) from None`, para que no haya traceback encadenado.
+- **Verificación.** 0 apariciones del token en `docker logs`. La prueba `test_invalid_token_exits_without_leaking_it` lo protege.
+
+### Preguntas probables
+- **"¿El servidor HTTP no compite con Telegram?"** No. Son hilos distintos y el HTTP solo atiende sondeos de salud; el trabajo del agente corre en `asyncio.to_thread` dentro del polling.
+- **"¿Qué se pierde frente a la VM?"** La persistencia: HF no usa `docker-compose.yml`, así que no hay volúmenes. El índice se reconstruye en cada arranque, lo que es determinista porque los IDs son SHA-1. `logs/traces.jsonl` es efímero y la evidencia está versionada en `logs/traces_evidencia.jsonl`.
+- **"¿Es 24/7?"** HF suspende los Spaces gratuitos sin tráfico HTTP, y el polling no cuenta como tráfico. El `/health` permite que un monitor externo (UptimeRobot cada 5 min) lo mantenga activo. Es una limitación declarada del free tier, no del diseño.

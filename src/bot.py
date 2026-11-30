@@ -20,11 +20,8 @@ Decisiones de diseño:
     - Las respuestas largas se dividen en partes de máximo 4096 caracteres
       (límite de Telegram), cortando en saltos de línea.
     - El logger de ``httpx`` se sube a WARNING: en nivel INFO imprime las URLs de
-      la API de Telegram, que contienen el TOKEN del bot.
-
-    - Servidor HTTP mínimo en segundo plano (``/health`` → 200 OK, puerto
-      ``HEALTH_PORT``, 7860 por defecto) para el healthcheck de Hugging Face Spaces.
-      Corre en un hilo aparte y no participa en el Long Polling.
+      la API de Telegram, que contienen el TOKEN del bot. Por la misma razón,
+      ``InvalidToken`` se atrapa y se registra sin el token.
 
 Ejecutar:  python -m src.bot
 """
@@ -32,10 +29,8 @@ Ejecutar:  python -m src.bot
 import asyncio
 import contextlib
 import logging
-import threading
 import time
 from collections import defaultdict, deque
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from telegram import Update
 from telegram.constants import ChatAction
@@ -94,51 +89,6 @@ class RateLimiter:
             return False
         hits.append(now)
         return True
-
-
-class HealthHandler(BaseHTTPRequestHandler):
-    """
-    Responde ``GET /health`` (y ``GET /``) con 200 OK; cualquier otra ruta, 404.
-
-    Hugging Face Spaces considera "caído" un contenedor que no responde en su
-    ``app_port``. El bot no necesita HTTP (usa Long Polling saliente), así que este
-    endpoint existe solo para el healthcheck y para monitores externos de uptime.
-    No expone datos del agente: solo el texto "OK".
-    """
-
-    def do_GET(self) -> None:  # noqa: N802 — nombre exigido por BaseHTTPRequestHandler.
-        if self.path.split("?")[0] in ("/health", "/"):
-            body, status = b"OK", 200
-        else:
-            body, status = b"Not Found", 404
-        self.send_response(status)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, format: str, *args) -> None:  # noqa: A002
-        """Silencia el log por petición: un monitor cada pocos minutos llenaría los logs."""
-
-
-def start_health_server(port: int, host: str = "0.0.0.0") -> ThreadingHTTPServer:
-    """
-    Inicia el servidor de salud en un hilo daemon y lo devuelve (para poder cerrarlo).
-
-    Por qué un hilo y no asyncio: ``run_polling`` controla su propio bucle de
-    eventos; un ``ThreadingHTTPServer`` de la biblioteca estándar corre aparte,
-    sin dependencias nuevas y sin interferir con el polling. ``daemon=True`` hace
-    que el hilo muera junto con el proceso principal.
-
-    Args:
-        port: Puerto TCP (7860 en Hugging Face Spaces; 0 = puerto libre, para pruebas).
-        host: Interfaz; "0.0.0.0" para que sea accesible desde fuera del contenedor.
-    """
-    server = ThreadingHTTPServer((host, port), HealthHandler)
-    thread = threading.Thread(target=server.serve_forever, name="health-server", daemon=True)
-    thread.start()
-    logger.info("Servidor de salud escuchando en %s:%d/health", host, server.server_address[1])
-    return server
 
 
 def split_message(text: str, limit: int = TELEGRAM_MAX_MESSAGE_CHARS) -> list[str]:
@@ -228,9 +178,6 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)  # Evita filtrar el token en los logs.
 
     settings.require_secrets()  # Fail fast si faltan credenciales en .env.
-    # Primero el healthcheck: la primera ingesta del corpus tarda, y la plataforma
-    # (Hugging Face Spaces) debe ver el puerto vivo mientras tanto.
-    start_health_server(settings.health_port)
     agent = build_agent()
     application = build_application(agent)
     logger.info("Bot iniciado en modo Long Polling.")
@@ -239,9 +186,9 @@ def main() -> None:
         application.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=True)
     except InvalidToken:
         # La excepción de python-telegram-bot incluye el token COMPLETO en su mensaje;
-        # se registra un aviso sin él para no filtrarlo en los logs de la plataforma.
+        # se registra un aviso sin él para no filtrarlo en `docker compose logs`.
         logger.critical("Telegram rechazó TELEGRAM_BOT_TOKEN (revocado o inválido). "
-                        "Actualiza el secreto y reinicia el contenedor.")
+                        "Actualiza el .env y reinicia el contenedor.")
         raise SystemExit(1) from None  # "from None": sin traceback encadenado que muestre el token.
 
 

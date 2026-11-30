@@ -46,10 +46,5 @@ RUN mkdir -p /app/data/chroma_db /app/logs \
 
 USER agente
 
-# Puerto del healthcheck HTTP (/health). Hugging Face Spaces exige que el contenedor
-# responda en su app_port (7860 por defecto). El bot sigue usando Long Polling saliente.
-ENV HEALTH_PORT=7860
-EXPOSE 7860
-
 # Punto de entrada: bot de Telegram en modo Long Polling (se implementa en Fase 4).
 CMD ["python", "-m", "src.bot"]

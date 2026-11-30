@@ -69,7 +69,6 @@ class Settings:
         fewshot_mode: Criterio de selección: "categoria" (por defecto), "coseno" o "ninguno".
         traces_path: Archivo JSONL donde se registran las trazas.
         log_level: Nivel de logging de Python (INFO, DEBUG, ...).
-        health_port: Puerto del servidor HTTP de salud (/health), 7860 en Hugging Face Spaces.
     """
 
     deepseek_api_key: str
@@ -86,7 +85,6 @@ class Settings:
     fewshot_mode: str
     traces_path: Path
     log_level: str
-    health_port: int
 
     def require_secrets(self) -> None:
         """
@@ -134,7 +132,6 @@ def load_settings() -> Settings:
         fewshot_mode=os.getenv("FEWSHOT_MODE", "categoria").strip().lower(),
         traces_path=Path(os.getenv("TRACES_PATH", "./logs/traces.jsonl")),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
-        health_port=_get_int("HEALTH_PORT", 7860),
     )
 
 

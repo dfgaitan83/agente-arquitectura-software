@@ -102,44 +102,6 @@ class TestHandlers:
         agent.answer.assert_not_called()
 
 
-class TestHealthServer:
-    """Servidor HTTP de salud para Hugging Face Spaces (puerto 0 = puerto libre en pruebas)."""
-
-    @pytest.fixture
-    def server(self):
-        from src.bot import start_health_server
-
-        srv = start_health_server(port=0, host="127.0.0.1")
-        yield srv
-        srv.shutdown()
-        srv.server_close()
-
-    @staticmethod
-    def _get(server, path):
-        import urllib.error
-        import urllib.request
-
-        url = f"http://127.0.0.1:{server.server_address[1]}{path}"
-        try:
-            with urllib.request.urlopen(url, timeout=5) as response:
-                return response.status, response.read().decode()
-        except urllib.error.HTTPError as exc:
-            return exc.code, exc.read().decode()
-
-    @pytest.mark.parametrize("path", ["/health", "/", "/health?probe=1"])
-    def test_health_and_root_return_200_ok(self, server, path):
-        assert self._get(server, path) == (200, "OK")
-
-    def test_unknown_path_returns_404(self, server):
-        assert self._get(server, "/admin")[0] == 404
-
-    def test_runs_in_daemon_thread(self, server):
-        import threading
-
-        thread = next(t for t in threading.enumerate() if t.name == "health-server")
-        assert thread.daemon and thread.is_alive()
-
-
 def test_invalid_token_exits_without_leaking_it(monkeypatch, caplog, capsys):
     """Si Telegram rechaza el token, el proceso sale con código 1 y el token no aparece en logs."""
     import src.bot as bot
@@ -151,7 +113,6 @@ def test_invalid_token_exits_without_leaking_it(monkeypatch, caplog, capsys):
         def run_polling(self, **kwargs):
             raise InvalidToken(f"The token `{secret}` was rejected by the server.")
 
-    monkeypatch.setattr(bot, "start_health_server", lambda port: None)
     monkeypatch.setattr(bot, "build_agent", lambda: None)
     monkeypatch.setattr(bot, "build_application", lambda agent: FakeApplication())
     monkeypatch.setattr(bot.settings.__class__, "require_secrets", lambda self: None)
@@ -160,7 +121,6 @@ def test_invalid_token_exits_without_leaking_it(monkeypatch, caplog, capsys):
         bot.main()
 
     assert exit_info.value.code == 1
-    assert exit_info.value.__context__ is None or exit_info.value.__suppress_context__
-    output = caplog.text + capsys.readouterr().err
+    assert exit_info.value.__suppress_context__
     assert "rechazó TELEGRAM_BOT_TOKEN" in caplog.text
-    assert secret not in output
+    assert secret not in caplog.text + capsys.readouterr().err

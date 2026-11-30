@@ -10,20 +10,17 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 
 ### ESTADO ACTUAL DEL PROYECTO (Actualizar automáticamente al cerrar cada fase)
 - **Última fase completada:** Fase 6 — Consolidación de Documentación y ADRs (2026-11-29). **Las 6 fases de construcción están completas.**
-- **Siguiente acción obligatoria:** Desplegar en **Hugging Face Spaces** (Azure bloqueó la suscripción). El código y la imagen ya están listos y simulados en local; seguir `README.md` §9 (crear el Space Docker, cargar los 2 Secrets y `git push space main`), y luego verificar `/health` y `/start`.
+- **Siguiente acción obligatoria:** Ninguna de construcción. **Proyecto completo y desplegado.** Antes de sustentar, revisar el checklist de `docs/GUIA_SUSTENTACION.md`.
 - **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software (rama `main`; Fases 1 a 6 subidas).
 - **Credenciales:** `.env` creado con `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` (ignorado por git y por `.dockerignore`).
 - **Entorno local:** `.venv` con Python 3.11.9 (instalado con winget en `%LOCALAPPDATA%\Programs\Python\Python311`). El Python 3.11 de la Microsoft Store está roto y Python 3.13 no tiene wheels de `torch==2.5.1` ni de `chroma-hnswlib`.
-- **Bloqueos / Pendientes del usuario:**
-  1. **El token de Telegram del `.env` local fue rechazado** (`InvalidToken`, 2026-11-30); probablemente ya lo revocaste. Pon el token nuevo en `.env` y en los Secrets del Space.
-  2. Crear el Space y subir el código (requiere tu cuenta de HF y un access token con permiso `write`).
-  3. Tras el despliegue, confirmar `/health` = OK y `/start` en Telegram. Solo entonces marcar el último ítem del checklist (regla 3: no marcar sin verificación).
-  4. Opcional: un monitor de uptime contra `/health` para evitar la suspensión del free tier.
-- **Despliegue en la nube (preparado y verificado en local, 2026-11-30):**
-  - `src/bot.py`: `start_health_server()` (hilo daemon, `GET /health` → 200 en el puerto 7860) y manejo de `InvalidToken` sin filtrar el token.
-  - `Dockerfile` con `EXPOSE 7860`, `docker-compose.yml` con el puerto 7860 y bloque YAML de HF al inicio de `README.md`.
-  - Simulación de HF con `docker run` sin volúmenes: `/health` respondió 200 a los 2 s, la ingesta dio 94 fragmentos y el token apareció 0 veces en los logs.
-  - `pytest` → 403 passed.
+- **Despliegue productivo (2026-11-30):** contenedor Docker aislado en Docker Desktop local, con `docker compose up -d --build` (migrable sin cambios a cualquier VM Linux).
+  - Azure bloqueó la suscripción y Hugging Face Spaces con Docker exige pago, así que se revirtió el healthcheck HTTP del puerto 7860.
+  - Verificado: `RestartPolicy=unless-stopped`; logs `Application started` sin errores; consulta real dentro del contenedor → `calculo`/`HERRAMIENTA`, `error=None`.
+- **Credenciales:** rotadas el 2026-11-30 (nueva API key de DeepSeek y nuevo token de Telegram) y verificadas en el contenedor. `.env` sigue ignorado por git y por `.dockerignore`.
+- **Pendientes del usuario:**
+  1. Mantener el equipo encendido, sin suspensión, y Docker Desktop con *Start when you sign in* activado.
+  2. Las credenciales nuevas también se compartieron por chat: conviene rotarlas una vez más después de la sustentación.
 
 ---
 
@@ -127,7 +124,7 @@ Cada mensaje que un usuario envía por Telegram debe atravesar exactamente estas
 - [x] Tabla de evaluación RAG (15-20 preguntas) con Hit Rate @ $k=4$. **[COMPLETADO]** `eval/results/rag_eval.md`: 18 preguntas, 77,8 %.
 - [x] Tabla de comparación Few-Shot (10 preguntas, con vs. sin ejemplos) con criterio escrito y cero fuga de datos. **[COMPLETADO]** `eval/results/compare_fewshot.md` (rúbrica C1–C5 y chequeo de fuga).
 - [x] Registro de 10 trazas reales en `docs/TRAZAS_EVIDENCIA.md` (incluyendo 1 fallo de decisión y su corrección). **[COMPLETADO]** 13 conversaciones reales y 2 fallos de decisión con su corrección verificada.
-- [ ] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure. *(Parcial: 3 ADRs y README reproducible **[COMPLETADO]**. Despliegue reorientado a **Hugging Face Spaces (Docker)** porque Azure bloqueó la suscripción. Contenedor con healthcheck `/health:7860` **[LISTO Y SIMULADO EN LOCAL]**. Pendiente solo la verificación en el Space real: `/health` OK y `/start` en Telegram.)*
+- [x] 3 ADRs propios del agente + `README.md` reproducible + Bot desplegado y activo en VM de Azure. **[COMPLETADO]** 3 ADRs y README reproducible. Bot desplegado y activo en un **contenedor Docker aislado** (`docker compose up -d --build`, `restart: unless-stopped`), verificado el 2026-11-30 (`Application started` y una consulta real dentro del contenedor). Sustituye a la VM de Azure: la suscripción se bloqueó y HF Spaces con Docker es de pago. Migrable sin cambios a cualquier VM Linux (README §9).
 
 ---
 

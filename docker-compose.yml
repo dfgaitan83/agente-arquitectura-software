@@ -23,8 +23,6 @@ services:
       - ./data/chroma_db:/app/data/chroma_db   # Base vectorial ChromaDB
       - ./logs:/app/logs                       # Trazas JSONL y logs
       - ./data/corpus:/app/data/corpus:ro      # Corpus (re-indexar sin rebuild)
-    ports:
-      - "7860:7860"                            # Healthcheck: curl http://localhost:7860/health
     restart: unless-stopped
     # Rotación de logs de Docker para no llenar el disco de la VM.
     logging:

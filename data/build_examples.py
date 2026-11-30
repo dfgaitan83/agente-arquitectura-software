@@ -61,7 +61,7 @@ CONCEPTUAL = [
     ("¿Por qué \"el sistema debe ser rápido\" no sirve como requisito de calidad?",
      "Porque no es medible: un requisito de calidad debe expresarse como un escenario con una medida de la respuesta cuantificable {A2}.\n\nUna versión verificable sería: \"ante 500 peticiones por segundo en operación normal, el 99 % de las respuestas se entrega en menos de 300 ms\". Ahí aparecen el estímulo, el entorno y la medida, como la latencia en un percentil {A2}. El rendimiento se caracteriza justamente con medidas como latencia, percentiles y throughput {A5}."),
     ("¿Cuál es la diferencia entre una falla y una falta en disponibilidad?",
-     "Son conceptos distintos {A3}:\n\n- Falla (failure): la desviación observable del comportamiento especificado, la que percibe el usuario.\n- Falta o defecto (fault): la causa que puede producir esa falla.\n\nLas tácticas de disponibilidad buscan que una falta no se convierta en una falla visible: detectarla a tiempo, recuperarse o prevenirla {A3}. Por eso un sistema puede tener faltas y seguir siendo altamente disponible si se recupera rápido {A3}."),
+     "Son conceptos distintos {A3}:\n\n- Falla (failure): la desviación observable del comportamiento especificado, la que percibe el usuario.\n- Falta o defecto (fault): la causa que puede producir esa falla.\n\nLas tácticas de disponibilidad buscan que una falta no se convierta en una falla visible: detectarla a tiempo, recuperarse o prevenirla {A3}. Por eso un sistema puede tener faltas y seguir siendo altamente disponible si se recupera rápido {A3}. Por ejemplo, un servicio que se reinicia solo en segundos tras un error interno tiene una falta, pero el usuario apenas percibe la falla."),
     ("¿Qué es una táctica arquitectónica?",
      "Una táctica es una decisión de diseño que influye en la respuesta de un atributo de calidad {A4}.\n\nPor ejemplo, para disponibilidad las tácticas se agrupan en detectar fallas (heartbeat, ping/echo), recuperarse de fallas (redundancia activa o pasiva, rollback, reintento) y prevenir fallas (transacciones, retirar de servicio) {A4}. Para modificabilidad, tácticas como encapsular o usar un intermediario reducen el acoplamiento {A6}.\n\nLas tácticas son más pequeñas que los patrones: un patrón suele combinar varias tácticas."),
     ("¿Cómo funcionan las tácticas heartbeat y ping/echo?",
@@ -118,9 +118,9 @@ PATTERN = [
     ("¿Qué es un monolito modular?",
      "Un monolito modular es una aplicación que se despliega como una sola unidad, pero cuyo código está organizado en módulos alineados con el dominio, como Pedidos, Catálogo o Pagos {E3}.\n\nCaracterísticas {E3}:\n- Límites explícitos e interfaces públicas entre módulos.\n- Ningún módulo accede directamente a los datos internos de otro.\n- Llamadas en proceso, sin latencia de red, y transacciones locales ACID.\n\nSi los límites están bien definidos, un módulo puede extraerse más adelante como microservicio {E3}."),
     ("¿Qué limitaciones tiene un monolito modular?",
-     "Sus principales limitaciones son {E3}:\n\n- Todo el sistema escala y se despliega junto.\n- Una falla grave en un módulo puede afectar a todo el proceso.\n\nAdemás, mantener los límites exige disciplina: si los módulos empiezan a acceder a los datos internos de otros, se pierde la ventaja de la modularidad {E3}. A cambio ofrece un solo despliegue, transacciones locales y una observabilidad más simple {E3}."),
+     "Sus principales limitaciones son {E3}:\n\n- Todo el sistema escala y se despliega junto.\n- Una falla grave en un módulo puede afectar a todo el proceso.\n\nAdemás, mantener los límites exige disciplina: si los módulos empiezan a acceder a los datos internos de otros, se pierde la ventaja de la modularidad {E3}. A cambio ofrece un solo despliegue, transacciones locales y una observabilidad más simple {E3}. Por eso conviene vigilar sus límites con revisiones de código o reglas automáticas de dependencias entre módulos."),
     ("¿Cuáles son las características de los microservicios según Lewis y Fowler?",
-     "Lewis y Fowler describen los microservicios como servicios pequeños, cada uno en su propio proceso, que se comunican con mecanismos ligeros como HTTP o mensajería {E4}. Sus características son {E4}:\n\n- Componentización mediante servicios.\n- Organización alrededor de capacidades de negocio.\n- Productos en lugar de proyectos.\n- Endpoints inteligentes y tuberías tontas.\n- Gobierno y gestión de datos descentralizados.\n- Automatización de la infraestructura.\n- Diseño para la falla y diseño evolutivo."),
+     "Lewis y Fowler describen los microservicios como servicios pequeños, cada uno en su propio proceso, que se comunican con mecanismos ligeros como HTTP o mensajería {E4}. Sus características son {E4}:\n\n- Componentización mediante servicios.\n- Organización alrededor de capacidades de negocio.\n- Productos en lugar de proyectos.\n- Endpoints inteligentes y tuberías tontas.\n- Gobierno y gestión de datos descentralizados.\n- Automatización de la infraestructura.\n- Diseño para la falla y diseño evolutivo.\n\nEstas características explican tanto sus ventajas, como el despliegue y el escalado independientes, como su costo operativo {E4}."),
     ("¿Qué significa \"smart endpoints and dumb pipes\" en microservicios?",
      "Es una de las características de los microservicios descritas por Lewis y Fowler {E4}. La lógica de negocio vive en los servicios (endpoints inteligentes) y el canal de comunicación solo transporta mensajes (tuberías tontas), normalmente con HTTP o mensajería ligera {E4}.\n\nSe opone a poner reglas de negocio o transformaciones complejas en el bus de integración, lo que acoplaría a los servicios con ese intermediario. Así cada servicio conserva su autonomía y puede evolucionar y desplegarse sin depender de un bus de integración central."),
     ("¿Por qué en microservicios cada servicio debe ser dueño de su base de datos?",
@@ -150,11 +150,11 @@ PATTERN = [
     ("¿Qué buenas prácticas tiene el patrón Retry?",
      "El patrón Retry reintenta una operación que falló por una causa transitoria, como un error de red momentáneo {D5}. Buenas prácticas {D5}:\n\n- Reintentar solo errores transitorios y operaciones idempotentes.\n- Limitar el número de reintentos.\n- Usar espera exponencial (exponential backoff) con jitter, para no sincronizar a todos los clientes.\n- No reintentar cuando el circuit breaker está abierto.\n\nSin estas reglas, los reintentos pueden empeorar una sobrecarga {D5}."),
     ("¿Qué es una tormenta de reintentos?",
-     "Es lo que ocurre cuando muchos clientes reintentan sin control contra un servicio que ya está sobrecargado: los reintentos multiplican la carga y empeoran la falla {D5}. Se evita limitando los reintentos y usando espera exponencial con jitter {D5}.\n\nEn PedidosUni se descartó usar solo reintentos por este motivo: ante una pasarela caída, multiplican la carga y prolongan el bloqueo {R3_4}."),
+     "Es lo que ocurre cuando muchos clientes reintentan sin control contra un servicio que ya está sobrecargado: los reintentos multiplican la carga y empeoran la falla {D5}. Se evita limitando los reintentos y usando espera exponencial con jitter {D5}.\n\nEn PedidosUni se descartó usar solo reintentos por este motivo: ante una pasarela caída, multiplican la carga y prolongan el bloqueo {R3_4}. Por eso los reintentos deben combinarse con un circuit breaker que corte las llamadas mientras la dependencia está caída."),
     ("¿Qué responsabilidades puede asumir un API Gateway y qué riesgo tiene?",
      "Un API Gateway es un punto de entrada único que enruta las peticiones de los clientes a los servicios internos {D7}. Puede encargarse de responsabilidades transversales {D7}:\n\n- Autenticación.\n- Limitación de tasa.\n- Terminación TLS.\n- Agregación de respuestas y traducción de protocolos.\n\nSu riesgo es convertirse en un cuello de botella o en un punto único de falla si no se escala y se replica {D7}."),
     ("¿Cómo funciona la saga orquestada de PedidosUni?",
-     "El orquestador vive en el módulo de Pedidos y lleva cada pedido como una máquina de estados: PENDIENTE, PAGADO, EN_PREPARACION, CONFIRMADO y CANCELADO {R2_3}. Los pasos son {R2_3}:\n\n- Crear el pedido en PENDIENTE.\n- Cobrar en la pasarela (compensación: reembolso).\n- Enviar la orden a cocina (compensación: cancelarla).\n- Marcar como CONFIRMADO.\n\nSi un paso falla, se compensan los anteriores en orden inverso y el pedido queda CANCELADO {R2_3}."),
+     "El orquestador vive en el módulo de Pedidos y lleva cada pedido como una máquina de estados: PENDIENTE, PAGADO, EN_PREPARACION, CONFIRMADO y CANCELADO {R2_3}. Los pasos son {R2_3}:\n\n- Crear el pedido en PENDIENTE.\n- Cobrar en la pasarela (compensación: reembolso).\n- Enviar la orden a cocina (compensación: cancelarla).\n- Marcar como CONFIRMADO.\n\nSi un paso falla, se compensan los anteriores en orden inverso y el pedido queda CANCELADO {R2_3}. Así el equipo de soporte puede consultar en qué paso está cada pedido."),
     ("¿Por qué PedidosUni descartó la saga por coreografía?",
      "La descartó por dos razones {R2_4}:\n\n- Los sistemas externos (la pasarela de pagos y la cocina) no publican eventos en un bus común.\n- El flujo quedaría disperso y sería difícil de rastrear para el equipo de soporte.\n\nEsto coincide con la desventaja general de la coreografía: el flujo global no está en un solo lugar y cuesta entenderlo y depurarlo {D3}. Con la orquestación, el estado de cada pedido es consultable {R2_5}."),
 ]
@@ -205,11 +205,11 @@ TRADEOFF = [
     ("En una saga, ¿qué se gana y qué se pierde al elegir orquestación en lugar de coreografía?",
      "Con orquestación se gana {D3}:\n- La lógica del flujo centralizada y fácil de entender, probar y monitorear.\n- Ausencia de dependencias cíclicas entre servicios.\n\nSe pierde {D3}:\n- Parte del bajo acoplamiento de la coreografía.\n- Simplicidad: se concentra lógica en el orquestador, que no debe convertirse en un servicio con demasiada lógica de negocio.\n\nPara flujos de pocos pasos la coreografía puede bastar {D3}."),
     ("¿Cuándo los reintentos empeoran la disponibilidad en lugar de mejorarla?",
-     "Cuando el fallo no es transitorio o el servicio ya está sobrecargado: los reintentos sin control multiplican la carga y provocan una tormenta de reintentos {D5}. También son riesgosos en operaciones no idempotentes, porque pueden duplicar efectos {D5}.\n\nLa mitigación es limitar los reintentos, usar espera exponencial con jitter y no reintentar mientras el circuit breaker está abierto {D5}."),
+     "Cuando el fallo no es transitorio o el servicio ya está sobrecargado: los reintentos sin control multiplican la carga y provocan una tormenta de reintentos {D5}. También son riesgosos en operaciones no idempotentes, porque pueden duplicar efectos {D5}.\n\nLa mitigación es limitar los reintentos, usar espera exponencial con jitter y no reintentar mientras el circuit breaker está abierto {D5}. En otras palabras, un reintento solo ayuda si la falla es pasajera y la operación puede repetirse sin efectos duplicados."),
     ("¿Qué compromiso hay entre la redundancia activa y la pasiva?",
      "Es un compromiso entre tiempo de recuperación y consumo de recursos {A4}:\n\n- Redundancia activa (hot spare): todas las réplicas procesan en paralelo, así que el relevo es inmediato, pero consume recursos de todas las réplicas todo el tiempo.\n- Redundancia pasiva (warm spare): solo la primaria procesa y las secundarias reciben actualizaciones periódicas. Consume menos, pero la conmutación tarda más y puede perder el estado más reciente.\n\nEl repuesto en frío es aún más barato y más lento de recuperar {A4}."),
     ("¿Por qué el SLA suele ser menos estricto que el SLO interno?",
-     "Para dejar un margen de seguridad {S4}. El SLA es un contrato con los usuarios con consecuencias, como reembolsos o créditos, si no se cumple; el SLO es el objetivo interno del equipo {S4}.\n\nSi el SLO es más exigente, el equipo detecta y corrige la degradación antes de incumplir el contrato. El compromiso es operar con objetivos internos más costosos para reducir el riesgo financiero y de reputación."),
+     "Para dejar un margen de seguridad {S4}. El SLA es un contrato con los usuarios con consecuencias, como reembolsos o créditos, si no se cumple; el SLO es el objetivo interno del equipo {S4}.\n\nSi el SLO es más exigente, el equipo detecta y corrige la degradación antes de incumplir el contrato. El compromiso es operar con objetivos internos más costosos para reducir el riesgo financiero y de reputación. Así, una alerta por incumplir el SLO interno llega antes de que se viole el contrato con los clientes."),
 ]
 
 # ---------------------------------------------------------------------------
@@ -318,6 +318,27 @@ def calculation_answer(operation: str, params: dict) -> str:
             f"{meaning}\n\n{assumption}\n\nFuentes: herramienta de cálculo src/calculator.py")
 
 
+_CITATION = re.compile(r"\[Fuente: [^\]]+\]")
+
+
+def _dedupe_citations(body: str) -> str:
+    """
+    Deja UNA sola aparición de cada cita por párrafo (la última), como exige la
+    regla 2 del generador ("agrupa las citas por párrafo o viñeta"). Los ejemplos
+    enseñan el estilo: si repitieran la cita en cada oración, el modelo la repetiría.
+    """
+    paragraphs = []
+    for paragraph in body.split("\n\n"):
+        citations = [m.group(0) for m in _CITATION.finditer(paragraph)]
+        for citation in set(citations):
+            for _ in range(citations.count(citation) - 1):
+                index = paragraph.find(citation)
+                start = index - 1 if index > 0 and paragraph[index - 1] == " " else index
+                paragraph = paragraph[:start] + paragraph[index + len(citation):]
+        paragraphs.append(paragraph)
+    return "\n\n".join(paragraphs)
+
+
 def build() -> list[dict]:
     """Construye la lista completa de 100 ejemplos con citas exactas."""
     sections, _ = load_corpus(ROOT / "data" / "corpus")
@@ -338,7 +359,7 @@ def build() -> list[dict]:
             return f"[Fuente: {source}, {label}]"
 
         body = _MARKER.sub(replace, answer)
-        return f"{body}\n\nFuentes: {', '.join(used)}"
+        return f"{_dedupe_citations(body)}\n\nFuentes: {', '.join(used)}"
 
     bank = []
     for prefix, category, items in (("CON", "conceptual", CONCEPTUAL), ("PAT", "patron", PATTERN),

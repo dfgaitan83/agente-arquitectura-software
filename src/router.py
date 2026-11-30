@@ -251,10 +251,15 @@ def build_fewshot_messages(examples: Sequence[Example]) -> list[Message]:
 
 @dataclass(frozen=True)
 class AgentResponse:
-    """Lo que el bot necesita: el texto a enviar y la traza registrada."""
+    """
+    Lo que el bot necesita: el texto a enviar, la traza registrada y los fragmentos
+    RAG usados (con su texto literal), para los comandos de auditoría /evidencia y
+    /fuente. ``chunks`` queda vacío en las rutas HERRAMIENTA y DIRECTO.
+    """
 
     text: str
     trace: Trace
+    chunks: tuple[RetrievedChunk, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -358,7 +363,7 @@ class Agent:
             error=error,
         )
         self._tracer.write(trace)
-        return AgentResponse(text=text, trace=trace)
+        return AgentResponse(text=text, trace=trace, chunks=plan.chunks if plan else ())
 
     def plan_route(self, query: str, classification: Classification) -> RoutePlan:
         """

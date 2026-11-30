@@ -69,6 +69,7 @@ class Settings:
         fewshot_mode: Criterio de selección: "categoria" (por defecto), "coseno" o "ninguno".
         traces_path: Archivo JSONL donde se registran las trazas.
         log_level: Nivel de logging de Python (INFO, DEBUG, ...).
+        github_corpus_url: URL base del corpus en GitHub (enlaces de /evidencia).
     """
 
     deepseek_api_key: str
@@ -85,6 +86,7 @@ class Settings:
     fewshot_mode: str
     traces_path: Path
     log_level: str
+    github_corpus_url: str
 
     def require_secrets(self) -> None:
         """
@@ -132,6 +134,10 @@ def load_settings() -> Settings:
         fewshot_mode=os.getenv("FEWSHOT_MODE", "categoria").strip().lower(),
         traces_path=Path(os.getenv("TRACES_PATH", "./logs/traces.jsonl")),
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        github_corpus_url=os.getenv(
+            "GITHUB_CORPUS_URL",
+            "https://github.com/dfgaitan83/agente-arquitectura-software/blob/main/data/corpus",
+        ).rstrip("/"),
     )
 
 

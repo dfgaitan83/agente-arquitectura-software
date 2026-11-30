@@ -4,64 +4,65 @@
 
 Categoría: conceptual · Ruta: RAG · Ejemplos: CON-020, CON-021, CON-019
 
-### Sin few-shot — 5/5 (174 palabras)
+### Sin few-shot — 5/5 (218 palabras)
 
 ```text
-El corpus disponible no cubre este punto: los fragmentos recuperados describen la vista lógica, la de desarrollo, la física y el principio general de documentar con vistas, pero ninguno detalla la vista de procesos ni los interesados a los que se dirige.
+Vista para concurrencia en el modelo 4+1:
 
-Lo que sí puede afirmarse del contexto:
+El contexto recuperado no incluye la sección que describe la vista de procesos (la que trata la concurrencia, los hilos y la comunicación entre procesos). Los fragmentos disponibles solo cubren la vista lógica, la de desarrollo y la física, así que no puedo indicarte con rigor qué vista del modelo 4+1 mostraría los hilos que procesan pagos en paralelo ni a qué interesados iría dirigida.
 
-- El modelo 4+1 de Kruchten organiza la descripción en cuatro vistas más una de escenarios que las integra [Fuente: vistas_4mas1_y_c4.md, Sección 2: Vista lógica (modelo 4+1)].
-- Cada vista se elige para atender las preocupaciones de un grupo particular de interesados [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].
-- Un analista de rendimiento necesita la vista de procesos y comunicación [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].
-
-Este último fragmento sugiere que el procesamiento en paralelo de pagos encajaría en la vista de procesos y que uno de sus interesados es el analista de rendimiento, pero el contexto no desarrolla esa vista ni enumera el resto de sus destinatarios, así que no puedo confirmarlo con la documentación disponible.
+Lo que sí aporta el contexto:
+- La vista lógica describe la funcionalidad y los conceptos del dominio (clases, módulos, paquetes) y responde a "¿qué hace el sistema y con qué conceptos?", no al paralelismo de hilos [Fuente: vistas_4mas1_y_c4.md, Sección 2: Vista lógica (modelo 4+1)].
+- La vista de desarrollo organiza el software estáticamente (subsistemas, componentes, capas) y está dirigida a programadores y gestión del proyecto [Fuente: vistas_4mas1_y_c4.md, Sección 4: Vista de desarrollo (modelo 4+1)].
+- La vista física asigna el software al hardware (nodos, contenedores, redes) y atiende disponibilidad, rendimiento y escalabilidad, dirigida a ingenieros de sistemas y operaciones [Fuente: vistas_4mas1_y_c4.md, Sección 5: Vista física (modelo 4+1)].
+- Como principio general, cada vista debe responder a preguntas concretas de un interesado; por ejemplo, un analista de rendimiento necesita la vista de procesos y comunicación [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].
 
 Fuentes: vistas_4mas1_y_c4.md
 ```
 
-### Con few-shot — 5/5 (204 palabras)
+### Con few-shot — 5/5 (191 palabras)
 
 ```text
-El contexto disponible no cubre la vista de procesos del modelo 4+1 ni los interesados a los que va dirigida, así que no puedo responder a esa parte de la pregunta.
+El corpus disponible no cubre este punto: los fragmentos recuperados describen las vistas lógica, de desarrollo y física, pero no incluyen la vista de procesos ni los interesados a los que se dirige, que es la que trataría la concurrencia y los hilos de ejecución [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].
 
-Lo que sí puedo aportar del contexto:
+Como referencia de lo que sí está documentado:
+- La vista lógica describe la funcionalidad y las abstracciones del dominio, no la concurrencia [Fuente: vistas_4mas1_y_c4.md, Sección 2: Vista lógica (modelo 4+1)].
+- La vista de desarrollo organiza el software estáticamente para los programadores y la gestión del proyecto [Fuente: vistas_4mas1_y_c4.md, Sección 4: Vista de desarrollo (modelo 4+1)].
+- La vista física asigna el software al hardware y atiende rendimiento y escalabilidad desde la infraestructura, dirigida a ingenieros de sistemas y operaciones [Fuente: vistas_4mas1_y_c4.md, Sección 5: Vista física (modelo 4+1)].
 
-- La vista lógica describe la funcionalidad que el sistema ofrece a los usuarios finales, con abstracciones del dominio (clases, objetos, módulos o paquetes) y responde a "¿qué hace el sistema y con qué conceptos?" [Fuente: vistas_4mas1_y_c4.md, Sección 2: Vista lógica (modelo 4+1)]. No obstante, se representa con diagramas de clases o de paquetes UML, no con hilos de ejecución.
-- La vista de desarrollo describe la organización estática del software en el entorno de desarrollo y está dirigida a los programadores y a la gestión del proyecto [Fuente: vistas_4mas1_y_c4.md, Sección 4: Vista de desarrollo (modelo 4+1)].
-- La vista física describe la asignación del software al hardware (nodos, servidores, contenedores, redes) y está dirigida a los ingenieros de sistemas y operaciones [Fuente: vistas_4mas1_y_c4.md, Sección 5: Vista física (modelo 4+1)].
-
-El contexto solo menciona de pasada que "un analista de rendimiento necesita la vista de procesos y comunicación" [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas], sin detallar su contenido ni sus interesados.
+El principio general es que cada vista debe responder a preguntas concretas de un interesado, y el analista de rendimiento necesita la vista de procesos y comunicación, pero el contexto no detalla su contenido ni sus destinatarios [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].
 
 Fuentes: vistas_4mas1_y_c4.md
 ```
 
 ## CMP-02 — Un equipo quiere que su lógica de facturación no dependa de Django ni de PostgreSQL. ¿Qué dice la regla de dependencia de la Arquitectura Limpia al respecto?
 
-Categoría: conceptual · Ruta: RAG · Ejemplos: CON-023, CON-020, CON-003
+Categoría: patron · Ruta: RAG · Ejemplos: PAT-001, PAT-002, PAT-003
 
-### Sin few-shot — 5/5 (214 palabras)
+### Sin few-shot — 5/5 (197 palabras)
 
 ```text
-La regla que buscas se apoya en el principio de inversión de dependencias (DIP): los módulos de alto nivel no deben depender de los de bajo nivel, sino que ambos deben depender de abstracciones, y los detalles deben depender de las abstracciones [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
+Inversión de dependencias en la lógica de facturación:
 
-En la práctica, la lógica de negocio define interfaces (por ejemplo, un repositorio de pedidos) y la infraestructura las implementa (por ejemplo, un repositorio PostgreSQL), de modo que la dirección de la dependencia del código fuente se invierte respecto al flujo de control [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)]. El DIP es la base de la Arquitectura Limpia y de la Arquitectura Hexagonal [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
+El principio de inversión de dependencias (DIP) establece que los módulos de alto nivel no deben depender de los de bajo nivel; ambos deben depender de abstracciones, y los detalles deben depender de las abstracciones, no al revés. En la práctica, la lógica de negocio define interfaces (por ejemplo, un repositorio de pedidos) y la infraestructura las implementa (por ejemplo, un repositorio PostgreSQL), invirtiendo la dirección de la dependencia del código fuente respecto al flujo de control. El DIP es la base de la Arquitectura Limpia y de la Arquitectura Hexagonal [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
 
-Aplicado a tu caso: la lógica de facturación definiría las interfaces y los adaptadores de salida (repositorio de base de datos, cliente de API) serían invocados por la aplicación, de forma que la lógica de negocio no dependa de frameworks ni de infraestructura [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]. Así podrías probar con adaptadores falsos y cambiar de tecnología sustituyendo solo su adaptador, a costa de más interfaces e indirección [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].
+Aplicado a la facturación, la lógica de negocio no debe depender de frameworks ni de infraestructura; los adaptadores de salida (repositorio de base de datos, cliente de correo, cliente de API externa) son invocados por la aplicación. Así se puede probar con adaptadores falsos y cambiar una tecnología sustituyendo solo su adaptador, a costa de más interfaces e indirección [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].
+
+En resumen: la lógica de facturación define las abstracciones y Django/PostgreSQL quedan como detalles que las implementan.
 
 Fuentes: principios_solid_y_ddd.md, estilos_arquitectonicos.md
 ```
 
-### Con few-shot — 5/5 (201 palabras)
+### Con few-shot — 5/5 (227 palabras)
 
 ```text
-El contexto disponible no menciona explícitamente la "regla de dependencia" de la Arquitectura Limpia ni sus capas. Lo más cercano es el principio de inversión de dependencias (DIP), que sí aparece y es la base conceptual de esa arquitectura.
+El corpus disponible no cubre este punto: no hay fragmentos que describan la regla de dependencia de la Arquitectura Limpia (Clean Architecture) ni sus capas.
 
-Según el DIP, los módulos de alto nivel no deben depender de los de bajo nivel; ambos deben depender de abstracciones, y los detalles deben depender de las abstracciones [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
+Lo que sí aporta el contexto es el principio que la sustenta, la inversión de dependencias: los módulos de alto nivel no deben depender de los de bajo nivel, sino que ambos deben depender de abstracciones, y los detalles deben depender de las abstracciones [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
 
-Aplicado a la facturación: la lógica de negocio define interfaces (por ejemplo, un repositorio de pedidos) y la infraestructura las implementa (por ejemplo, un repositorio PostgreSQL), de modo que la dirección de la dependencia del código fuente se invierte respecto al flujo de control [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)]. El DIP es la base de la Arquitectura Limpia y de la Arquitectura Hexagonal [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
+Aplicado a la facturación, la lógica de negocio definiría interfaces (por ejemplo, un repositorio de facturas) y la infraestructura las implementaría (por ejemplo, un repositorio PostgreSQL), invirtiendo la dirección de la dependencia del código fuente respecto al flujo de control [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)]. El DIP es la base de la Arquitectura Limpia y de la Hexagonal [Fuente: principios_solid_y_ddd.md, Sección 5: Principio de inversión de dependencias (DIP)].
 
-En la práctica, la lógica no dependería de frameworks ni de infraestructura, se podría probar con adaptadores falsos y cambiar una tecnología sustituyendo solo su adaptador, a costa de más interfaces e indirección [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].
+En hexagonal, los adaptadores de salida (repositorio de base de datos, cliente de API externa) son invocados por la aplicación, de modo que la lógica no depende de frameworks ni de infraestructura y se puede cambiar una tecnología sustituyendo solo su adaptador [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]. El costo es más interfaces e indirección, quizá excesivo para CRUD simples [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].
 
 Fuentes: principios_solid_y_ddd.md, estilos_arquitectonicos.md
 ```
@@ -70,114 +71,136 @@ Fuentes: principios_solid_y_ddd.md, estilos_arquitectonicos.md
 
 Categoría: patron · Ruta: RAG · Ejemplos: PAT-014, PAT-001, PAT-006
 
-### Sin few-shot — 5/5 (169 palabras)
+### Sin few-shot — 5/5 (192 palabras)
 
 ```text
-El corpus disponible no cubre este punto: los fragmentos recuperados tratan del monolito modular de PedidosUni, la arquitectura hexagonal y los pasos del ATAM, pero ninguno aborda CQRS ni la separación de modelos de lectura y escritura.
+CQRS en el módulo de catálogo:
 
-Lo único que puedo aportar del contexto, y solo como referencia metodológica, es que el ATAM prioriza escenarios con dos calificaciones (importancia para el negocio y dificultad o riesgo de lograrlo), y que los escenarios (A, A) reciben mayor atención [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]. Ese criterio podría servirte para valorar si la asimetría lectura/escritura y las búsquedas con muchos filtros justifican una decisión arquitectónica acotada a un módulo, pero el corpus no contiene la definición de CQRS ni criterios para aplicarlo selectivamente.
+El contexto disponible no define CQRS ni sus criterios de aplicación, así que no puedo confirmar con el corpus si conviene aplicarlo solo en ese módulo. El corpus disponible no cubre este punto.
 
-Tampoco hay en el contexto información sobre streaming, catálogos o patrones de lectura/escritura que permita responder a la pregunta con base documental.
+Lo que sí aporta el contexto sobre el catálogo y la comunicación:
 
-Si quieres, reformula la consulta hacia los temas sí cubiertos (monolito modular, límites entre módulos, puertos y adaptadores) y responderé con citas.
+- En el diseño adoptado, el Catálogo es un contexto delimitado con su propio módulo, interfaz pública y esquema propio, sin acceso directo a tablas de otros módulos [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 3: Decisión].
+- La comunicación síncrona (REST, GraphQL, gRPC) acopla temporalmente a los servicios, mientras que la asíncrona desacopla pero introduce consistencia eventual [Fuente: 04_compendio_estandares_diseno_arquitectonico.md, Sección 6: Glosario: comunicación, datos y transacciones].
+- GraphQL permite un único endpoint donde el cliente pide exactamente los campos que necesita, útil para búsquedas con muchos filtros [Fuente: 04_compendio_estandares_diseno_arquitectonico.md, Sección 6: Glosario: comunicación, datos y transacciones].
+- gRPC ofrece alto rendimiento, contratos .proto y streaming bidireccional, ideal para comunicación interna entre microservicios [Fuente: monolitos_microservicios_ddd.md, Sección 6.3: REST frente a GraphQL frente a gRPC › gRPC].
 
-Fuentes: tradeoffs_y_atam.md
+Para decidir sobre CQRS necesitaría fragmentos que lo describan, y no están en el contexto.
+
+Fuentes: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md; 04_compendio_estandares_diseno_arquitectonico.md; monolitos_microservicios_ddd.md
 ```
 
-### Con few-shot — 5/5 (164 palabras)
+### Con few-shot — 5/5 (175 palabras)
 
 ```text
-El corpus disponible no cubre este punto: los fragmentos recuperados tratan el contexto y la decisión de PedidosUni sobre monolito modular frente a microservicios [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 2: Contexto], la arquitectura hexagonal [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)] y los pasos del método ATAM [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]. Ninguno describe CQRS, sus criterios de aplicación ni cómo acotarlo a un módulo concreto de un catálogo de streaming.
+CQRS en el módulo de catálogo:
 
-Lo que sí aporta el contexto, de forma indirecta, es que el monolito modular de PedidosUni organiza la aplicación en módulos alineados con contextos delimitados, cada uno dueño de su esquema y con interfaz pública [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 3: Decisión]. Ese patrón de módulos con límites claros sería el mecanismo para acotar un patrón a una sola parte del sistema, pero el contexto no lo menciona en relación con CQRS.
+El contexto disponible no contiene la definición de CQRS ni criterios para decidir cuándo aplicarlo, así que el corpus no cubre este punto. No puedo confirmar con las fuentes si conviene aplicarlo solo en ese módulo.
 
-Para responder con fundamento haría falta un fragmento que describa CQRS y sus criterios de aplicación.
+Lo que sí aporta el contexto sobre el catálogo:
+- En la decisión adoptada, el catálogo es un contexto delimitado con interfaz pública y esquema propio, y ningún módulo accede directamente a las tablas de otro [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 3: Decisión].
+- La comunicación entre módulos se hace por llamadas en proceso a esas interfaces y, para efectos secundarios no críticos, por eventos de dominio internos [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 3: Decisión].
 
-Fuentes: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, estilos_arquitectonicos.md, tradeoffs_y_atam.md
+Sobre las búsquedas por muchos filtros, el contexto solo describe GraphQL como lenguaje de consulta con un único endpoint donde el cliente pide exactamente los campos que necesita, y gRPC para comunicación interna de baja latencia [Fuente: 04_compendio_estandares_diseno_arquitectonico.md, Sección 6: Glosario: comunicación, datos y transacciones]. No hay en el contexto datos sobre proporciones lectura/escritura ni sobre proyecciones de lectura.
+
+Fuentes: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, 04_compendio_estandares_diseno_arquitectonico.md
 ```
 
 ## CMP-04 — Estoy reemplazando un ERP heredado de 15 años y no puedo apagarlo de golpe. ¿Qué patrón me permite migrar funcionalidad por funcionalidad?
 
 Categoría: patron · Ruta: RAG · Ejemplos: PAT-021, PAT-001, PAT-002
 
-### Sin few-shot — 5/5 (167 palabras)
+### Sin few-shot — 5/5 (214 palabras)
 
 ```text
-El corpus disponible no cubre este punto. Los fragmentos recuperados tratan sobre la decisión de monolito modular frente a microservicios en PedidosUni [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 2: Contexto] y sobre el patrón saga orquestada para confirmar pedidos entre sistemas sin base de datos compartida [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 2: Contexto], pero ninguno describe patrones de migración incremental desde un ERP heredado.
+Patrón recomendado: Strangler Fig
 
-Lo más cercano en el contexto es la idea de que el monolito modular sacrifica escalabilidad independiente y aislamiento de fallos a cambio de simplicidad operativa y velocidad de cambio, coherente con una fase de validación del producto [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 5: Consecuencias], y la mención de que la saga orquestada se eligió frente a coreografía y 2PC porque los sistemas externos no publican eventos ni soportan commit en dos fases [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 4: Alternativas consideradas]. Nada de esto responde a tu pregunta sobre migración funcionalidad por funcionalidad.
+El corpus identifica Strangler Fig como el patrón de migración gradual de un sistema heredado, lo que encaja con tu caso de reemplazo por partes sin apagar el ERP de golpe. Aparece listado junto a otros patrones de sistemas distribuidos (retry con backoff exponencial y jitter, Bulkhead, API Gateway), con detalle ampliado en `patrones_sistemas_distribuidos.md` [Fuente: 04_compendio_estandares_diseno_arquitectonico.md, Sección 4: Glosario: estilos y patrones arquitectónicos].
 
-Si me indicas el patrón concreto que quieres evaluar, puedo comprobar si el corpus lo menciona.
+Puntos a tener en cuenta:
+- El fragmento solo describe Strangler Fig como "migración gradual de un sistema heredado"; no detalla el mecanismo de intercepción ni la secuencia de sustitución, así que el corpus disponible no cubre ese nivel de detalle.
+- Si la funcionalidad migrada abarca varios servicios, el corpus documenta el patrón Saga para transacciones de negocio distribuidas, con transacciones compensatorias ante fallos, y recomienda la variante por orquestación para sagas no triviales [Fuente: monolitos_microservicios_ddd.md, Sección 8.1: Patrón Saga: orquestación frente a coreografía › Qué resuelve una saga] [Fuente: monolitos_microservicios_ddd.md, Sección 8.3: Patrón Saga: orquestación frente a coreografía › Saga por orquestación].
+- Conviene separar qué funciones migras (requerimientos funcionales) de los atributos de calidad que guían la arquitectura; los funcionales por sí solos rara vez determinan la estructura [Fuente: fundamentos_arquitectura_ieee.md, Sección 5.1: Requerimientos funcionales y no funcionales › Requerimientos funcionales].
 
-Fuentes: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md
+Fuentes: 04_compendio_estandares_diseno_arquitectonico.md, monolitos_microservicios_ddd.md, fundamentos_arquitectura_ieee.md
 ```
 
-### Con few-shot — 5/5 (163 palabras)
+### Con few-shot — 5/5 (157 palabras)
 
 ```text
-El corpus disponible no cubre este punto: los fragmentos recuperados tratan sobre la decisión monolito modular vs microservicios en PedidosUni [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 2: Contexto] y sobre la saga orquestada para confirmar pedidos [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 2: Contexto], pero ninguno describe un patrón de migración incremental desde un sistema heredado.
+El patrón que buscas es Strangler Fig: permite la migración gradual de un sistema heredado, sustituyendo funcionalidad por funcionalidad en lugar de reemplazar todo de golpe [Fuente: 04_compendio_estandares_diseno_arquitectonico.md, Sección 4: Glosario: estilos y patrones arquitectónicos].
 
-Lo más cercano en el contexto es la lógica de la decisión de PedidosUni: se prioriza la simplicidad operativa y la velocidad de cambio sobre la escalabilidad independiente y el aislamiento de fallos, dado que el equipo es pequeño y el producto está en validación [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 5: Consecuencias]. También se documenta que las alternativas de coordinación distribuidas se descartaron por falta de soporte en los sistemas externos [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 4: Alternativas consideradas], lo que ilustra el tipo de restricciones que conviene evaluar al integrar sistemas existentes.
+En el glosario aparece junto a otros patrones de sistemas distribuidos, como Retry con espera exponencial y jitter, Bulkhead para aislar recursos y API Gateway como punto de entrada único [Fuente: 04_compendio_estandares_diseno_arquitectonico.md, Sección 4: Glosario: estilos y patrones arquitectónicos]. El contexto remite al detalle en patrones_sistemas_distribuidos.md, pero ese documento no forma parte de los fragmentos disponibles, así que el corpus entregado no cubre los pasos concretos de implementación del patrón.
 
-Para responder a tu caso concreto necesitaría fragmentos del corpus sobre patrones de migración (por ejemplo, estrangulamiento progresivo del sistema legado).
+Un punto de apoyo útil para tu caso: si la funcionalidad migrada abarca varios servicios, una saga implementa la transacción de negocio como secuencia de transacciones locales con compensaciones ante fallos, evitando el 2PC [Fuente: monolitos_microservicios_ddd.md, Sección 8.1: Patrón Saga: orquestación frente a coreografía › Qué resuelve una saga].
 
-Fuentes: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md
+Fuentes: 04_compendio_estandares_diseno_arquitectonico.md, monolitos_microservicios_ddd.md
 ```
 
 ## CMP-05 — En una plataforma de reservas de hotel, el servicio de recomendaciones es lento y está agotando los hilos del servicio de reservas. ¿Qué patrón aísla esos recursos?
 
 Categoría: patron · Ruta: RAG · Ejemplos: PAT-021, PAT-009, PAT-001
 
-### Sin few-shot — 5/5 (201 palabras)
+### Sin few-shot — 5/5 (202 palabras)
 
 ```text
-El corpus disponible no cubre este punto: los fragmentos recuperados tratan de decisiones de PedidosUni (monolito modular frente a microservicios, saga orquestada del flujo de pedido) y de compromisos generales entre atributos de calidad, pero ninguno describe patrones de aislamiento de recursos entre servicios, como bulkhead, circuit breaker o pool de hilos separado, ni menciona un servicio de recomendaciones.
+Patrones de aislamiento en llamadas síncronas:
 
-Lo más cercano en el contexto es la mención de que los microservicios y el escalado horizontal permiten escalar partes de forma independiente, pero exigen orquestación de contenedores, trazas distribuidas, gestión de fallos parciales y equipos con experiencia DevOps [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad]. También se señala que la replicación síncrona y los quórums garantizan lecturas del último valor a costa de esperar confirmaciones remotas, con la consistencia eventual como alternativa [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad]. Nada de esto responde qué patrón aísla los hilos del servicio de reservas frente a un recomendador lento.
+El problema descrito es el acoplamiento temporal típico de la comunicación síncrona: el cliente envía una petición y espera la respuesta, de modo que si el servicio llamado está lento o caído, el que llama también se ve afectado y la disponibilidad compuesta en serie se reduce. Para contenerlo, el corpus indica que se requieren timeouts, reintentos y circuit breakers [Fuente: monolitos_microservicios_ddd.md, Sección 5.1: Comunicación síncrona y asíncrona › Comunicación síncrona].
 
-Para responder con rigor necesitaría fragmentos del corpus que describan patrones de resiliencia y aislamiento (por ejemplo, bulkhead o separación de pools de conexiones e hilos). Si me indicas el documento donde se tratan, puedo citarlo.
+- Circuit breaker: corta las llamadas hacia el servicio de recomendaciones cuando falla o va lento, evitando que el servicio de reservas siga consumiendo hilos esperando respuestas.
+- Timeouts y reintentos: acotan el tiempo de espera de cada petición y controlan las repeticiones.
 
-Fuentes: tradeoffs_y_atam.md
+El corpus no detalla la implementación concreta de estos patrones (por ejemplo, bulkhead o pool de hilos separado) ni configuración específica; ese nivel de detalle no está cubierto.
+
+Como alternativa de diseño, si la recomendación no necesita respuesta inmediata, conviene valorar la comunicación asíncrona mediante eventos, aunque el contexto solo menciona las sagas como mecanismo de transacciones distribuidas, no como sustituto directo de esta llamada [Fuente: monolitos_microservicios_ddd.md, Sección 8.1: Patrón Saga: orquestación frente a coreografía › Qué resuelve una saga].
+
+Fuentes: monolitos_microservicios_ddd.md
 ```
 
-### Con few-shot — 5/5 (131 palabras)
+### Con few-shot — 5/5 (138 palabras)
 
 ```text
-El contexto disponible no cubre este punto: los fragmentos recuperados tratan sobre la decisión monolito modular frente a microservicios en PedidosUni [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 4: Alternativas consideradas], la saga orquestada del flujo de pedido [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión] y compromisos entre atributos de calidad como latencia frente a consistencia o escalabilidad frente a complejidad operativa [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].
+El patrón que aísla esos recursos es el circuit breaker, que junto con timeouts y reintentos se exige en las llamadas síncronas. En una comunicación síncrona el cliente espera la respuesta para continuar, y si el servicio llamado está lento o caído, el que llama también se ve afectado; en cadenas largas la disponibilidad compuesta en serie se reduce [Fuente: monolitos_microservicios_ddd.md, Sección 5.1: Comunicación síncrona y asíncrona › Comunicación síncrona].
 
-Ninguno de ellos describe un patrón de aislamiento de recursos (por ejemplo, bulkhead o compartimentos separados) para evitar que un servicio lento consuma los hilos de otro. Tampoco aparece el caso de un servicio de recomendaciones ni de reservas de hotel.
+Por eso, cuando el servicio de recomendaciones se degrada, el servicio de reservas debe cortar esas llamadas con timeouts y un circuit breaker en lugar de retener hilos esperando [Fuente: monolitos_microservicios_ddd.md, Sección 5.1: Comunicación síncrona y asíncrona › Comunicación síncrona].
 
-Para responder con citas verificables necesitaría fragmentos del corpus que describan ese patrón de aislamiento y su aplicación entre servicios.
+El corpus disponible no cubre otros patrones de aislamiento de recursos (por ejemplo, bulkhead o pool de hilos separado) ni detalles de configuración del circuit breaker.
 
-Fuentes: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, tradeoffs_y_atam.md
+Fuentes: monolitos_microservicios_ddd.md
 ```
 
 ## CMP-06 — Para el saldo de las billeteras de una fintech, ¿debo priorizar disponibilidad o consistencia cuando hay una partición de red entre centros de datos?
 
 Categoría: tradeoff · Ruta: RAG · Ejemplos: TRA-010, TRA-011, TRA-015
 
-### Sin few-shot — 5/5 (182 palabras)
+### Sin few-shot — 5/5 (187 palabras)
 
 ```text
-Para el saldo de billeteras, el contexto plantea la decisión como un compromiso explícito entre consistencia y disponibilidad durante particiones.
+Disponibilidad frente a consistencia en particiones:
 
-- El teorema CAP establece que un sistema distribuido no puede garantizar a la vez consistencia, disponibilidad y tolerancia a particiones; como las particiones no se pueden descartar, la decisión práctica es qué sacrificar durante una partición [Fuente: tradeoffs_y_atam.md, Sección 5: Teorema CAP].
-- Un sistema CP rechaza o bloquea peticiones para no devolver datos inconsistentes; un sistema AP sigue respondiendo aunque algunos nodos devuelvan datos desactualizados, y reconcilia después con consistencia eventual [Fuente: tradeoffs_y_atam.md, Sección 5: Teorema CAP].
-- La elección depende del costo de negocio de devolver un dato incorrecto frente al costo de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].
+El corpus no ofrece una recomendación específica para saldos de billeteras en una fintech, pero sí el criterio general de decisión: en consistencia frente a disponibilidad durante particiones, la elección depende del costo de negocio de devolver un dato incorrecto frente al costo de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].
 
-En el caso de saldos de billeteras, devolver un saldo incorrecto tiene un costo de negocio alto, por lo que el criterio anterior apunta a priorizar consistencia (CP) durante la partición. El contexto no fija una respuesta única ni menciona requisitos regulatorios específicos de fintech: el corpus disponible no cubre ese punto.
+- Si el costo de mostrar o aceptar un saldo incorrecto supera el de no responder, el criterio apunta a priorizar consistencia durante la partición.
+- Si el costo de dejar de atender operaciones supera el de un dato potencialmente desactualizado, el criterio apunta a priorizar disponibilidad.
+
+Además, conviene tener presente que la disponibilidad tiene un costo: cada nueve adicional requiere más redundancia (zonas o regiones), monitoreo y personal de guardia, y el costo crece de forma aproximadamente exponencial [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad]. Es decir, la decisión no es solo técnica sino de compromiso entre atributos.
+
+El corpus disponible no cubre patrones concretos de diseño para saldos financieros (por ejemplo, compensaciones o reconciliación posterior a la partición).
 
 Fuentes: tradeoffs_y_atam.md
 ```
 
-### Con few-shot — 5/5 (175 palabras)
+### Con few-shot — 5/5 (158 palabras)
 
 ```text
-En una partición de red, el teorema CAP obliga a elegir qué sacrificar: un sistema CP rechaza o bloquea peticiones para no devolver datos inconsistentes, mientras que un sistema AP sigue respondiendo aunque algunos nodos devuelvan datos desactualizados y reconcilia después con consistencia eventual [Fuente: tradeoffs_y_atam.md, Sección 5: Teorema CAP]. Como las particiones no se pueden descartar en un sistema distribuido real, la decisión práctica es justamente esa: qué sacrificar durante la partición [Fuente: tradeoffs_y_atam.md, Sección 5: Teorema CAP].
+En una partición de red, la elección entre consistencia y disponibilidad depende del costo de negocio de devolver un dato incorrecto frente al costo de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].
 
-Para un saldo de billetera, el criterio es el costo de negocio de devolver un dato incorrecto frente al costo de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad]. Un saldo desactualizado puede llevar a decisiones de negocio erróneas, así que ese costo pesa; a la vez, priorizar consistencia implica más latencia y rechazos durante la partición [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].
+Para el saldo de una billetera, un dato incorrecto tiene consecuencias directas (saldos erróneos, operaciones indebidas), por lo que el criterio apunta a priorizar la consistencia y aceptar que algunas operaciones no respondan durante la partición. El fragmento no detalla un patrón concreto para billeteras, pero sí establece ese marco de decisión.
 
-El corpus no fija una respuesta única para fintech: la elección depende de ese balance de costos, que debe evaluarse con los interesados.
+Conviene además tener presente el costo de la otra opción: la disponibilidad no es gratuita, ya que cada nueve adicional exige más redundancia entre zonas o regiones, monitoreo y personal de guardia, con un costo que crece de forma aproximadamente exponencial [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].
+
+El corpus disponible no cubre patrones específicos de diseño para saldos financieros ni requisitos regulatorios aplicables.
 
 Fuentes: tradeoffs_y_atam.md
 ```
@@ -186,62 +209,70 @@ Fuentes: tradeoffs_y_atam.md
 
 Categoría: tradeoff · Ruta: RAG · Ejemplos: TRA-014, TRA-004, TRA-016
 
-### Sin few-shot — 5/5 (201 palabras)
+### Sin few-shot — 5/5 (183 palabras)
 
 ```text
-Añadir adaptadores e interfaces en el motor de cotizaciones asume el compromiso clásico entre modificabilidad y rendimiento.
+Compromiso modificabilidad-rendimiento:
 
-Por el lado positivo, ganas modificabilidad: encapsular detrás de interfaces y usar un intermediario como un adaptador reduce el acoplamiento, y con defer binding puedes decidir en tiempo de configuración o ejecución en vez de compilación, por ejemplo con archivos de configuración, plugins o inyección de dependencias [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].
+Al añadir adaptadores e interfaces estás aplicando tácticas de modificabilidad: encapsular detrás de interfaces, usar un intermediario como un adaptador y diferir el enlace (defer binding). Esto reduce el acoplamiento y facilita cambiar qué puede cambiar, quién y con qué esfuerzo.
 
-En una arquitectura hexagonal, el núcleo de negocio se comunica con el exterior solo a través de puertos (interfaces definidas por la aplicación) que los adaptadores implementan para una tecnología concreta [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]. Esto permite probar con adaptadores falsos y cambiar una tecnología sustituyendo solo su adaptador [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].
+- El costo: "Las tácticas de modificabilidad suelen introducir indirección, lo que puede perjudicar el rendimiento: es un compromiso clásico entre modificabilidad y rendimiento" [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].
 
-El costo: las tácticas de modificabilidad introducen indirección, lo que puede perjudicar el rendimiento [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas]. Además, implica más interfaces e indirección, lo que puede ser excesivo para aplicaciones CRUD simples [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)].
+- En un motor de cotizaciones en tiempo real, esa indirección se paga en la ruta crítica de cada cotización, así que conviene aislarla donde el cambio es probable y no en el camino de menor latencia.
 
-En un motor en tiempo real, esa indirección es el precio a evaluar frente a la latencia.
+- Los adaptadores pueden ser primarios (controlador REST, CLI, bot de mensajería) o secundarios (repositorio, cliente de API externa, cola de mensajes), lo que te permite sustituir fuentes de precios o canales sin tocar el núcleo [Fuente: estilos_patrones_arquitectonicos.md, Sección 7.2: Arquitectura Hexagonal (Puertos y Adaptadores) › Adaptadores primarios y secundarios].
 
-Fuentes: atributos_calidad_y_tacticas.md, estilos_arquitectonicos.md
+En resumen: ganas capacidad de evolución y pruebas, y asumes una penalización de rendimiento por la indirección introducida.
+
+Fuentes: atributos_calidad_y_tacticas.md; estilos_patrones_arquitectonicos.md
 ```
 
-### Con few-shot — 5/5 (180 palabras)
+### Con few-shot — 5/5 (168 palabras)
 
 ```text
-Añadir adaptadores e interfaces te da modificabilidad a cambio de rendimiento e indirección.
+Compromiso modificabilidad-rendimiento:
 
-Por el lado positivo, la lógica de negocio deja de depender de frameworks e infraestructura, puedes probarla con adaptadores falsos y cambiar una tecnología sustituyendo solo su adaptador [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]. Además, encapsular detrás de interfaces y usar intermediarios como un broker o un adaptador son tácticas para reducir el acoplamiento [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].
+Al añadir adaptadores e interfaces estás aplicando tácticas de modificabilidad: encapsular detrás de interfaces, usar un intermediario como un adaptador y reducir el acoplamiento entre módulos. Esto facilita y abarata los cambios, porque un cambio en un módulo deja de obligar a cambiar otros [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].
 
-El costo es doble. Primero, más interfaces e indirección, que puede ser excesivo para aplicaciones simples [Fuente: estilos_arquitectonicos.md, Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)]. Segundo, las tácticas de modificabilidad suelen introducir indirección, lo que puede perjudicar el rendimiento: es un compromiso clásico entre modificabilidad y rendimiento [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas].
+El costo es que esas tácticas introducen indirección, y la indirección puede perjudicar el rendimiento: es un compromiso clásico entre modificabilidad y rendimiento [Fuente: atributos_calidad_y_tacticas.md, Sección 6: Modificabilidad y sus tácticas]. En un motor de cotizaciones en tiempo real, esa indirección se paga en la ruta crítica de cada cotización.
 
-En un motor de cotizaciones en tiempo real ese costo pesa más, porque la latencia es parte del requisito. Conviene reservar la indirección para los puntos que realmente cambian (fuentes de precios, motores de cálculo) y no para el camino crítico de cada cotización.
+Un matiz útil: los adaptadores separan entradas y salidas. Los primarios (controlador REST, CLI, bot) invocan a la aplicación; los secundarios (repositorio, cliente de API externa, cola) son invocados por ella [Fuente: estilos_patrones_arquitectonicos.md, Sección 7.2: Arquitectura Hexagonal (Puertos y Adaptadores) › Adaptadores primarios y secundarios]. Puedes mantener el núcleo de cálculo libre de indirección y dejar los adaptadores en los bordes.
 
-Fuentes: estilos_arquitectonicos.md, atributos_calidad_y_tacticas.md
+Fuentes: atributos_calidad_y_tacticas.md, estilos_patrones_arquitectonicos.md
 ```
 
 ## CMP-08 — Una startup de 3 desarrolladores quiere usar Kubernetes con 12 microservicios desde el primer día. ¿Qué compromiso hay entre escalabilidad y complejidad operativa?
 
 Categoría: tradeoff · Ruta: RAG · Ejemplos: TRA-017, TRA-014, TRA-004
 
-### Sin few-shot — 5/5 (204 palabras)
+### Sin few-shot — 5/5 (194 palabras)
 
 ```text
-El corpus disponible cubre este punto directamente.
+Compromiso escalabilidad vs. complejidad operativa:
 
-Los microservicios ofrecen ventajas claras: despliegue independiente, escalado independiente por servicio, aislamiento de fallos, libertad tecnológica y equipos autónomos [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. Pero traen una "prima de microservicios": sistema distribuido con latencia de red y fallos parciales, consistencia eventual, transacciones distribuidas (sagas), observabilidad con trazas distribuidas y logs centralizados, y automatización de despliegues con madurez DevOps [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].
+- Los microservicios permiten escalado independiente por servicio y despliegue independiente, pero traen la "prima de microservicios": latencia de red y fallos parciales, consistencia eventual, transacciones distribuidas (sagas), observabilidad (trazas distribuidas, logs centralizados), automatización de despliegues y madurez organizacional DevOps [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].
 
-Martin Fowler recomienda en "MonolithFirst" empezar casi siempre con un monolito, porque al inicio los límites del dominio no se conocen bien y equivocarse en los límites entre microservicios es muy costoso; en "Microservice Premium" sostiene que los microservicios solo compensan su costo cuando la complejidad del sistema es alta [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno].
+- Fowler ("Microservice Premium") sostiene que los microservicios solo compensan su costo cuando la complejidad del sistema es alta; para complejidad baja o media, un monolito bien modularizado es más productivo. Además, en "MonolithFirst" recomienda empezar casi siempre con un monolito porque al inicio los límites del dominio no se conocen bien y equivocarse en los límites entre microservicios es muy costoso [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno].
 
-Para una startup de 3 desarrolladores, las señales a favor del monolito modular son: equipo pequeño y dominio aún cambiante [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno]. El ADR del dominio señala que microservicios desde el inicio exigirían orquestación de contenedores, trazas distribuidas, sagas y experiencia DevOps que el equipo no tiene, con alto riesgo de definir mal los servicios [Fuente: adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md, Sección 4: Alternativas consideradas].
+- Las señales a favor de microservicios incluyen varios equipos que despliegan sin coordinarse y una organización con automatización y operación maduras; las señales a favor del monolito modular incluyen equipo pequeño y dominio aún cambiante [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno].
 
-Fuentes: estilos_arquitectonicos.md; adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md
+Con 3 desarrolladores y 12 servicios desde el día uno, se asume toda la prima operativa sin la complejidad que la justifica.
+
+Fuentes: estilos_arquitectonicos.md
 ```
 
-### Con few-shot — 5/5 (191 palabras)
+### Con few-shot — 5/5 (173 palabras)
 
 ```text
-El compromiso es claro: los microservicios dan escalado independiente por servicio y aislamiento de fallos, pero exigen pagar la "prima de microservicios": latencia de red y fallos parciales, consistencia eventual, transacciones distribuidas con sagas, observabilidad (trazas distribuidas, logs centralizados), automatización de despliegues y madurez organizacional DevOps [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].
+Compromiso entre escalabilidad y complejidad operativa:
 
-Para una startup de 3 desarrolladores, ese costo rara vez compensa. Fowler sostiene que los microservicios solo compensan su costo cuando la complejidad del sistema es alta; para complejidad baja o media, un monolito bien modularizado es más productivo [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno]. Además, recomienda empezar casi siempre con un monolito porque al inicio los límites del dominio no se conocen bien y equivocarse en los límites entre microservicios es muy costoso [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno].
+Los microservicios permiten escalado independiente por servicio y aislamiento de fallos, pero traen la "prima de microservicios": latencia de red y fallos parciales, consistencia eventual, transacciones distribuidas mediante sagas, observabilidad con trazas y logs centralizados, automatización de despliegues y madurez DevOps [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].
 
-Las señales a favor de microservicios incluyen varios equipos que despliegan sin coordinarse y una organización con automatización y operación maduras [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno]; con 3 personas y 12 servicios desde el día uno, ninguna de las dos se cumple.
+Esa prima solo compensa cuando la complejidad del sistema es alta; para complejidad baja o media, un monolito bien modularizado es más productivo. Fowler recomienda empezar con monolito porque al inicio los límites del dominio no se conocen y equivocarse en los límites entre microservicios es muy costoso [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno].
+
+Señales a favor del monolito modular: equipo pequeño, dominio aún cambiante. Señales a favor de microservicios: varios equipos que despliegan sin coordinarse y una organización con automatización y operación maduras [Fuente: estilos_arquitectonicos.md, Sección 5: Monolito o microservicios: cuándo elegir cada uno].
+
+Con 3 desarrolladores y 12 servicios desde el día uno, el costo operativo probablemente supera el beneficio de escalabilidad.
 
 Fuentes: estilos_arquitectonicos.md
 ```
@@ -250,29 +281,30 @@ Fuentes: estilos_arquitectonicos.md
 
 Categoría: calculo · Ruta: HERRAMIENTA · Ejemplos: CAL-002, CAL-020, CAL-001
 
-### Sin few-shot — 5/5 (123 palabras)
+### Sin few-shot — 5/5 (88 palabras)
 
 ```text
-La disponibilidad del pipeline en serie es 99,6503499 % y su downtime anual es 30,6293 horas, equivalentes a 1837,76 minutos al año.
+Disponibilidad del pipeline en serie:
 
-Fórmula usada: en una cadena en serie las disponibilidades se multiplican, A = 0,9995 × 0,998 × 0,999 = 0,996503499. El downtime se obtiene del tiempo no disponible: (1 − A) × 8760 horas/año = 0,003496501 × 8760 = 30,6293 horas/año, que en minutos son 1837,76.
+- La herramienta calcula la disponibilidad de una serie multiplicando las disponibilidades de cada componente: 0,9995 × 0,998 × 0,999 = 0,996503499, es decir, 99,6503499 %.
+- El downtime anual resultante es de 30,6293 horas al año, equivalente a 1837,76 minutos al año.
 
-Qué significa: aunque cada componente parece muy fiable por separado, el pipeline completo queda inoperativo unas 30,6 horas al año (algo más de un día completo), porque cualquier fallo de un solo eslabón detiene toda la cadena. El runner, con 99,8 %, es el componente que más degrada el conjunto.
+Interpretación: al encadenar los tres dependencias en serie, la disponibilidad del pipeline queda por debajo de la de cualquiera de sus componentes individuales, y acumula aproximadamente 30,6 horas de indisponibilidad al año (unos 1838 minutos).
 
 Fuentes: herramienta de cálculo src/calculator.py
 ```
 
-### Con few-shot — 5/5 (100 palabras)
+### Con few-shot — 5/5 (98 palabras)
 
 ```text
-En serie el pipeline solo funciona si todos los componentes funcionan, así que se multiplican las disponibilidades: A = 0.9995 × 0.998 × 0.999 = 0.996503499.
+En serie el pipeline funciona solo si los tres componentes funcionan, así que se multiplican las disponibilidades: A = 0.9995 × 0.998 × 0.999 = 0.996503499.
 
 - Disponibilidad: 0.996503499 (99.6503499 %).
 - Downtime anual esperado: 30.6293 horas (1837.76 minutos).
 
-La disponibilidad en serie siempre queda por debajo del componente más débil, aquí el runner de 99,8 %; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante ese componente.
+La disponibilidad en serie siempre queda por debajo del componente más débil; para mejorarla conviene eliminar dependencias síncronas innecesarias o hacer redundante el componente más débil.
 
-Supuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o proveedor), la disponibilidad real será menor que la calculada.
+Supuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.
 
 Fuentes: herramienta de cálculo src/calculator.py
 ```
@@ -281,18 +313,19 @@ Fuentes: herramienta de cálculo src/calculator.py
 
 Categoría: calculo · Ruta: HERRAMIENTA · Ejemplos: CAL-014, CAL-016, CAL-006
 
-### Sin few-shot — 5/5 (140 palabras)
+### Sin few-shot — 5/5 (89 palabras)
 
 ```text
-Con 3 de 5 nodos necesarios y una disponibilidad por nodo del 98 %, la herramienta calcula la disponibilidad de un sistema k-de-n (aquí k=3, n=5, disponibilidad=0.98).
+Disponibilidad de un clúster etcd 3 de 5:
 
-Fórmula aplicada: se suman las probabilidades de que estén disponibles al menos 3 de los 5 nodos, es decir, los casos de exactamente 3, 4 y 5 nodos operativos, cada uno ponderado por la probabilidad binomial correspondiente.
+La fórmula k-de-n calcula la probabilidad de que al menos k=3 de los n=5 nodos estén disponibles, con disponibilidad por nodo del 98 %. El resultado es una disponibilidad del 99,99223808 % (0,9999223808).
 
-Resultado exacto de la herramienta:
-- Disponibilidad del clúster: 0.9999223808, es decir, 99.99223808 %.
-- Downtime equivalente: 0.6799 horas al año, unos 40.8 minutos al año.
+En términos de downtime, eso equivale a 0,6799 horas al año, es decir, unos 40,8 minutos al año.
 
-Interpretación: aunque cada nodo individual solo está disponible el 98 % del tiempo, el hecho de tolerar la caída de hasta 2 nodos eleva la disponibilidad del conjunto casi al 99.99 %, reduciendo el tiempo de indisponibilidad a menos de tres cuartos de hora anuales.
+- Nodos: 5, mayoría requerida: 3
+- Disponibilidad por nodo: 98 %
+- Disponibilidad del clúster: 99,99223808 %
+- Downtime anual: 0,6799 h (40,8 min)
 
 Fuentes: herramienta de cálculo src/calculator.py
 ```
@@ -305,7 +338,7 @@ Con redundancia 3-de-5 y componentes idénticos de 0.98, se usa la binomial: A =
 - Disponibilidad: 0.9999223808 (99.99223808 %).
 - Downtime anual esperado: 0.6799 horas (40.8 minutos).
 
-El sistema tolera la caída de hasta 2 componente(s) sin dejar de operar, por eso la redundancia k-de-n es la base de los clústeres con quórum como etcd.
+El sistema tolera la caída de hasta 2 componente(s) sin perder el quórum, por eso la redundancia k-de-n es la base de los clústeres con mayoría como etcd.
 
 Supuesto del cálculo: los fallos de los componentes son independientes. Si comparten infraestructura (misma zona, red o fuente de energía), la disponibilidad real será menor que la calculada.
 

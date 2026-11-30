@@ -9,7 +9,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 
 **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software
 
-> **Estado:** las 6 fases están completas y verificadas en local, con 428 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
+> **Estado:** las 6 fases están completas y verificadas en local, con 482 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
 
 ## Contenido
 1. [Stack tecnológico](#1-stack-tecnológico)
@@ -69,6 +69,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── prompts.py          # Prompts del clasificador, el generador y la ruta directa
 │   ├── fewshot.py          # Etapa 3: carga y selección dinámica de ejemplos
 │   ├── traces.py           # Etapa 5: trazas JSONL
+│   ├── telegram_format.py  # HTML seguro, bloque de fuentes, /evidencia, anclas de GitHub, anti path traversal
 │   ├── router.py           # Etapas 1–5: classify, plan_route (if/elif), generate, Agent.answer
 │   └── bot.py              # Telegram long polling
 ├── data/
@@ -82,7 +83,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── metrics.py                  # Hit Rate, MRR, rúbrica C1–C5, detector de fuga
 │   ├── evaluate_rag.py · compare_fewshot.py
 │   └── results/                    # Informes reales (v1_* = corrida previa a la corrección)
-├── tests/                  # 428 pruebas pytest (DeepSeek y Telegram simulados)
+├── tests/                  # 482 pruebas pytest (DeepSeek y Telegram simulados)
 ├── docs/
 │   ├── adr/                # ADR-001 (modelo + few-shot), ADR-002 (RAG), ADR-003 (enrutamiento)
 │   ├── GUIA_SUSTENTACION.md
@@ -130,6 +131,39 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 - **Validación.** `tests/test_examples_bank.py` exige que cada ejemplo cumpla las reglas del generador.
 - **Selección.** Ejemplos de la misma categoría, ordenados por Jaccard, N = 3.
 - **Modos.** `FEWSHOT_MODE` = `categoria` | `coseno` | `ninguno`.
+
+### Presentación en Telegram y auditoría de fuentes (`src/telegram_format.py` + `src/bot.py`)
+
+**Formato visual** (`parse_mode="HTML"`, sin fine-tuning):
+- `format_answer_html()` escapa `&`, `<` y `>` del texto del LLM con `html.escape` **antes** de insertar etiquetas propias.
+- Las líneas-título terminadas en `:` pasan a `<b>negrita</b>`, y las viñetas `-` a `•`.
+- Los nombres de archivo van en `<code>`, para que Telegram no convierta `tacticas.md` en un enlace roto (`https://tacticas.md`).
+- Cada cita `[Fuente: archivo, sección]` se reemplaza por un marcador `[n]` y todas se agrupan al final:
+  ```
+  📚 Fuentes consultadas:
+  • [1] patrones_sistemas_distribuidos.md — Sección 4: Circuit Breaker (cortocircuito)
+  💡 Usa /evidencia para ver el fragmento literal o /fuente <archivo> para descargar el documento.
+  ```
+- Si Telegram rechaza el HTML, la respuesta se reenvía en texto plano: el usuario nunca se queda sin respuesta.
+
+**Agrupación de citas.**
+- La regla 2 del system prompt pide una sola cita por párrafo o viñeta, y el banco few-shot se regeneró con la misma regla (`_dedupe_citations` en `data/build_examples.py`).
+- Medido con DeepSeek real (10 preguntas sin few-shot): las citas repetidas dentro de un párrafo bajaron de 25 % a 4 %.
+- **La evaluación no pierde puntos.** `eval/` puntúa el texto crudo del LLM, que conserva el patrón `[Fuente: …]`. La comparación con y sin few-shot sigue en 5,00/5 en ambas condiciones.
+
+**Comandos de auditoría:**
+
+| Comando | Qué hace |
+|---------|----------|
+| `/evidencia` | Envía los fragmentos **literales** que recuperó el RAG en la última pregunta del chat: documento, sección o página exacta (por ejemplo, `Página 10`), similitud y enlace directo a GitHub con ancla. En `.md` el ancla es la de la sección (`#4-tácticas-de-disponibilidad`, con el algoritmo de anclas de GitHub). En `.pdf` es `#page=N`; el visor de GitHub puede ignorarla, por eso también está `/fuente`. |
+| `/fuentes` | Lista los documentos de `data/corpus/` con su tamaño. |
+| `/fuente <archivo>` | Envía el **archivo real** (`reply_document`), con la sección o página recuperada en el `caption`. Sin argumento, envía el documento más relevante de la última consulta. |
+
+**Seguridad.**
+- `resolve_corpus_file()` normaliza la ruta con `resolve()`, que también sigue los enlaces simbólicos.
+- Rechaza todo lo que quede fuera de `data/corpus/`: `../.env`, `/etc/passwd`, `adr_dominio/../../.env`, rutas absolutas de Windows y bytes nulos.
+- Solo permite `.md`, `.pdf` y `.txt`.
+- La memoria de evidencias es por `chat_id` y está acotada a 1000 chats (LRU).
 
 ### Bot (`src/bot.py`)
 - Long polling.
@@ -275,6 +309,7 @@ cp .env.example .env     # completar DEEPSEEK_API_KEY y TELEGRAM_BOT_TOKEN (nunc
 | `EMBEDDING_MODEL` / `RAG_TOP_K` | Embeddings y k | `all-MiniLM-L6-v2` / `4` |
 | `EXAMPLES_PATH` / `FEWSHOT_N` / `FEWSHOT_MODE` | Few-shot | `./data/examples.json` / `3` / `categoria` |
 | `TRACES_PATH` / `LOG_LEVEL` | Trazas y logs | `./logs/traces.jsonl` / `INFO` |
+| `GITHUB_CORPUS_URL` | Base de los enlaces de `/evidencia` | `https://github.com/dfgaitan83/agente-arquitectura-software/blob/main/data/corpus` |
 
 Seguridad:
 - `.env` está en `.gitignore` y en `.dockerignore`.
@@ -294,7 +329,7 @@ pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env               # y completar las 2 credenciales
 
-pytest -q                          # 428 pruebas (no gasta tokens)
+pytest -q                          # 482 pruebas (no gasta tokens)
 python -m src.rag ingest           # indexa el corpus → 391 fragmentos (2 PDFs + 16 Markdown)
 python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"   # respuesta + traza
 python -m src.bot                  # bot de Telegram en long polling

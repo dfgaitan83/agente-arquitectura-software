@@ -27,6 +27,11 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
   - NIST SP 800-207 y AWS Well-Architected se descartaron por estar en inglés: no se recuperaban nunca y AWS bajaba el Hit Rate a 66,7 %.
   - `rag.py`: el título del PDF sale del nombre del archivo y se antepone a cada página al vectorizar.
   - Resultado: evaluación formal 72,2 % / MRR 0,597; temario 12/12 y 0 "no cubre"; `pytest` → 428 passed.
+- **Presentación y auditoría en Telegram (2026-11-30):**
+  - `src/telegram_format.py`: HTML seguro con `html.escape`, citas como `[n]` y bloque "📚 Fuentes consultadas", nombres de archivo en `<code>`.
+  - Comandos `/evidencia` (fragmentos literales y enlace a GitHub con ancla), `/fuentes` y `/fuente <archivo>` (archivo real, con protección contra path traversal).
+  - Prompt y banco: citas agrupadas por párrafo (las repetidas bajaron de 25 % a 4 %).
+  - Evaluación sin pérdida (5,00/5); `pytest` → 481 passed y 1 skipped (symlink en Windows).
 - **Credenciales:** rotadas el 2026-11-30 (nueva API key de DeepSeek y nuevo token de Telegram) y verificadas en el contenedor. `.env` sigue ignorado por git y por `.dockerignore`.
 - **Pendientes del usuario:**
   1. Mantener el equipo encendido, sin suspensión, y Docker Desktop con *Start when you sign in* activado.

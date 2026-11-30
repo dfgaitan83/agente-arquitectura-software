@@ -21,7 +21,7 @@
     "id": "CON-004",
     "category": "conceptual",
     "question": "¿Cuál es la diferencia entre una falla y una falta en disponibilidad?",
-    "answer": "Son conceptos distintos [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad]:\n\n- Falla (failure): la desviación observable del comportamiento especificado, la que percibe el usuario.\n- Falta o defecto (fault): la causa que puede producir esa falla.\n\nLas tácticas de disponibilidad buscan que una falta no se convierta en una falla visible: detectarla a tiempo, recuperarse o prevenirla [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad]. Por eso un sistema puede tener faltas y seguir siendo altamente disponible si se recupera rápido [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad].\n\nFuentes: atributos_calidad_y_tacticas.md"
+    "answer": "Son conceptos distintos [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad]:\n\n- Falla (failure): la desviación observable del comportamiento especificado, la que percibe el usuario.\n- Falta o defecto (fault): la causa que puede producir esa falla.\n\nLas tácticas de disponibilidad buscan que una falta no se convierta en una falla visible: detectarla a tiempo, recuperarse o prevenirla. Por eso un sistema puede tener faltas y seguir siendo altamente disponible si se recupera rápido [Fuente: atributos_calidad_y_tacticas.md, Sección 3: Disponibilidad]. Por ejemplo, un servicio que se reinicia solo en segundos tras un error interno tiene una falta, pero el usuario apenas percibe la falla.\n\nFuentes: atributos_calidad_y_tacticas.md"
   },
   {
     "id": "CON-005",
@@ -87,7 +87,7 @@
     "id": "CON-015",
     "category": "conceptual",
     "question": "¿Qué relación hay entre MTBF, MTTR y la disponibilidad?",
-    "answer": "La disponibilidad en estado estacionario es A = MTBF / (MTBF + MTTR) [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario]:\n\n- MTBF: tiempo medio entre fallas, es decir, cada cuánto falla el sistema.\n- MTTR: tiempo medio de reparación, es decir, cuánto tarda en volver a operar.\n\nCon un MTBF de 1000 horas y un MTTR de 1 hora, A ≈ 0,999. Si el MTTR baja a 6 minutos, A ≈ 0,9999 [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario]. Por eso recuperarse rápido es tan efectivo como evitar fallos [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario].\n\nFuentes: disponibilidad_y_slas.md"
+    "answer": "La disponibilidad en estado estacionario es A = MTBF / (MTBF + MTTR) [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario]:\n\n- MTBF: tiempo medio entre fallas, es decir, cada cuánto falla el sistema.\n- MTTR: tiempo medio de reparación, es decir, cuánto tarda en volver a operar.\n\nCon un MTBF de 1000 horas y un MTTR de 1 hora, A ≈ 0,999. Si el MTTR baja a 6 minutos, A ≈ 0,9999. Por eso recuperarse rápido es tan efectivo como evitar fallos [Fuente: disponibilidad_y_slas.md, Sección 2: MTBF, MTTR y disponibilidad en estado estacionario].\n\nFuentes: disponibilidad_y_slas.md"
   },
   {
     "id": "CON-016",
@@ -99,7 +99,7 @@
     "id": "CON-017",
     "category": "conceptual",
     "question": "¿Qué es un presupuesto de errores?",
-    "answer": "Es la cantidad de indisponibilidad aceptable que deja un SLO [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)]. Con un SLO de 99,9 %, el presupuesto es el 0,1 % del tiempo o de las peticiones, unos 43 minutos en un mes de 30 días [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nSe usa para decidir:\n- Si queda presupuesto, el equipo puede desplegar y asumir riesgos.\n- Si se agota, se priorizan la estabilidad y la confiabilidad sobre las nuevas funcionalidades [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nFuentes: disponibilidad_y_slas.md"
+    "answer": "Es la cantidad de indisponibilidad aceptable que deja un SLO. Con un SLO de 99,9 %, el presupuesto es el 0,1 % del tiempo o de las peticiones, unos 43 minutos en un mes de 30 días [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nSe usa para decidir:\n- Si queda presupuesto, el equipo puede desplegar y asumir riesgos.\n- Si se agota, se priorizan la estabilidad y la confiabilidad sobre las nuevas funcionalidades [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nFuentes: disponibilidad_y_slas.md"
   },
   {
     "id": "CON-018",
@@ -111,7 +111,7 @@
     "id": "CON-019",
     "category": "conceptual",
     "question": "¿Qué es una vista arquitectónica?",
-    "answer": "Una vista es una representación de un conjunto de elementos del sistema y sus relaciones, elegida para atender las preocupaciones de un grupo de interesados [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].\n\nSe necesitan varias porque una arquitectura es demasiado compleja para un solo diagrama: un desarrollador necesita la estructura de módulos y un operador la topología de despliegue [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas]. Documentar una arquitectura consiste en elegir las vistas relevantes, documentarlas y añadir la información común a varias, como la justificación de las decisiones [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].\n\nFuentes: vistas_4mas1_y_c4.md"
+    "answer": "Una vista es una representación de un conjunto de elementos del sistema y sus relaciones, elegida para atender las preocupaciones de un grupo de interesados [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].\n\nSe necesitan varias porque una arquitectura es demasiado compleja para un solo diagrama: un desarrollador necesita la estructura de módulos y un operador la topología de despliegue. Documentar una arquitectura consiste en elegir las vistas relevantes, documentarlas y añadir la información común a varias, como la justificación de las decisiones [Fuente: vistas_4mas1_y_c4.md, Sección 1: Por qué documentar con vistas].\n\nFuentes: vistas_4mas1_y_c4.md"
   },
   {
     "id": "CON-020",
@@ -135,7 +135,7 @@
     "id": "CON-023",
     "category": "conceptual",
     "question": "¿Qué dice el principio de responsabilidad única?",
-    "answer": "El SRP establece que un módulo debe ser responsable ante uno, y solo un, actor [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)]. Un actor es un grupo de interesados que pide cambios por la misma razón. No significa \"hacer una sola cosa\", sino tener una sola razón para cambiar [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)].\n\nEjemplo: si una clase Empleado calcula el pago (finanzas) y también genera reportes de horas (recursos humanos), un cambio pedido por un actor puede romper lo del otro. La solución es separar esas responsabilidades [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)].\n\nFuentes: principios_solid_y_ddd.md"
+    "answer": "El SRP establece que un módulo debe ser responsable ante uno, y solo un, actor. Un actor es un grupo de interesados que pide cambios por la misma razón. No significa \"hacer una sola cosa\", sino tener una sola razón para cambiar [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)].\n\nEjemplo: si una clase Empleado calcula el pago (finanzas) y también genera reportes de horas (recursos humanos), un cambio pedido por un actor puede romper lo del otro. La solución es separar esas responsabilidades [Fuente: principios_solid_y_ddd.md, Sección 1: Principio de responsabilidad única (SRP)].\n\nFuentes: principios_solid_y_ddd.md"
   },
   {
     "id": "CON-024",
@@ -147,13 +147,13 @@
     "id": "CON-025",
     "category": "conceptual",
     "question": "¿Qué es un contexto delimitado y qué relación tiene con el lenguaje ubicuo?",
-    "answer": "En DDD, el lenguaje ubicuo es un vocabulario común y riguroso que comparten expertos y desarrolladores, y que se usa en conversaciones, documentación y código [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados].\n\nEl contexto delimitado (bounded context) es el límite explícito dentro del cual un modelo y su lenguaje ubicuo son válidos y consistentes [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados]. Un mismo término como \"Cliente\" puede significar cosas distintas en Ventas y en Soporte; cada contexto tiene su propio modelo. Los contextos delimitados son un criterio muy usado para definir límites de microservicios [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados].\n\nFuentes: principios_solid_y_ddd.md"
+    "answer": "En DDD, el lenguaje ubicuo es un vocabulario común y riguroso que comparten expertos y desarrolladores, y que se usa en conversaciones, documentación y código [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados].\n\nEl contexto delimitado (bounded context) es el límite explícito dentro del cual un modelo y su lenguaje ubicuo son válidos y consistentes. Un mismo término como \"Cliente\" puede significar cosas distintas en Ventas y en Soporte; cada contexto tiene su propio modelo. Los contextos delimitados son un criterio muy usado para definir límites de microservicios [Fuente: principios_solid_y_ddd.md, Sección 7: DDD estratégico: lenguaje ubicuo y contextos delimitados].\n\nFuentes: principios_solid_y_ddd.md"
   },
   {
     "id": "PAT-001",
     "category": "patron",
     "question": "¿Qué es la arquitectura en capas y qué ventajas tiene?",
-    "answer": "La arquitectura en capas organiza los componentes en capas horizontales con roles definidos: presentación, lógica de negocio, persistencia y base de datos [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)]. En la variante cerrada, una petición solo pasa a la capa inmediatamente inferior, lo que aísla los cambios [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nVentajas [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)]:\n- Simplicidad y bajo costo.\n- Familiaridad para la mayoría de los equipos.\n- Buen punto de partida para aplicaciones pequeñas.\n\nSu partición es técnica y no por dominio, así que un cambio de negocio suele tocar todas las capas [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nFuentes: estilos_arquitectonicos.md"
+    "answer": "La arquitectura en capas organiza los componentes en capas horizontales con roles definidos: presentación, lógica de negocio, persistencia y base de datos. En la variante cerrada, una petición solo pasa a la capa inmediatamente inferior, lo que aísla los cambios [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nVentajas [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)]:\n- Simplicidad y bajo costo.\n- Familiaridad para la mayoría de los equipos.\n- Buen punto de partida para aplicaciones pequeñas.\n\nSu partición es técnica y no por dominio, así que un cambio de negocio suele tocar todas las capas [Fuente: estilos_arquitectonicos.md, Sección 1: Arquitectura en capas (Layered)].\n\nFuentes: estilos_arquitectonicos.md"
   },
   {
     "id": "PAT-002",
@@ -183,19 +183,19 @@
     "id": "PAT-006",
     "category": "patron",
     "question": "¿Qué limitaciones tiene un monolito modular?",
-    "answer": "Sus principales limitaciones son [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]:\n\n- Todo el sistema escala y se despliega junto.\n- Una falla grave en un módulo puede afectar a todo el proceso.\n\nAdemás, mantener los límites exige disciplina: si los módulos empiezan a acceder a los datos internos de otros, se pierde la ventaja de la modularidad [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]. A cambio ofrece un solo despliegue, transacciones locales y una observabilidad más simple [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular].\n\nFuentes: estilos_arquitectonicos.md"
+    "answer": "Sus principales limitaciones son [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]:\n\n- Todo el sistema escala y se despliega junto.\n- Una falla grave en un módulo puede afectar a todo el proceso.\n\nAdemás, mantener los límites exige disciplina: si los módulos empiezan a acceder a los datos internos de otros, se pierde la ventaja de la modularidad. A cambio ofrece un solo despliegue, transacciones locales y una observabilidad más simple [Fuente: estilos_arquitectonicos.md, Sección 3: Monolito modular]. Por eso conviene vigilar sus límites con revisiones de código o reglas automáticas de dependencias entre módulos.\n\nFuentes: estilos_arquitectonicos.md"
   },
   {
     "id": "PAT-007",
     "category": "patron",
     "question": "¿Cuáles son las características de los microservicios según Lewis y Fowler?",
-    "answer": "Lewis y Fowler describen los microservicios como servicios pequeños, cada uno en su propio proceso, que se comunican con mecanismos ligeros como HTTP o mensajería [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. Sus características son [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]:\n\n- Componentización mediante servicios.\n- Organización alrededor de capacidades de negocio.\n- Productos en lugar de proyectos.\n- Endpoints inteligentes y tuberías tontas.\n- Gobierno y gestión de datos descentralizados.\n- Automatización de la infraestructura.\n- Diseño para la falla y diseño evolutivo.\n\nFuentes: estilos_arquitectonicos.md"
+    "answer": "Lewis y Fowler describen los microservicios como servicios pequeños, cada uno en su propio proceso, que se comunican con mecanismos ligeros como HTTP o mensajería. Sus características son [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]:\n\n- Componentización mediante servicios.\n- Organización alrededor de capacidades de negocio.\n- Productos en lugar de proyectos.\n- Endpoints inteligentes y tuberías tontas.\n- Gobierno y gestión de datos descentralizados.\n- Automatización de la infraestructura.\n- Diseño para la falla y diseño evolutivo.\n\nEstas características explican tanto sus ventajas, como el despliegue y el escalado independientes, como su costo operativo [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].\n\nFuentes: estilos_arquitectonicos.md"
   },
   {
     "id": "PAT-008",
     "category": "patron",
     "question": "¿Qué significa \"smart endpoints and dumb pipes\" en microservicios?",
-    "answer": "Es una de las características de los microservicios descritas por Lewis y Fowler [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios]. La lógica de negocio vive en los servicios (endpoints inteligentes) y el canal de comunicación solo transporta mensajes (tuberías tontas), normalmente con HTTP o mensajería ligera [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].\n\nSe opone a poner reglas de negocio o transformaciones complejas en el bus de integración, lo que acoplaría a los servicios con ese intermediario. Así cada servicio conserva su autonomía y puede evolucionar y desplegarse sin depender de un bus de integración central.\n\nFuentes: estilos_arquitectonicos.md"
+    "answer": "Es una de las características de los microservicios descritas por Lewis y Fowler. La lógica de negocio vive en los servicios (endpoints inteligentes) y el canal de comunicación solo transporta mensajes (tuberías tontas), normalmente con HTTP o mensajería ligera [Fuente: estilos_arquitectonicos.md, Sección 4: Microservicios].\n\nSe opone a poner reglas de negocio o transformaciones complejas en el bus de integración, lo que acoplaría a los servicios con ese intermediario. Así cada servicio conserva su autonomía y puede evolucionar y desplegarse sin depender de un bus de integración central.\n\nFuentes: estilos_arquitectonicos.md"
   },
   {
     "id": "PAT-009",
@@ -219,7 +219,7 @@
     "id": "PAT-012",
     "category": "patron",
     "question": "¿Qué es event sourcing?",
-    "answer": "Event sourcing es un patrón en el que el estado de una entidad no se guarda directamente, sino que se reconstruye a partir del registro completo de los eventos que le ocurrieron [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)]. Fowler lo incluye entre los patrones que suelen confundirse bajo el nombre \"event-driven\" [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)].\n\nSe combina con frecuencia con CQRS: el modelo de escritura registra eventos y el de lectura mantiene proyecciones que se actualizan a partir de ellos [Fuente: patrones_sistemas_distribuidos.md, Sección 1: CQRS: separación de comandos y consultas].\n\nFuentes: estilos_arquitectonicos.md, patrones_sistemas_distribuidos.md"
+    "answer": "Event sourcing es un patrón en el que el estado de una entidad no se guarda directamente, sino que se reconstruye a partir del registro completo de los eventos que le ocurrieron. Fowler lo incluye entre los patrones que suelen confundirse bajo el nombre \"event-driven\" [Fuente: estilos_arquitectonicos.md, Sección 6: Arquitectura orientada a eventos (Event-Driven)].\n\nSe combina con frecuencia con CQRS: el modelo de escritura registra eventos y el de lectura mantiene proyecciones que se actualizan a partir de ellos [Fuente: patrones_sistemas_distribuidos.md, Sección 1: CQRS: separación de comandos y consultas].\n\nFuentes: estilos_arquitectonicos.md, patrones_sistemas_distribuidos.md"
   },
   {
     "id": "PAT-013",
@@ -237,19 +237,19 @@
     "id": "PAT-015",
     "category": "patron",
     "question": "¿Qué es una saga y por qué se usa en lugar del commit en dos fases?",
-    "answer": "Una saga es una secuencia de transacciones locales: cada una actualiza datos de un solo servicio y publica un evento o mensaje que dispara la siguiente [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. Si un paso falla, se ejecutan transacciones compensatorias que deshacen los pasos anteriores [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nSe usa porque en microservicios cada servicio tiene su propia base de datos y el commit en dos fases (2PC) reduce la disponibilidad y bloquea recursos [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. El concepto lo propusieron Garcia-Molina y Salem en 1987.\n\nFuentes: patrones_sistemas_distribuidos.md"
+    "answer": "Una saga es una secuencia de transacciones locales: cada una actualiza datos de un solo servicio y publica un evento o mensaje que dispara la siguiente. Si un paso falla, se ejecutan transacciones compensatorias que deshacen los pasos anteriores [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nSe usa porque en microservicios cada servicio tiene su propia base de datos y el commit en dos fases (2PC) reduce la disponibilidad y bloquea recursos [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. El concepto lo propusieron Garcia-Molina y Salem en 1987.\n\nFuentes: patrones_sistemas_distribuidos.md"
   },
   {
     "id": "PAT-016",
     "category": "patron",
     "question": "¿Qué es una transacción compensatoria en una saga?",
-    "answer": "Es la operación que deshace semánticamente un paso ya completado de la saga cuando un paso posterior falla [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. No es un rollback de base de datos, sino una nueva acción de negocio: reembolsar un pago o liberar el inventario reservado [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nEn PedidosUni, si la cocina rechaza la orden, el orquestador ejecuta las compensaciones en orden inverso (cancelar la orden en cocina y solicitar el reembolso) y marca el pedido como CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+    "answer": "Es la operación que deshace semánticamente un paso ya completado de la saga cuando un paso posterior falla. No es un rollback de base de datos, sino una nueva acción de negocio: reembolsar un pago o liberar el inventario reservado [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones].\n\nEn PedidosUni, si la cocina rechaza la orden, el orquestador ejecuta las compensaciones en orden inverso (cancelar la orden en cocina y solicitar el reembolso) y marca el pedido como CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
   },
   {
     "id": "PAT-017",
     "category": "patron",
     "question": "¿Cómo se maneja la falta de aislamiento en una saga?",
-    "answer": "A diferencia de una transacción ACID, una saga no tiene aislamiento: otros procesos pueden ver sus estados intermedios [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]. Se aplican contramedidas como [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]:\n\n- Bloqueos semánticos: estados como PENDIENTE que indican que el proceso no ha terminado.\n- Versionado.\n- Relecturas de los datos.\n\nEn PedidosUni, el estado PENDIENTE actúa como bloqueo semántico para que el usuario no vea su pedido como confirmado antes de tiempo [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+    "answer": "A diferencia de una transacción ACID, una saga no tiene aislamiento: otros procesos pueden ver sus estados intermedios. Se aplican contramedidas como [Fuente: patrones_sistemas_distribuidos.md, Sección 2: Saga: transacciones distribuidas con compensaciones]:\n\n- Bloqueos semánticos: estados como PENDIENTE que indican que el proceso no ha terminado.\n- Versionado.\n- Relecturas de los datos.\n\nEn PedidosUni, el estado PENDIENTE actúa como bloqueo semántico para que el usuario no vea su pedido como confirmado antes de tiempo [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
   },
   {
     "id": "PAT-018",
@@ -273,25 +273,25 @@
     "id": "PAT-021",
     "category": "patron",
     "question": "¿Qué buenas prácticas tiene el patrón Retry?",
-    "answer": "El patrón Retry reintenta una operación que falló por una causa transitoria, como un error de red momentáneo [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. Buenas prácticas [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]:\n\n- Reintentar solo errores transitorios y operaciones idempotentes.\n- Limitar el número de reintentos.\n- Usar espera exponencial (exponential backoff) con jitter, para no sincronizar a todos los clientes.\n- No reintentar cuando el circuit breaker está abierto.\n\nSin estas reglas, los reintentos pueden empeorar una sobrecarga [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nFuentes: patrones_sistemas_distribuidos.md"
+    "answer": "El patrón Retry reintenta una operación que falló por una causa transitoria, como un error de red momentáneo. Buenas prácticas [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]:\n\n- Reintentar solo errores transitorios y operaciones idempotentes.\n- Limitar el número de reintentos.\n- Usar espera exponencial (exponential backoff) con jitter, para no sincronizar a todos los clientes.\n- No reintentar cuando el circuit breaker está abierto.\n\nSin estas reglas, los reintentos pueden empeorar una sobrecarga [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nFuentes: patrones_sistemas_distribuidos.md"
   },
   {
     "id": "PAT-022",
     "category": "patron",
     "question": "¿Qué es una tormenta de reintentos?",
-    "answer": "Es lo que ocurre cuando muchos clientes reintentan sin control contra un servicio que ya está sobrecargado: los reintentos multiplican la carga y empeoran la falla [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. Se evita limitando los reintentos y usando espera exponencial con jitter [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nEn PedidosUni se descartó usar solo reintentos por este motivo: ante una pasarela caída, multiplican la carga y prolongan el bloqueo [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas].\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+    "answer": "Es lo que ocurre cuando muchos clientes reintentan sin control contra un servicio que ya está sobrecargado: los reintentos multiplican la carga y empeoran la falla. Se evita limitando los reintentos y usando espera exponencial con jitter [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nEn PedidosUni se descartó usar solo reintentos por este motivo: ante una pasarela caída, multiplican la carga y prolongan el bloqueo [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas]. Por eso los reintentos deben combinarse con un circuit breaker que corte las llamadas mientras la dependencia está caída.\n\nFuentes: patrones_sistemas_distribuidos.md, adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
   },
   {
     "id": "PAT-023",
     "category": "patron",
     "question": "¿Qué responsabilidades puede asumir un API Gateway y qué riesgo tiene?",
-    "answer": "Un API Gateway es un punto de entrada único que enruta las peticiones de los clientes a los servicios internos [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig]. Puede encargarse de responsabilidades transversales [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig]:\n\n- Autenticación.\n- Limitación de tasa.\n- Terminación TLS.\n- Agregación de respuestas y traducción de protocolos.\n\nSu riesgo es convertirse en un cuello de botella o en un punto único de falla si no se escala y se replica [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig].\n\nFuentes: patrones_sistemas_distribuidos.md"
+    "answer": "Un API Gateway es un punto de entrada único que enruta las peticiones de los clientes a los servicios internos. Puede encargarse de responsabilidades transversales [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig]:\n\n- Autenticación.\n- Limitación de tasa.\n- Terminación TLS.\n- Agregación de respuestas y traducción de protocolos.\n\nSu riesgo es convertirse en un cuello de botella o en un punto único de falla si no se escala y se replica [Fuente: patrones_sistemas_distribuidos.md, Sección 7: API Gateway y Strangler Fig].\n\nFuentes: patrones_sistemas_distribuidos.md"
   },
   {
     "id": "PAT-024",
     "category": "patron",
     "question": "¿Cómo funciona la saga orquestada de PedidosUni?",
-    "answer": "El orquestador vive en el módulo de Pedidos y lleva cada pedido como una máquina de estados: PENDIENTE, PAGADO, EN_PREPARACION, CONFIRMADO y CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión]. Los pasos son [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión]:\n\n- Crear el pedido en PENDIENTE.\n- Cobrar en la pasarela (compensación: reembolso).\n- Enviar la orden a cocina (compensación: cancelarla).\n- Marcar como CONFIRMADO.\n\nSi un paso falla, se compensan los anteriores en orden inverso y el pedido queda CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión].\n\nFuentes: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
+    "answer": "El orquestador vive en el módulo de Pedidos y lleva cada pedido como una máquina de estados: PENDIENTE, PAGADO, EN_PREPARACION, CONFIRMADO y CANCELADO. Los pasos son [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión]:\n\n- Crear el pedido en PENDIENTE.\n- Cobrar en la pasarela (compensación: reembolso).\n- Enviar la orden a cocina (compensación: cancelarla).\n- Marcar como CONFIRMADO.\n\nSi un paso falla, se compensan los anteriores en orden inverso y el pedido queda CANCELADO [Fuente: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md, Sección 3: Decisión]. Así el equipo de soporte puede consultar en qué paso está cada pedido.\n\nFuentes: adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md"
   },
   {
     "id": "PAT-025",
@@ -303,13 +303,13 @@
     "id": "TRA-001",
     "category": "tradeoff",
     "question": "¿Qué dice la primera ley de la arquitectura de software?",
-    "answer": "Richards y Ford la formulan así: todo en arquitectura de software es un compromiso (trade-off) [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso]. Si un arquitecto cree haber encontrado algo que no implica un compromiso, probablemente aún no lo ha identificado [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso].\n\nPor eso \"¿cuál es la mejor arquitectura?\" no tiene respuesta absoluta: depende de qué atributos de calidad se prioricen en el contexto del negocio. La tarea del arquitecto es hacer explícitos los compromisos, justificarlos y documentarlos, por ejemplo en ADRs [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso].\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "Richards y Ford la formulan así: todo en arquitectura de software es un compromiso (trade-off). Si un arquitecto cree haber encontrado algo que no implica un compromiso, probablemente aún no lo ha identificado [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso].\n\nPor eso \"¿cuál es la mejor arquitectura?\" no tiene respuesta absoluta: depende de qué atributos de calidad se prioricen en el contexto del negocio. La tarea del arquitecto es hacer explícitos los compromisos, justificarlos y documentarlos, por ejemplo en ADRs [Fuente: tradeoffs_y_atam.md, Sección 1: Todo en arquitectura es un compromiso].\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-002",
     "category": "tradeoff",
     "question": "¿Qué es el ATAM y qué resultados produce?",
-    "answer": "El ATAM (Architecture Tradeoff Analysis Method) es un método del SEI de Carnegie Mellon para evaluar una arquitectura frente a sus objetivos de atributos de calidad, descubriendo riesgos y compromisos antes de que sea costoso cambiarla [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados]. No califica la arquitectura [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados].\n\nSus resultados son [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados]:\n- Los enfoques arquitectónicos identificados.\n- Un árbol de utilidad con escenarios priorizados.\n- Riesgos, no riesgos, puntos de sensibilidad y puntos de compromiso.\n- Temas de riesgo que agrupan riesgos sistémicos.\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "El ATAM (Architecture Tradeoff Analysis Method) es un método del SEI de Carnegie Mellon para evaluar una arquitectura frente a sus objetivos de atributos de calidad, descubriendo riesgos y compromisos antes de que sea costoso cambiarla. No califica la arquitectura [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados].\n\nSus resultados son [Fuente: tradeoffs_y_atam.md, Sección 2: ATAM: propósito y resultados]:\n- Los enfoques arquitectónicos identificados.\n- Un árbol de utilidad con escenarios priorizados.\n- Riesgos, no riesgos, puntos de sensibilidad y puntos de compromiso.\n- Temas de riesgo que agrupan riesgos sistémicos.\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-003",
@@ -321,7 +321,7 @@
     "id": "TRA-004",
     "category": "tradeoff",
     "question": "¿Qué diferencia hay entre un punto de sensibilidad y un punto de compromiso?",
-    "answer": "Un punto de sensibilidad afecta de forma crítica a un atributo de calidad [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso]. Un punto de compromiso (tradeoff point) es una propiedad que es punto de sensibilidad para más de un atributo, en direcciones opuestas [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nEjemplo de compromiso: aumentar el nivel de cifrado mejora la seguridad pero empeora el rendimiento. Otro: más réplicas mejoran la disponibilidad pero aumentan el costo y la complejidad de mantener la consistencia [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "Un punto de sensibilidad afecta de forma crítica a un atributo de calidad. Un punto de compromiso (tradeoff point) es una propiedad que es punto de sensibilidad para más de un atributo, en direcciones opuestas [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nEjemplo de compromiso: aumentar el nivel de cifrado mejora la seguridad pero empeora el rendimiento. Otro: más réplicas mejoran la disponibilidad pero aumentan el costo y la complejidad de mantener la consistencia [Fuente: tradeoffs_y_atam.md, Sección 3: Puntos de sensibilidad y puntos de compromiso].\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-005",
@@ -339,7 +339,7 @@
     "id": "TRA-007",
     "category": "tradeoff",
     "question": "¿Cómo se priorizan los escenarios en el árbol de utilidad del ATAM?",
-    "answer": "El árbol de utilidad descompone la utilidad del sistema en atributos de calidad, luego en refinamientos y finalmente en escenarios concretos [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]. Cada escenario recibe dos calificaciones (Alta, Media o Baja) [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]:\n\n- Su importancia para el negocio.\n- La dificultad o el riesgo de lograrlo.\n\nLos escenarios calificados (A, A) reciben la mayor atención en el análisis, porque son a la vez críticos y difíciles [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM].\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "El árbol de utilidad descompone la utilidad del sistema en atributos de calidad, luego en refinamientos y finalmente en escenarios concretos. Cada escenario recibe dos calificaciones (Alta, Media o Baja) [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM]:\n\n- Su importancia para el negocio.\n- La dificultad o el riesgo de lograrlo.\n\nLos escenarios calificados (A, A) reciben la mayor atención en el análisis, porque son a la vez críticos y difíciles [Fuente: tradeoffs_y_atam.md, Sección 4: Los pasos del ATAM].\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-008",
@@ -351,19 +351,19 @@
     "id": "TRA-009",
     "category": "tradeoff",
     "question": "¿Qué agrega PACELC al teorema CAP?",
-    "answer": "Daniel Abadi propuso PACELC: si hay partición (P), se elige entre disponibilidad (A) y consistencia (C); en caso contrario (E), en operación normal, se elige entre latencia (L) y consistencia (C) [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nLo que agrega es que el compromiso entre latencia y consistencia existe siempre, no solo durante fallos [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia]. Por ejemplo, Cassandra o DynamoDB por defecto son PA/EL, mientras que las bases relacionales distribuidas con consistencia fuerte son PC/EC [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "Daniel Abadi propuso PACELC: si hay partición (P), se elige entre disponibilidad (A) y consistencia (C); en caso contrario (E), en operación normal, se elige entre latencia (L) y consistencia (C) [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nLo que agrega es que el compromiso entre latencia y consistencia existe siempre, no solo durante fallos. Por ejemplo, Cassandra o DynamoDB por defecto son PA/EL, mientras que las bases relacionales distribuidas con consistencia fuerte son PC/EC [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-010",
     "category": "tradeoff",
     "question": "¿Por qué la consistencia fuerte aumenta la latencia entre regiones?",
-    "answer": "Porque garantizar consistencia fuerte exige replicación síncrona o lecturas y escrituras por quórum: cada operación espera confirmaciones de otros nodos, lo que añade viajes de red [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia]. Entre regiones geográficas esos viajes son más largos, así que el costo en latencia crece [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nLa alternativa es la consistencia eventual con resolución de conflictos, aceptable cuando leer un dato algo desactualizado no causa daño de negocio [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "Porque garantizar consistencia fuerte exige replicación síncrona o lecturas y escrituras por quórum: cada operación espera confirmaciones de otros nodos, lo que añade viajes de red. Entre regiones geográficas esos viajes son más largos, así que el costo en latencia crece [Fuente: tradeoffs_y_atam.md, Sección 6: PACELC: latencia frente a consistencia].\n\nLa alternativa es la consistencia eventual con resolución de conflictos, aceptable cuando leer un dato algo desactualizado no causa daño de negocio [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-011",
     "category": "tradeoff",
     "question": "¿Es aceptable la consistencia eventual para un contador de \"me gusta\"?",
-    "answer": "Sí, es un caso típico en el que la consistencia eventual es aceptable: leer un contador de \"me gusta\" ligeramente desactualizado no causa daño de negocio [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad]. Así se evita el costo en latencia de la replicación síncrona y los quórums [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nLa decisión cambia con datos donde un valor incorrecto sí tiene costo de negocio. El criterio es comparar el costo de devolver un dato incorrecto con el costo de responder más lento o de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nFuentes: tradeoffs_y_atam.md"
+    "answer": "Sí, es un caso típico en el que la consistencia eventual es aceptable: leer un contador de \"me gusta\" ligeramente desactualizado no causa daño de negocio. Así se evita el costo en latencia de la replicación síncrona y los quórums [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nLa decisión cambia con datos donde un valor incorrecto sí tiene costo de negocio. El criterio es comparar el costo de devolver un dato incorrecto con el costo de responder más lento o de no responder [Fuente: tradeoffs_y_atam.md, Sección 7: Compromisos frecuentes entre atributos de calidad].\n\nFuentes: tradeoffs_y_atam.md"
   },
   {
     "id": "TRA-012",
@@ -387,7 +387,7 @@
     "id": "TRA-015",
     "category": "tradeoff",
     "question": "¿Cómo se debería fijar la disponibilidad objetivo de un servicio?",
-    "answer": "Debe derivarse del impacto de negocio de una interrupción, no fijarse arbitrariamente en el valor más alto posible [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]. Factores a considerar [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]:\n\n- Pérdidas por hora de caída.\n- Penalizaciones contractuales.\n- Daño a la reputación.\n\nEl motivo es el costo: cada nueve adicional requiere más redundancia, monitoreo, automatización y guardias, y crece de forma aproximadamente exponencial [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]. El 100 % no es un objetivo correcto [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nFuentes: disponibilidad_y_slas.md"
+    "answer": "Debe derivarse del impacto de negocio de una interrupción, no fijarse arbitrariamente en el valor más alto posible. Factores a considerar [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]:\n\n- Pérdidas por hora de caída.\n- Penalizaciones contractuales.\n- Daño a la reputación.\n\nEl motivo es el costo: cada nueve adicional requiere más redundancia, monitoreo, automatización y guardias, y crece de forma aproximadamente exponencial [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo]. El 100 % no es un objetivo correcto [Fuente: disponibilidad_y_slas.md, Sección 5: Presupuesto de errores (error budget)].\n\nFuentes: disponibilidad_y_slas.md"
   },
   {
     "id": "TRA-016",
@@ -405,7 +405,7 @@
     "id": "TRA-018",
     "category": "tradeoff",
     "question": "¿Qué compromiso asume PedidosUni al proteger la pasarela de pagos con un circuit breaker?",
-    "answer": "Acepta rechazar temporalmente algunos pagos para proteger la disponibilidad global del sistema y evitar fallas en cascada [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n\n- Ganancia: si la pasarela falla, el catálogo y el resto de funcionalidades siguen disponibles, y se liberan hilos y conexiones rápidamente [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n- Costo: mientras el circuito está abierto no se pueden cobrar pedidos y algunos usuarios deben reintentar [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n\nEs aceptable porque un pago rechazado temporalmente afecta a pocos usuarios, mientras que una falla en cascada dejaría sin servicio a todos.\n\nFuentes: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
+    "answer": "Acepta rechazar temporalmente algunos pagos para proteger la disponibilidad global del sistema y evitar fallas en cascada [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n\n- Ganancia: si la pasarela falla, el catálogo y el resto de funcionalidades siguen disponibles, y se liberan hilos y conexiones rápidamente.\n- Costo: mientras el circuito está abierto no se pueden cobrar pedidos y algunos usuarios deben reintentar [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 5: Consecuencias].\n\nEs aceptable porque un pago rechazado temporalmente afecta a pocos usuarios, mientras que una falla en cascada dejaría sin servicio a todos.\n\nFuentes: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md"
   },
   {
     "id": "TRA-019",
@@ -417,7 +417,7 @@
     "id": "TRA-020",
     "category": "tradeoff",
     "question": "¿Por qué PedidosUni no agregó una segunda pasarela de pagos en paralelo?",
-    "answer": "Una segunda pasarela independiente elevaría la disponibilidad del pago de 99,5 % a aproximadamente 99,9975 %, pero duplicaría los costos de integración, la conciliación contable y los contratos [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas]. Por eso se pospuso hasta que el volumen de ventas lo justifique [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas].\n\nEs un caso de disponibilidad frente a costo: la disponibilidad objetivo debe derivarse del impacto de negocio y no del máximo técnico posible [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo].\n\nFuentes: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, disponibilidad_y_slas.md"
+    "answer": "Una segunda pasarela independiente elevaría la disponibilidad del pago de 99,5 % a aproximadamente 99,9975 %, pero duplicaría los costos de integración, la conciliación contable y los contratos. Por eso se pospuso hasta que el volumen de ventas lo justifique [Fuente: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, Sección 4: Alternativas consideradas].\n\nEs un caso de disponibilidad frente a costo: la disponibilidad objetivo debe derivarse del impacto de negocio y no del máximo técnico posible [Fuente: disponibilidad_y_slas.md, Sección 6: Disponibilidad frente a costo].\n\nFuentes: adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md, disponibilidad_y_slas.md"
   },
   {
     "id": "TRA-021",
@@ -435,7 +435,7 @@
     "id": "TRA-023",
     "category": "tradeoff",
     "question": "¿Cuándo los reintentos empeoran la disponibilidad en lugar de mejorarla?",
-    "answer": "Cuando el fallo no es transitorio o el servicio ya está sobrecargado: los reintentos sin control multiplican la carga y provocan una tormenta de reintentos [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. También son riesgosos en operaciones no idempotentes, porque pueden duplicar efectos [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nLa mitigación es limitar los reintentos, usar espera exponencial con jitter y no reintentar mientras el circuit breaker está abierto [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nFuentes: patrones_sistemas_distribuidos.md"
+    "answer": "Cuando el fallo no es transitorio o el servicio ya está sobrecargado: los reintentos sin control multiplican la carga y provocan una tormenta de reintentos. También son riesgosos en operaciones no idempotentes, porque pueden duplicar efectos [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)].\n\nLa mitigación es limitar los reintentos, usar espera exponencial con jitter y no reintentar mientras el circuit breaker está abierto [Fuente: patrones_sistemas_distribuidos.md, Sección 5: Reintentos con espera exponencial (Retry)]. En otras palabras, un reintento solo ayuda si la falla es pasajera y la operación puede repetirse sin efectos duplicados.\n\nFuentes: patrones_sistemas_distribuidos.md"
   },
   {
     "id": "TRA-024",
@@ -447,7 +447,7 @@
     "id": "TRA-025",
     "category": "tradeoff",
     "question": "¿Por qué el SLA suele ser menos estricto que el SLO interno?",
-    "answer": "Para dejar un margen de seguridad [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA]. El SLA es un contrato con los usuarios con consecuencias, como reembolsos o créditos, si no se cumple; el SLO es el objetivo interno del equipo [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA].\n\nSi el SLO es más exigente, el equipo detecta y corrige la degradación antes de incumplir el contrato. El compromiso es operar con objetivos internos más costosos para reducir el riesgo financiero y de reputación.\n\nFuentes: disponibilidad_y_slas.md"
+    "answer": "Para dejar un margen de seguridad. El SLA es un contrato con los usuarios con consecuencias, como reembolsos o créditos, si no se cumple; el SLO es el objetivo interno del equipo [Fuente: disponibilidad_y_slas.md, Sección 4: SLI, SLO y SLA].\n\nSi el SLO es más exigente, el equipo detecta y corrige la degradación antes de incumplir el contrato. El compromiso es operar con objetivos internos más costosos para reducir el riesgo financiero y de reputación. Así, una alerta por incumplir el SLO interno llega antes de que se viole el contrato con los clientes.\n\nFuentes: disponibilidad_y_slas.md"
   },
   {
     "id": "CAL-001",

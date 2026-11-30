@@ -1,6 +1,6 @@
 # Comparación Few-Shot dinámico: con vs. sin ejemplos
 
-- Fecha: 2026-11-29 21:27 UTC · Modelo: deepseek-chat (temperature 0.3)
+- Fecha: 2026-11-30 02:42 UTC · Modelo: deepseek-chat (temperature 0.3)
 - Preguntas: 10 nuevas (`eval/eval_compare_dataset.json`), sin fuga respecto a `data/examples.json`
 - Control: misma clasificación, mismo system prompt, mismos fragmentos RAG / mismo resultado de herramienta; la única variable es la inyección de 3 ejemplos de la misma categoría.
 
@@ -19,7 +19,7 @@
 | ID | Categoría (esperada → obtenida) | Ruta | Ejemplos inyectados | Sin few-shot | Con few-shot | Δ | Fallos sin → con |
 |----|-------------------------------|------|---------------------|--------------|--------------|---|------------------|
 | CMP-01 | conceptual | RAG | CON-020, CON-021, CON-019 | 5/5 | 5/5 | +0 | — → — |
-| CMP-02 | conceptual | RAG | CON-023, CON-020, CON-003 | 5/5 | 5/5 | +0 | — → — |
+| CMP-02 | conceptual → **patron** | RAG | PAT-001, PAT-002, PAT-003 | 5/5 | 5/5 | +0 | — → — |
 | CMP-03 | patron | RAG | PAT-014, PAT-001, PAT-006 | 5/5 | 5/5 | +0 | — → — |
 | CMP-04 | patron | RAG | PAT-021, PAT-001, PAT-002 | 5/5 | 5/5 | +0 | — → — |
 | CMP-05 | patron | RAG | PAT-021, PAT-009, PAT-001 | 5/5 | 5/5 | +0 | — → — |
@@ -38,8 +38,8 @@
 | C3_fuentes | 10/10 | 10/10 |
 | C4_extension | 10/10 | 10/10 |
 | C5_formato | 10/10 | 10/10 |
-| Palabras promedio | 178 | 162 |
-| Citas válidas promedio | 2.8 | 3.1 |
+| Palabras promedio | 176 | 159 |
+| Citas válidas promedio | 2.3 | 2.6 |
 
 ## Chequeo de fuga de datos (antes de ejecutar)
 

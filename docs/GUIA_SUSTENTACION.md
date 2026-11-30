@@ -306,6 +306,7 @@ pytest tests/test_examples_bank.py -q
 1. **Arquitectura (1 min).** Diagrama de 5 etapas del README §2 y `docker compose ps` mostrando el contenedor productivo en estado `Up`.
 2. **Telegram en vivo (4 min)**, una pregunta por ruta, mientras otra terminal muestra `tail -f logs/traces.jsonl`:
    - `/start`
+   - Después de una respuesta RAG: `/evidencia` (fragmento literal y enlace a GitHub) y `/fuente` (el documento real).
    - "¿Cuáles son los estados del patrón Circuit Breaker?" → RAG, citas de la Sección 4.
    - "Tengo 3 réplicas de 99,5 % con quórum 2 de 3, ¿qué disponibilidad tengo?" → HERRAMIENTA, 0,99992525.
    - "¿Qué compromiso hay entre latencia y consistencia en una base multirregión?" → RAG tradeoff, PACELC.
@@ -406,3 +407,34 @@ Cada página se cita con su número:
 
 ### Cómo añadir más PDFs en vivo
 Copiar el PDF en español en `data/corpus/` con un nombre descriptivo (por ejemplo `05_guia_microservicios_es.pdf`) y ejecutar `docker compose restart`. La huella SHA-256 del corpus cambia y el bot re-indexa solo al arrancar.
+
+---
+
+## Presentación en Telegram y auditoría de fuentes
+
+### Qué cambió (sin fine-tuning)
+1. **System prompt (`src/prompts.py`, reglas 2 y 5).** Pide una sola cita por párrafo o viñeta y permite un título breve terminado en ":".
+2. **Banco few-shot.** Se regeneró con `_dedupe_citations()`: si los ejemplos repitieran la cita en cada oración, el modelo la repetiría. Siete ejemplos quedaron por debajo de 80 palabras al quitar citas y se completaron con una frase; `tests/test_examples_bank.py` lo exige.
+3. **Formateo de Telegram (`src/telegram_format.py`).** Es una función pura que convierte el texto del LLM en HTML seguro.
+
+### La pregunta clave: "¿por qué el LLM sigue escribiendo `[Fuente: …]` si en Telegram no se ve?"
+Porque **la evaluación puntúa el texto crudo**. La rúbrica C1/C2 detecta citas válidas e inventadas con ese patrón, y el formato visual se aplica solo al enviar a Telegram. Así se separa el **contenido** (lo que se evalúa) de la **presentación** (lo que ve el usuario). Verificado: la comparación con y sin few-shot sigue en 5,00/5, y las citas repetidas en un mismo párrafo bajaron de 25 % a 4 % (sin few-shot).
+
+### Recorrido de `format_answer_html()` (en orden)
+1. Las citas se cambian por marcadores internos `\x00n\x00` y se acumulan, sin duplicados y en orden, en la lista de fuentes.
+2. Se quita la línea cruda `Fuentes:` (la reemplaza el bloque visual).
+3. **`html.escape()`** sobre todo el texto del LLM. Ningún `<` del modelo puede convertirse en una etiqueta.
+4. Nombres de archivo → `<code>` (Telegram tomaría `.md` como dominio de Moldavia).
+5. Viñetas → `•` y títulos → `<b>`.
+6. Marcadores → `<i>[n]</i>`, bloque `📚 Fuentes consultadas` y, en RAG, la pista de `/evidencia`.
+
+### Comandos de auditoría
+- **`/evidencia`:**
+  - El bot guarda por `chat_id` la última consulta y sus `RetrievedChunk` (texto literal, documento, sección/página y score) en un `EvidenceStore` acotado a 1000 chats (LRU).
+  - Envía un mensaje por fragmento con el texto en `<blockquote>`.
+  - El enlace a GitHub apunta a la sección exacta: `markdown_anchor()` repite la numeración del RAG y el algoritmo de anclas de GitHub, incluidos los duplicados `-1`, `-2`.
+- **`/fuentes` y `/fuente <archivo>`:** envían el archivo **real** del corpus, con la página o sección recuperada en el pie.
+- **Seguridad.** Path traversal bloqueado con `resolve()` + `is_relative_to()` (también para enlaces simbólicos) y lista blanca de extensiones. Las pruebas intentan `../.env`, `/etc/passwd`, `adr_dominio/../../.env`, rutas de Windows y bytes nulos.
+
+### Compatibilidad
+`AgentResponse` ganó el campo `chunks`. Si un agente no lo entrega, el bot responde en texto plano como antes, y por eso **las 428 pruebas anteriores pasan sin modificarse**.

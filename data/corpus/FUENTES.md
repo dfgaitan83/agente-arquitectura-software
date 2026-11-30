@@ -24,6 +24,11 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 | `adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md` | [11], [24] |
 | `adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md` | [15], [16], [24] |
 | `adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md` | [17], [18], [19], [24] |
+| `fundamentos_arquitectura_ieee.md` | [1], [9], [25], [26] |
+| `calidad_iso25010_utility_tree.md` | [1], [20], [24], [27], [28] |
+| `estilos_patrones_arquitectonicos.md` | [6], [9], [10], [29], [30] |
+| `monolitos_microservicios_ddd.md` | [7], [8], [11], [15], [16], [31]–[35] |
+| `seguridad_zerotrust_ia_rag.md` | [36]–[41] |
 
 ## Referencias completas
 
@@ -51,3 +56,20 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 22. Gilbert, S. y Lynch, N. (2002). Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services. *ACM SIGACT News*, 33(2), 51–59. https://doi.org/10.1145/564585.564601
 23. Abadi, D. (2012). Consistency Tradeoffs in Modern Distributed Database System Design: CAP is Only Part of the Story. *IEEE Computer*, 45(2), 37–42. https://doi.org/10.1109/MC.2012.33
 24. Nygard, M. (2011). Documenting Architecture Decisions. https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+25. ISO/IEC/IEEE 42010:2011. *Systems and software engineering — Architecture description*. ISO, Ginebra. Nueva edición: ISO/IEC/IEEE 42010:2022. https://www.iso.org/standard/50508.html
+26. IEEE Std 1471-2000. *IEEE Recommended Practice for Architectural Description of Software-Intensive Systems*. IEEE. https://doi.org/10.1109/IEEESTD.2000.91944
+27. ISO/IEC 25010:2011. *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models*. Revisión: ISO/IEC 25010:2023. https://www.iso.org/standard/35733.html
+28. MADR: Markdown Architectural Decision Records. https://adr.github.io/madr/
+29. Shaw, M. y Garlan, D. (1996). *Software Architecture: Perspectives on an Emerging Discipline*. Prentice Hall.
+30. Buschmann, F., Meunier, R., Rohnert, H., Sommerlad, P. y Stal, M. (1996). *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns*. Wiley (Layers, Pipes and Filters, MVC). Origen de MVC: Reenskaug, T. (1979), notas de Xerox PARC, https://folk.universitetetioslo.no/trygver/themes/mvc/mvc-index.html
+31. Foote, B. y Yoder, J. (1997). Big Ball of Mud. *Pattern Languages of Programs (PLoP '97)*. http://www.laputan.org/mud/
+32. Fielding, R. T. (2000). *Architectural Styles and the Design of Network-based Software Architectures*. Tesis doctoral, University of California, Irvine. Capítulo 5 (REST). https://ics.uci.edu/~fielding/pubs/dissertation/top.htm
+33. GraphQL Foundation. *GraphQL Specification*. https://spec.graphql.org/
+34. gRPC Authors. *gRPC Documentation: Introduction and Core concepts*. https://grpc.io/docs/
+35. Pritchett, D. (2008). BASE: An ACID Alternative. *ACM Queue*, 6(3), 48–55. https://doi.org/10.1145/1394127.1394128
+36. Rose, S., Borchert, O., Mitchell, S. y Connelly, S. (2020). *Zero Trust Architecture* (NIST SP 800-207). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-207
+37. Kindervag, J. (2010). *No More Chewy Centers: Introducing the Zero Trust Model of Information Security*. Forrester Research.
+38. Microsoft. *Zero Trust guidance center* (principios: verificar explícitamente, mínimo privilegio, asumir la brecha). https://learn.microsoft.com/security/zero-trust/
+39. Lewis, P., Perez, E., Piktus, A. et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. *Advances in Neural Information Processing Systems 33 (NeurIPS 2020)*. https://arxiv.org/abs/2005.11401
+40. Hu, E. J., Shen, Y., Wallis, P. et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. https://arxiv.org/abs/2106.09685
+41. Brown, T. B., Mann, B., Ryder, N. et al. (2020). Language Models are Few-Shot Learners. *NeurIPS 2020*. https://arxiv.org/abs/2005.14165

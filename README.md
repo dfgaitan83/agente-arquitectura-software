@@ -9,7 +9,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 
 **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software
 
-> **Estado:** las 6 fases están completas y verificadas en local, con 398 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
+> **Estado:** las 6 fases están completas y verificadas en local, con 403 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
 
 ## Contenido
 1. [Stack tecnológico](#1-stack-tecnológico)
@@ -72,7 +72,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── router.py           # Etapas 1–5: classify, plan_route (if/elif), generate, Agent.answer
 │   └── bot.py              # Telegram long polling
 ├── data/
-│   ├── corpus/             # 7 síntesis + adr_dominio/ (3 ADRs) + FUENTES.md (24 referencias)
+│   ├── corpus/             # 12 síntesis del temario + adr_dominio/ (3 ADRs) + FUENTES.md (41 referencias)
 │   ├── examples.json       # Banco few-shot: 100 ejemplos (25 × 4 categorías)
 │   ├── build_examples.py   # Generador reproducible del banco
 │   └── chroma_db/          # Índice vectorial (generado, no versionado)
@@ -82,7 +82,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── metrics.py                  # Hit Rate, MRR, rúbrica C1–C5, detector de fuga
 │   ├── evaluate_rag.py · compare_fewshot.py
 │   └── results/                    # Informes reales (v1_* = corrida previa a la corrección)
-├── tests/                  # 398 pruebas pytest (DeepSeek y Telegram simulados)
+├── tests/                  # 403 pruebas pytest (DeepSeek y Telegram simulados)
 ├── docs/
 │   ├── adr/                # ADR-001 (modelo + few-shot), ADR-002 (RAG), ADR-003 (enrutamiento)
 │   ├── GUIA_SUSTENTACION.md
@@ -107,10 +107,11 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 - **Pruebas.** 100 % de cobertura.
 
 ### RAG (`src/rag.py`), ver [ADR-002](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md)
-- **Lectura.** Una sección citable por página de PDF (`"Página N"`) o por encabezado `##` (`"Sección N: Título"`).
+- **Lectura.** Una sección citable por página de PDF (`"Página N"`), por encabezado `##` (`"Sección N: Título"`) o por subencabezado `###` (`"Sección N.M: Padre › Subtítulo"`, que lleva el contexto del padre al fragmento).
 - **Chunking.** 800 caracteres con 150 de solapamiento, siempre dentro de la sección.
 - **Metadatos y IDs.** `source`, `page`, `title`, `chunk_index`, `doc_type`; IDs SHA-1 deterministas.
-- **Corpus actual.** 10 documentos, 66 secciones, 94 fragmentos.
+- **Corpus actual.** 15 documentos, 163 secciones, 191 fragmentos (ampliado con el temario completo, ver §5.3).
+- **Re-indexación automática.** Se guarda una huella SHA-256 del corpus junto al índice (`corpus_fingerprint.txt`). Si el corpus cambia, `build_agent()` re-indexa al arrancar, así que basta con `docker compose up -d --build`.
 
 ### Motor de decisión (`src/router.py`), ver [ADR-003](docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md)
 - `Agent.answer()` nunca lanza excepciones.
@@ -147,8 +148,9 @@ Hay acierto si el **documento y la sección** esperados aparecen entre los 4 fra
 
 | Métrica | Resultado |
 |---------|-----------|
-| **Hit Rate @ 4** | **14/18 = 77,8 %** |
-| MRR @ 4 | 0,750 (13 de 14 aciertos en la posición 1) |
+| **Hit Rate @ 4** (corpus actual, 191 fragmentos) | **13/18 = 72,2 %** |
+| MRR @ 4 (corpus actual) | 0,597 |
+| Hit Rate @ 4 / MRR con el corpus original (94 fragmentos) | 14/18 = 77,8 % / 0,750 |
 
 | Fallo | Diagnóstico ([ADR-002 §5](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md#5-resultado-de-la-evaluación-y-análisis-fase-5)) |
 |-------|------|
@@ -184,7 +186,31 @@ Causa común: `all-MiniLM-L6-v2` está entrenado sobre todo en inglés. Las mejo
 - Su riesgo real es la **calidad del banco**.
 - Limitación: son 10 preguntas y la rúbrica mide formato, no contenido.
 
-### 5.3 Trazas reales ([TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md))
+### 5.3 Ampliación del corpus con el temario completo ([verificación](eval/results/temario_cobertura.md))
+
+Se añadieron 5 documentos, todos con encabezados `##`/`###` y fuentes reales en `FUENTES.md` [25]–[41]:
+- `fundamentos_arquitectura_ieee.md`: definición, rol del arquitecto, IEEE 1471 / ISO/IEC/IEEE 42010, stakeholders, vistas y puntos de vista, RF/RNF, ASR y Matriz ASR;
+- `calidad_iso25010_utility_tree.md`: ISO/IEC 25010 con sus 8 características y 31 subcaracterísticas, escenarios de calidad, Utility Tree de 4 niveles con [Importancia, Dificultad], matriz impacto-esfuerzo y estructura de ADRs;
+- `estilos_patrones_arquitectonicos.md`: capas, tuberías y filtros, MVC, EDA, Arquitectura Limpia y Hexagonal;
+- `monolitos_microservicios_ddd.md`: monolito tradicional, modular y microservicios, DDD, comunicación síncrona y asíncrona, REST frente a GraphQL frente a gRPC, ACID frente a BASE y Saga;
+- `seguridad_zerotrust_ia_rag.md`: Zero Trust (NIST SP 800-207) y RAG frente a fine-tuning.
+
+| Medición | Antes de ampliar | Después de ampliar |
+|----------|------------------|--------------------|
+| Fragmentos indexados | 94 | **191** |
+| Temario nuevo: documento esperado en el top-4 (12 preguntas, DeepSeek real) | 5 de los temas no existían en el corpus | **12/12**, todas en la posición 1 |
+| Temario nuevo: respuestas con "el corpus no cubre" | — | **0/12** |
+| Evaluación formal original (18 preguntas): Hit Rate @ 4 / MRR | 77,8 % / 0,750 | **72,2 % / 0,597** |
+
+**Trade-off declarado.** Los documentos nuevos se solapan en parte con los existentes (sagas, DDD, hexagonal). Con un modelo de embeddings entrenado sobre todo en inglés, el solapamiento desplaza a las secciones originales esperadas en algunas preguntas (RAG-07 salió del top-4) aunque haya contenido equivalente recuperado. No se modificó el dataset de evaluación para recuperar el número.
+
+**Hallazgos de la verificación, ya corregidos:**
+- **"¿Cuáles son los tres principios de Zero Trust?" se clasificaba como `directo` (fuera del dominio).** El RAG no se consultaba. Corrección: se ampliaron en `src/prompts.py` las definiciones de categoría con los temas nuevos. Los controles fuera de tema siguen en `directo`.
+- **La lista de las 8 características de ISO 25010 estaba repartida en 8 subsecciones,** y el top-4 no podía traerlas juntas. Corrección: un párrafo de resumen al inicio de la sección (lo mismo para los 3 principios de Zero Trust).
+
+Las 12 preguntas de `python -m eval.verify_temario` se usaron para depurar, así que **no son una evaluación ciega**.
+
+### 5.4 Trazas reales ([TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md))
 
 Son 13 conversaciones reales que cubren las 5 categorías (`conceptual` × 4, `patron` × 2, `calculo` × 3, `tradeoff` × 2, `directo` × 2). Incluyen **2 fallos de decisión con su corrección verificada**:
 1. **Alucinación de una cita desde un ejemplo few-shot (CMP-03).** Se corrigió con una advertencia en los ejemplos y un recordatorio de citación.
@@ -239,8 +265,8 @@ pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env               # y completar las 2 credenciales
 
-pytest -q                          # 398 pruebas (no gasta tokens)
-python -m src.rag ingest           # indexa el corpus → 94 fragmentos
+pytest -q                          # 403 pruebas (no gasta tokens)
+python -m src.rag ingest           # indexa el corpus → 191 fragmentos
 python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"   # respuesta + traza
 python -m src.bot                  # bot de Telegram en long polling
 
@@ -318,7 +344,7 @@ docker compose up -d --build
 | Documento | Contenido |
 |-----------|-----------|
 | [ADR-001](docs/adr/ADR-001-seleccion-modelo-y-fewshot.md) | DeepSeek + few-shot dinámico: alternativas (GPT-4o, LLM local, fine-tuning, zero-shot) y hallazgos v1 frente a v2 |
-| [ADR-002](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md) | Chunking 800/150 por sección, MiniLM local, metadatos y análisis del 77,8 % |
+| [ADR-002](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md) | Chunking 800/150 por sección y subsección, MiniLM local, metadatos, análisis del Hit Rate y trade-off de la ampliación del corpus |
 | [ADR-003](docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md) | Clasificación JSON + `if/elif` frente a agentes autónomos, y el fallo de clasificación de ATAM |
 | [TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md) | 13 conversaciones reales y 2 fallos de decisión con su corrección verificada |
 | [GUIA_SUSTENTACION.md](docs/GUIA_SUSTENTACION.md) | Recorrido del código fase por fase, preguntas probables y guion de demostración |

@@ -430,7 +430,8 @@ def build_agent(fewshot_mode: str | None = None) -> Agent:
     """
     Construye el agente con DeepSeek, ChromaDB, el banco few-shot y el logger reales.
 
-    Si el índice vectorial está vacío (primer arranque en Docker), indexa el corpus.
+    Si el índice está vacío (primer arranque) o el corpus cambió desde la última
+    ingesta (huella SHA-256 distinta), re-indexa el corpus antes de atender.
 
     Args:
         fewshot_mode: Sobrescribe ``FEWSHOT_MODE`` (útil para comparar modos en Fase 5).
@@ -441,8 +442,8 @@ def build_agent(fewshot_mode: str | None = None) -> Agent:
 
     settings.require_secrets()
     index = RagIndex.from_settings()
-    if index.count() == 0:
-        logger.info("Índice vacío: indexando el corpus %s ...", settings.corpus_path)
+    if index.is_stale(settings.corpus_path):  # Vacío o corpus modificado desde la última ingesta.
+        logger.info("Índice vacío o desactualizado: indexando el corpus %s ...", settings.corpus_path)
         index.ingest(settings.corpus_path)
 
     mode = fewshot_mode or settings.fewshot_mode

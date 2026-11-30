@@ -17,6 +17,11 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
 - **Despliegue productivo (2026-11-30):** contenedor Docker aislado en Docker Desktop local, con `docker compose up -d --build` (migrable sin cambios a cualquier VM Linux).
   - Azure bloqueó la suscripción y Hugging Face Spaces con Docker exige pago, así que se revirtió el healthcheck HTTP del puerto 7860.
   - Verificado: `RestartPolicy=unless-stopped`; logs `Application started` sin errores; consulta real dentro del contenedor → `calculo`/`HERRAMIENTA`, `error=None`.
+- **Ampliación del corpus (2026-11-30):** 5 documentos nuevos del temario. El corpus pasó a 15 archivos, 163 secciones y 191 fragmentos; `FUENTES.md` tiene ahora 41 referencias.
+  - `src/rag.py`: soporte de `###` ("Sección N.M: Padre › Subtítulo") y re-indexación automática por huella SHA-256 del corpus.
+  - `src/prompts.py`: categorías del clasificador ampliadas (Zero Trust caía en `directo`).
+  - Verificación del temario (`eval/verify_temario.py`): 12/12 en el top-4 y 0 "no cubre".
+  - Evaluación formal: 72,2 % / MRR 0,597 (antes 77,8 % / 0,750), por el solapamiento temático; documentado en ADR-002 §7.
 - **Credenciales:** rotadas el 2026-11-30 (nueva API key de DeepSeek y nuevo token de Telegram) y verificadas en el contenedor. `.env` sigue ignorado por git y por `.dockerignore`.
 - **Pendientes del usuario:**
   1. Mantener el equipo encendido, sin suspensión, y Docker Desktop con *Start when you sign in* activado.

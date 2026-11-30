@@ -321,8 +321,9 @@ def calculation_answer(operation: str, params: dict) -> str:
 def build() -> list[dict]:
     """Construye la lista completa de 100 ejemplos con citas exactas."""
     sections, _ = load_corpus(ROOT / "data" / "corpus")
-    labels = {(s.source, int(s.page.split(":")[0].split()[1])): s.page for s in sections
-              if s.page.startswith("Sección") and ":" in s.page}
+    # Solo secciones "##" (número entero): los marcadores {A4} no apuntan a subsecciones "###".
+    labels = {(s.source, int(m.group(1))): s.page for s in sections
+              if (m := re.match(r"Sección (\d+):", s.page))}
 
     def render(answer: str) -> str:
         used: list[str] = []

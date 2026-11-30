@@ -8,27 +8,27 @@
         "page": "Sección 2: Escenarios de atributos de calidad"
       }
     ],
-    "rank": 1,
+    "rank": 4,
     "retrieved": [
+      {
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 3.1: Escenarios de calidad › Las seis partes de un escenario",
+        "score": 0.7296
+      },
+      {
+        "source": "fundamentos_arquitectura_ieee.md",
+        "page": "Sección 5.2: Requerimientos funcionales y no funcionales › Requerimientos no funcionales y atributos de calidad",
+        "score": 0.7132
+      },
+      {
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 3.4: Escenarios de calidad › Escenarios generales y concretos",
+        "score": 0.7032
+      },
       {
         "source": "atributos_calidad_y_tacticas.md",
         "page": "Sección 2: Escenarios de atributos de calidad",
         "score": 0.6859
-      },
-      {
-        "source": "tradeoffs_y_atam.md",
-        "page": "Sección 4: Los pasos del ATAM",
-        "score": 0.6721
-      },
-      {
-        "source": "atributos_calidad_y_tacticas.md",
-        "page": "Sección 1: Qué es un atributo de calidad",
-        "score": 0.6619
-      },
-      {
-        "source": "tradeoffs_y_atam.md",
-        "page": "Sección 4: Los pasos del ATAM",
-        "score": 0.6418
       }
     ]
   },
@@ -125,9 +125,9 @@
         "score": 0.6375
       },
       {
-        "source": "tradeoffs_y_atam.md",
-        "page": "Sección 4: Los pasos del ATAM",
-        "score": 0.5653
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 5.2: Matriz de impacto y esfuerzo › Uso en arquitectura",
+        "score": 0.5801
       }
     ]
   },
@@ -185,19 +185,19 @@
         "score": 0.6373
       },
       {
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 6.2: Estructura estándar de un ADR › Secciones del ADR",
+        "score": 0.5479
+      },
+      {
+        "source": "fundamentos_arquitectura_ieee.md",
+        "page": "Sección 5.3: Requerimientos funcionales y no funcionales › Restricciones",
+        "score": 0.542
+      },
+      {
         "source": "atributos_calidad_y_tacticas.md",
         "page": "Sección 2: Escenarios de atributos de calidad",
         "score": 0.5415
-      },
-      {
-        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
-        "page": "Sección 5: Consecuencias",
-        "score": 0.5192
-      },
-      {
-        "source": "tradeoffs_y_atam.md",
-        "page": "Sección 6: PACELC: latencia frente a consistencia",
-        "score": 0.5124
       }
     ]
   },
@@ -210,12 +210,12 @@
         "page": "Sección 4: SLI, SLO y SLA"
       }
     ],
-    "rank": 1,
+    "rank": null,
     "retrieved": [
       {
-        "source": "disponibilidad_y_slas.md",
-        "page": "Sección 4: SLI, SLO y SLA",
-        "score": 0.5829
+        "source": "monolitos_microservicios_ddd.md",
+        "page": "Sección 3.3: Microservicios › Comparación de los tres enfoques",
+        "score": 0.5303
       },
       {
         "source": "tradeoffs_y_atam.md",
@@ -223,14 +223,14 @@
         "score": 0.5058
       },
       {
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 6.2: Estructura estándar de un ADR › Secciones del ADR",
+        "score": 0.5033
+      },
+      {
         "source": "principios_solid_y_ddd.md",
         "page": "Sección 1: Principio de responsabilidad única (SRP)",
         "score": 0.4973
-      },
-      {
-        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
-        "page": "Sección 5: Consecuencias",
-        "score": 0.4952
       }
     ]
   },
@@ -256,14 +256,14 @@
         "score": 0.6204
       },
       {
-        "source": "vistas_4mas1_y_c4.md",
-        "page": "Sección 7: Modelo C4: cuatro niveles de abstracción",
-        "score": 0.573
+        "source": "estilos_patrones_arquitectonicos.md",
+        "page": "Sección 4.1: Modelo-Vista-Controlador (MVC) › Los tres componentes",
+        "score": 0.5785
       },
       {
         "source": "vistas_4mas1_y_c4.md",
-        "page": "Sección 6: Vista de escenarios: el \"+1\"",
-        "score": 0.5596
+        "page": "Sección 7: Modelo C4: cuatro niveles de abstracción",
+        "score": 0.573
       }
     ]
   },
@@ -317,6 +317,11 @@
         "score": 0.7204
       },
       {
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 4.2: Árbol de utilidad (Utility Tree) › Priorización con la tupla [Importancia, Dificultad]",
+        "score": 0.4949
+      },
+      {
         "source": "principios_solid_y_ddd.md",
         "page": "Sección 2: Principio abierto/cerrado (OCP)",
         "score": 0.4881
@@ -325,11 +330,6 @@
         "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
         "page": "Sección 5: Consecuencias",
         "score": 0.4843
-      },
-      {
-        "source": "principios_solid_y_ddd.md",
-        "page": "Sección 3: Principio de sustitución de Liskov (LSP)",
-        "score": 0.4809
       }
     ]
   },
@@ -360,9 +360,9 @@
         "score": 0.4875
       },
       {
-        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
-        "page": "Sección 2: Contexto",
-        "score": 0.4685
+        "source": "calidad_iso25010_utility_tree.md",
+        "page": "Sección 6.2: Estructura estándar de un ADR › Secciones del ADR",
+        "score": 0.4707
       }
     ]
   },
@@ -393,9 +393,9 @@
         "score": 0.548
       },
       {
-        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
-        "page": "Sección 5: Consecuencias",
-        "score": 0.533
+        "source": "fundamentos_arquitectura_ieee.md",
+        "page": "Sección 6.3: Requerimientos Arquitectónicamente Significativos (ASR) › Matriz ASR",
+        "score": 0.5428
       }
     ]
   },
@@ -408,27 +408,27 @@
         "page": "Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)"
       }
     ],
-    "rank": 1,
+    "rank": 2,
     "retrieved": [
+      {
+        "source": "estilos_patrones_arquitectonicos.md",
+        "page": "Sección 7.1: Arquitectura Hexagonal (Puertos y Adaptadores) › Estructura",
+        "score": 0.7865
+      },
       {
         "source": "estilos_arquitectonicos.md",
         "page": "Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)",
         "score": 0.686
       },
       {
+        "source": "estilos_patrones_arquitectonicos.md",
+        "page": "Sección 7.3: Arquitectura Hexagonal (Puertos y Adaptadores) › Relación con la Arquitectura Limpia y ejemplo",
+        "score": 0.6452
+      },
+      {
         "source": "estilos_arquitectonicos.md",
         "page": "Sección 2: Arquitectura hexagonal (Puertos y Adaptadores)",
         "score": 0.6386
-      },
-      {
-        "source": "estilos_arquitectonicos.md",
-        "page": "Sección 1: Arquitectura en capas (Layered)",
-        "score": 0.4586
-      },
-      {
-        "source": "estilos_arquitectonicos.md",
-        "page": "Sección 3: Monolito modular",
-        "score": 0.4552
       }
     ]
   },
@@ -441,8 +441,13 @@
         "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)"
       }
     ],
-    "rank": 1,
+    "rank": 2,
     "retrieved": [
+      {
+        "source": "estilos_patrones_arquitectonicos.md",
+        "page": "Sección 5.2: Arquitectura orientada a eventos (EDA) › Topologías broker y mediator",
+        "score": 0.8262
+      },
       {
         "source": "estilos_arquitectonicos.md",
         "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)",
@@ -457,11 +462,6 @@
         "source": "estilos_arquitectonicos.md",
         "page": "Sección 6: Arquitectura orientada a eventos (Event-Driven)",
         "score": 0.4685
-      },
-      {
-        "source": "patrones_sistemas_distribuidos.md",
-        "page": "Sección 3: Saga: coreografía frente a orquestación",
-        "score": 0.427
       }
     ]
   },
@@ -477,6 +477,16 @@
     "rank": null,
     "retrieved": [
       {
+        "source": "monolitos_microservicios_ddd.md",
+        "page": "Sección 8.3: Patrón Saga: orquestación frente a coreografía › Saga por orquestación",
+        "score": 0.4836
+      },
+      {
+        "source": "monolitos_microservicios_ddd.md",
+        "page": "Sección 8.1: Patrón Saga: orquestación frente a coreografía › Qué resuelve una saga",
+        "score": 0.461
+      },
+      {
         "source": "patrones_sistemas_distribuidos.md",
         "page": "Sección 3: Saga: coreografía frente a orquestación",
         "score": 0.46
@@ -485,16 +495,6 @@
         "source": "tradeoffs_y_atam.md",
         "page": "Sección 4: Los pasos del ATAM",
         "score": 0.4599
-      },
-      {
-        "source": "patrones_sistemas_distribuidos.md",
-        "page": "Sección 3: Saga: coreografía frente a orquestación",
-        "score": 0.4578
-      },
-      {
-        "source": "atributos_calidad_y_tacticas.md",
-        "page": "Sección 1: Qué es un atributo de calidad",
-        "score": 0.4484
       }
     ]
   },
@@ -524,14 +524,14 @@
         "score": 0.745
       },
       {
-        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
-        "page": "Sección 3: Decisión",
-        "score": 0.5191
+        "source": "monolitos_microservicios_ddd.md",
+        "page": "Sección 5.1: Comunicación síncrona y asíncrona › Comunicación síncrona",
+        "score": 0.5489
       },
       {
         "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
-        "page": "Sección 5: Consecuencias",
-        "score": 0.5109
+        "page": "Sección 3: Decisión",
+        "score": 0.5191
       }
     ]
   },
@@ -599,9 +599,9 @@
         "score": 0.5383
       },
       {
-        "source": "adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md",
-        "page": "Sección 2: Contexto",
-        "score": 0.5117
+        "source": "fundamentos_arquitectura_ieee.md",
+        "page": "Sección 5.3: Requerimientos funcionales y no funcionales › Restricciones",
+        "score": 0.5252
       }
     ]
   }

@@ -291,3 +291,63 @@ class TestRagIndexIntegration:
         _write_minimal_pdf(corpus / "slas.pdf", ["El presupuesto de errores es lo que permite el SLO"])
         index.ingest(corpus)
         assert index.count() == report.chunks
+
+
+def test_markdown_level3_headings_become_subsections_with_parent_context(tmp_path):
+    """Los "###" son unidades citables "Sección N.M: Padre › Hijo"; un "##" vacío solo numera."""
+    doc = ("# Doc\n\n## 1. Calidad\n\nIntro de calidad.\n\n### Fiabilidad\n\nMadurez y tolerancia.\n\n"
+           "### Seguridad\n\nConfidencialidad.\n\n## Estilos\n\n### Capas\n\nPresentación y negocio.\n")
+    path = tmp_path / "doc.md"
+    path.write_text(doc, encoding="utf-8")
+
+    pages = [s.page for s in read_markdown(path, "doc.md")]
+
+    assert pages == [
+        "Sección 1: Calidad",
+        "Sección 1.1: Calidad › Fiabilidad",
+        "Sección 1.2: Calidad › Seguridad",
+        "Sección 2.1: Estilos › Capas",  # "## Estilos" no tiene cuerpo propio: no genera sección
+    ]
+
+
+def test_embedding_text_strips_subsection_prefix():
+    chunk = Chunk("id", "texto", "d.md", "Sección 2.3: ISO 25010 › Fiabilidad", "T", 0, "md")
+    assert chunk.embedding_text() == "ISO 25010 › Fiabilidad\ntexto"
+
+
+class TestCorpusFingerprint:
+    def test_changes_when_a_document_is_added_or_edited(self, tmp_path):
+        from src.rag import corpus_fingerprint
+
+        (tmp_path / "a.md").write_text("# A\n\n## Uno\n\ntexto", encoding="utf-8")
+        first = corpus_fingerprint(tmp_path)
+        assert corpus_fingerprint(tmp_path) == first  # determinista
+        (tmp_path / "a.md").write_text("# A\n\n## Uno\n\ntexto editado", encoding="utf-8")
+        edited = corpus_fingerprint(tmp_path)
+        (tmp_path / "b.md").write_text("# B\n\n## Dos\n\nnuevo", encoding="utf-8")
+        assert len({first, edited, corpus_fingerprint(tmp_path)}) == 3
+
+    def test_ignores_fuentes_and_unsupported_files(self, tmp_path):
+        from src.rag import corpus_fingerprint
+
+        (tmp_path / "a.md").write_text("contenido", encoding="utf-8")
+        before = corpus_fingerprint(tmp_path)
+        (tmp_path / "FUENTES.md").write_text("bibliografía", encoding="utf-8")
+        (tmp_path / "foto.png").write_bytes(b"\x89PNG")
+        assert corpus_fingerprint(tmp_path) == before
+
+
+@pytest.mark.integration
+def test_index_detects_stale_corpus_and_reingest_clears_it(tmp_path):
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "patrones.md").write_text(MARKDOWN_DOC, encoding="utf-8")
+    index = RagIndex(tmp_path / "chroma", "stale_test", "all-MiniLM-L6-v2")
+
+    assert index.is_stale(corpus)              # vacío
+    index.ingest(corpus)
+    assert not index.is_stale(corpus)          # recién indexado
+    (corpus / "nuevo.md").write_text("# Nuevo\n\n## CQRS\n\nSepara comandos y consultas.", encoding="utf-8")
+    assert index.is_stale(corpus)              # corpus cambió → hay que re-indexar
+    index.ingest(corpus)
+    assert not index.is_stale(corpus)

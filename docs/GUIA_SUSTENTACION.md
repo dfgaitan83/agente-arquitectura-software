@@ -204,7 +204,7 @@ python -m src.bot
   - **Hit Rate @ 4** = preguntas cuyo documento y sección esperados aparecen en el top-4, divididas entre el total.
   - **MRR** = promedio de 1/posición. Premia que la sección correcta salga primero.
 - **Aislamiento.** No usa el LLM, así que se mide solo la recuperación.
-- **Resultado.** **14/18 = 77,8 %**, MRR 0,750.
+- **Resultado (corpus original de 94 fragmentos).** **14/18 = 77,8 %**, MRR 0,750. Tras ampliar el corpus a 191 fragmentos: 13/18 = 72,2 %, MRR 0,597 (ver la sección final).
   - Fallos: RAG-02, RAG-11, RAG-12 y RAG-15.
   - En RAG-11 y RAG-15 el recuperador trajo la **sección vecina del mismo documento**. El modelo de embeddings (entrenado sobre todo en inglés) distingue mal secciones parecidas en español.
   - **No se ajustó nada para mejorar este número.** Ajustar el sistema mirando el conjunto de prueba sería sobreajuste. La alternativa (un modelo multilingüe o una búsqueda híbrida por palabras clave) se discute en el ADR-002.
@@ -355,3 +355,28 @@ tail -f logs/traces.jsonl                           # trazas persistidas en el v
 
 ### Limitación declarada
 "24/7" en un equipo local depende de que el equipo esté encendido, sin suspensión y con Docker Desktop iniciando con la sesión. Para una disponibilidad real de servidor, el mismo `docker compose up -d --build` se ejecuta en cualquier VM Linux con `systemctl enable docker` (README §9). Si el jurado pregunta por la disponibilidad del propio despliegue, este es un buen ejemplo de trade-off disponibilidad frente a costo: ADR-001 y `disponibilidad_y_slas.md` §6.
+
+---
+
+## Ampliación del corpus: temario completo
+
+### Qué se añadió
+Cinco documentos que cubren el temario que faltaba:
+- IEEE 1471 / ISO/IEC/IEEE 42010, rol del arquitecto, RF/RNF, ASR y Matriz ASR;
+- ISO/IEC 25010 (8 características y 31 subcaracterísticas), escenarios, Utility Tree [Importancia, Dificultad], matriz impacto-esfuerzo y estructura de ADRs;
+- tuberías y filtros, MVC, Arquitectura Limpia, Hexagonal, Capas y EDA;
+- monolito tradicional, modular y microservicios, DDD, REST/GraphQL/gRPC, ACID/BASE y Saga;
+- Zero Trust y RAG frente a fine-tuning.
+
+Todos tienen fuentes reales (`FUENTES.md` [25]–[41]). El corpus pasó de 94 a **191 fragmentos**.
+
+### Tres cambios de código que conviene explicar
+1. **`read_markdown` entiende `###`.** Cada subsección es una unidad citable `"Sección 2.5: Las 8 características… › Fiabilidad"`, y el título del padre entra en el texto vectorizado para conservar el contexto. Los documentos viejos no usan `###`, así que sus etiquetas no cambiaron (las 100 citas del banco few-shot siguen siendo válidas).
+2. **`corpus_fingerprint()` y `RagIndex.is_stale()`.** El índice vive en un volumen Docker y antes solo se creaba si estaba vacío: reconstruir la imagen **no** cargaba el corpus nuevo. Ahora una huella SHA-256 del corpus detecta cualquier cambio y `build_agent()` re-indexa al arrancar.
+3. **Definiciones del clasificador ampliadas (`src/prompts.py`).** La verificación mostró que "¿Cuáles son los tres principios de Zero Trust?" se clasificaba como `directo` (fuera del dominio), y el RAG nunca se consultaba. **Ampliar el corpus sin ampliar el clasificador deja parte del conocimiento inalcanzable.** Es la misma lección del fallo 2 (ATAM): el corpus, el banco y el prompt del clasificador son una sola especificación.
+
+### Pregunta probable: "¿Mejoró o empeoró el RAG?"
+Las dos cosas, y se midieron por separado:
+- **Cobertura del temario:** 12/12 preguntas nuevas con el documento correcto en la posición 1 y 0 respuestas "el corpus no cubre", verificado con `python -m eval.verify_temario`. Se aclara que esas preguntas se usaron para depurar, así que no son una evaluación ciega.
+- **Precisión en la evaluación formal original:** Hit Rate de 77,8 % a 72,2 % y MRR de 0,750 a 0,597. El solapamiento temático entre documentos viejos y nuevos, con un modelo de embeddings débil en español, desplaza secciones esperadas.
+- **No se tocó el dataset.** Las mitigaciones (deduplicar, búsqueda híbrida y un modelo multilingüe) están en ADR-002 §7.

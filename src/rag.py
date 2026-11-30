@@ -57,13 +57,15 @@ MIN_CHUNK_CHARS = 40      # Fragmentos más cortos (ruido) se descartan.
 EMBED_BATCH_SIZE = 64     # Tamaño de lote al calcular embeddings.
 SUPPORTED_EXTENSIONS = {".pdf", ".md", ".txt"}
 EXCLUDED_FILES = {"FUENTES.md"}  # Bibliografía: se documenta, no se indexa.
+FINGERPRINT_FILE = "corpus_fingerprint.txt"  # Huella del corpus indexado (junto a ChromaDB).
 
-# Encabezado de sección Markdown de nivel 2: "## 3. Tácticas de disponibilidad"
-_SECTION_HEADING = re.compile(r"^##\s+(?P<title>.+?)\s*$", re.MULTILINE)
+# Encabezados de sección Markdown de nivel 2 y 3: "## 3. Tácticas" / "### Heartbeat".
+# (El nivel 1 "# " es el título del documento; "####" o más quedan dentro del cuerpo.)
+_SECTION_HEADING = re.compile(r"^(?P<level>#{2,3})\s+(?P<title>.+?)\s*$", re.MULTILINE)
 # Numeración inicial opcional del encabezado: "3. ", "3) ", "3 - "
 _LEADING_NUMBER = re.compile(r"^\d+[\.\)\-]?\s*")
-# Prefijo de la etiqueta de sección: "Sección 4: "
-_SECTION_PREFIX = re.compile(r"^Sección \d+:\s*")
+# Prefijo de la etiqueta de sección: "Sección 4: " o "Sección 4.2: "
+_SECTION_PREFIX = re.compile(r"^Sección \d+(?:\.\d+)?:\s*")
 # Líneas de cita Markdown ("> Fuente base: ..."): notas de procedencia, no contenido.
 _BLOCKQUOTE_LINE = re.compile(r"^>.*$", re.MULTILINE)
 
@@ -178,7 +180,14 @@ def read_pdf(path: Path, source: str) -> list[Section]:
 
 def read_markdown(path: Path, source: str) -> list[Section]:
     """
-    Lee un Markdown y lo divide en una ``Section`` por cada encabezado ``## ``.
+    Lee un Markdown y lo divide en una ``Section`` por cada encabezado ``##`` o ``###``.
+
+    Numeración y etiquetas (la etiqueta es la cita exacta que verá el usuario):
+        ## Calidad                 → "Sección 2: Calidad"
+        ### Fiabilidad             → "Sección 2.1: Calidad › Fiabilidad"
+    El ``###`` lleva el nombre de su ``##`` padre para que el fragmento conserve el
+    contexto semántico (también entra en el texto vectorizado). Un ``##`` cuyo cuerpo
+    está vacío (va directo a sus ``###``) no genera sección, pero sí numera.
 
     El texto anterior al primer ``## `` se guarda como "Sección 0: Introducción"
     si tiene contenido, descartando la línea del título y las citas ``> ...``
@@ -203,13 +212,20 @@ def read_markdown(path: Path, source: str) -> list[Section]:
             Section(source, "Sección 0: Introducción", title, _normalize_whitespace(preamble), "md")
         )
 
-    for number, match in enumerate(headings, start=1):
-        # El cuerpo de la sección va desde el fin de su encabezado hasta el siguiente.
-        end = headings[number].start() if number < len(headings) else len(raw)
+    major, minor, parent = 0, 0, ""
+    for index, match in enumerate(headings):
+        heading = _LEADING_NUMBER.sub("", match.group("title")).strip()
+        if match.group("level") == "##":
+            major, minor, parent = major + 1, 0, heading
+            label = f"Sección {major}: {heading}"
+        else:  # "###": subsección del último "##"
+            minor += 1
+            label = f"Sección {major}.{minor}: {parent} › {heading}" if parent else f"Sección {major}.{minor}: {heading}"
+        # El cuerpo va desde el fin de este encabezado hasta el siguiente (de cualquier nivel).
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(raw)
         body = _normalize_whitespace(raw[match.end():end])
         if body:
-            heading = _LEADING_NUMBER.sub("", match.group("title")).strip()
-            sections.append(Section(source, f"Sección {number}: {heading}", title, body, "md"))
+            sections.append(Section(source, label, title, body, "md"))
     return sections
 
 
@@ -355,6 +371,7 @@ class RagIndex:
         from chromadb.config import Settings as ChromaSettings
 
         chroma_path.mkdir(parents=True, exist_ok=True)
+        self._fingerprint_path = chroma_path / FINGERPRINT_FILE
         self._client = chromadb.PersistentClient(
             path=str(chroma_path),
             settings=ChromaSettings(anonymized_telemetry=False),  # Sin telemetría externa.
@@ -433,8 +450,23 @@ class RagIndex:
                 documents=[c.text for c in chunks],
                 metadatas=[c.metadata() for c in chunks],
             )
+        # Se guarda la huella del corpus indexado: is_stale() la compara al arrancar.
+        self._fingerprint_path.write_text(corpus_fingerprint(corpus_path), encoding="utf-8")
         logger.info("Ingesta: %d archivos, %d secciones, %d fragmentos.", files, len(sections), len(chunks))
         return IngestReport(files=files, sections=len(sections), chunks=len(chunks))
+
+    def is_stale(self, corpus_path: Path) -> bool:
+        """
+        True si el índice está vacío o no corresponde al corpus actual.
+
+        Compara la huella SHA-256 del corpus en disco con la guardada en la última
+        ingesta. Así, al añadir o editar un documento y reiniciar el contenedor, el
+        bot re-indexa solo, sin tener que borrar el volumen de ChromaDB.
+        """
+        if self.count() == 0 or not self._fingerprint_path.is_file():
+            return True
+        stored = self._fingerprint_path.read_text(encoding="utf-8").strip()
+        return stored != corpus_fingerprint(corpus_path)
 
     def search(self, query: str, top_k: int = 4) -> list[RetrievedChunk]:
         """
@@ -493,6 +525,19 @@ def format_context(chunks: Iterable[RetrievedChunk]) -> str:
         for i, c in enumerate(chunks, start=1)
     ]
     return "\n\n".join(blocks) if blocks else "(No se recuperaron fragmentos del corpus.)"
+
+
+def corpus_fingerprint(corpus_path: Path) -> str:
+    """
+    Huella SHA-256 del corpus: ruta relativa + contenido de cada archivo indexable,
+    en orden determinista. Cambia si se añade, borra, renombra o edita un documento.
+    """
+    digest = hashlib.sha256()
+    for path in sorted(corpus_path.rglob("*")):
+        if path.is_file() and path.suffix.lower() in SUPPORTED_EXTENSIONS and path.name not in EXCLUDED_FILES:
+            digest.update(path.relative_to(corpus_path).as_posix().encode("utf-8"))
+            digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def _chunk_id(source: str, page: str, index: int) -> str:

@@ -38,7 +38,7 @@ LEAK_JACCARD_THRESHOLD = 0.5   # >= 0.5: comparten la mitad del vocabulario sign
 LEAK_COSINE_THRESHOLD = 0.90   # >= 0.90: prácticamente la misma pregunta reformulada.
 
 CITATION_RE = re.compile(r"\[Fuente:\s*([^,\]]+?)\s*,\s*([^\]]+?)\s*\]")
-_SECTION_KEY_RE = re.compile(r"(Sección|Página)\s+(\d+)", re.IGNORECASE)
+_SECTION_KEY_RE = re.compile(r"(Sección|Página)\s+(\d+(?:\.\d+)?)", re.IGNORECASE)
 _FUENTES_LINE_RE = re.compile(r"^\s*Fuentes\s*:", re.IGNORECASE | re.MULTILINE)
 _DECIMAL_COMMA_RE = re.compile(r"(\d),(\d)")
 
@@ -86,7 +86,7 @@ def _basename(source: str) -> str:
 
 
 def section_key(page: str) -> str:
-    """Normaliza "Sección 4: Circuit Breaker" → "sección 4" para comparar citas."""
+    """Normaliza "Sección 4: Circuit Breaker" → "sección 4" ("Sección 2.3: …" → "sección 2.3")."""
     match = _SECTION_KEY_RE.search(page)
     return f"{match.group(1).lower()} {match.group(2)}" if match else page.strip().lower()
 

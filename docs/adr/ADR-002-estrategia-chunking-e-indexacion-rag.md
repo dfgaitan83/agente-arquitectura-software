@@ -89,6 +89,39 @@
 - El índice sobrevive a reinicios y rebuilds gracias al volumen. `build_agent()` indexa solo si la colección está vacía.
 
 **Negativas**
-- Recuperación imperfecta en español (77,8 %).
+- Recuperación imperfecta en español (77,8 % con el corpus original; 72,2 % tras la ampliación, ver §7).
 - El corpus son síntesis propias y no los textos originales (por derechos de autor). Lo compensan las referencias completas de `FUENTES.md`.
 - Re-indexar exige `python -m src.rag ingest`, o vaciar el volumen para que el arranque lo haga.
+
+## 7. Actualización: ampliación del corpus con el temario completo (2026-11-30)
+
+**Cambio.** Se añadieron 5 documentos (fundamentos e ISO/IEC/IEEE 42010, ISO/IEC 25010 y Utility Tree, estilos y patrones, monolitos/microservicios/DDD/comunicación, Zero Trust y RAG frente a fine-tuning). El corpus pasó de 10 archivos, 66 secciones y 94 fragmentos a **15 archivos, 163 secciones y 191 fragmentos**.
+
+**Decisiones de indexación añadidas:**
+
+| Decisión | Justificación |
+|----------|---------------|
+| `###` como unidad citable `"Sección N.M: Padre › Subtítulo"` | Las secciones largas del temario se dividen en subtemas. Cada fragmento conserva el título del padre (también en el texto vectorizado), y la cita apunta al subtema exacto. Los documentos anteriores no usan `###`, así que sus etiquetas no cambiaron (lo verifica `tests/test_examples_bank.py`). |
+| Párrafo de resumen al inicio de las secciones que enumeran | Una lista repartida en N subsecciones no cabe en un top-4. El resumen deja la enumeración completa en una sola unidad (las 8 características de ISO 25010, los 3 principios de Zero Trust). |
+| Huella SHA-256 del corpus (`corpus_fingerprint.txt` junto al índice) | Antes, `build_agent()` solo indexaba con el índice vacío, así que un contenedor reconstruido seguía con el corpus viejo guardado en el volumen. Ahora `RagIndex.is_stale()` re-indexa al arrancar si cambió cualquier documento. |
+
+**Resultados medidos:**
+
+| Medición | Antes | Después |
+|----------|-------|---------|
+| Temario nuevo (12 preguntas, agente completo con DeepSeek): documento esperado en el top-4 | — | 12/12 (todas en la posición 1); 0/12 respuestas con "no cubre" |
+| Evaluación formal original (18 preguntas): Hit Rate @ 4 | 77,8 % | **72,2 %** |
+| MRR @ 4 | 0,750 | **0,597** |
+
+**Análisis del trade-off.**
+- Se ganó cobertura: 5 temas del temario no existían.
+- Se perdió precisión de posición en las preguntas originales.
+- Causa: el **solapamiento temático** (sagas, DDD, hexagonal y arquitectura limpia aparecen en documentos viejos y nuevos) y un modelo de embeddings débil en español.
+  - En varias preguntas, la sección original esperada cae a la posición 2 o 3 detrás de una sección equivalente del documento nuevo. Eso baja el MRR sin perder contenido.
+  - En RAG-07 (SLA frente a SLO), un falso positivo (`monolitos_microservicios_ddd` §3.3) sacó del top-4 a la sección correcta.
+- **No se modificó el dataset de evaluación.**
+
+**Mitigaciones recomendadas** (además de las de §5):
+- deduplicar el contenido solapado, dejando un único documento por tema y referencias cruzadas;
+- búsqueda híbrida con BM25;
+- un modelo de embeddings multilingüe.

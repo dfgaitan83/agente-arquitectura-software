@@ -22,6 +22,11 @@ Este archivo funciona como la **única fuente de verdad del estado del proyecto*
   - `src/prompts.py`: categorías del clasificador ampliadas (Zero Trust caía en `directo`).
   - Verificación del temario (`eval/verify_temario.py`): 12/12 en el top-4 y 0 "no cubre".
   - Evaluación formal: 72,2 % / MRR 0,597 (antes 77,8 % / 0,750), por el solapamiento temático; documentado en ADR-002 §7.
+- **PDFs oficiales (2026-11-30):** el corpus quedó en 18 archivos, 210 secciones y 391 fragmentos; **todo en español** (requisito del autor, verificado por `tests/test_corpus_idioma.py`).
+  - Añadidos: CISA *Modelo de madurez de confianza cero v2.0* (ES, dominio público), el artículo "Norma ISO/IEC 25000" (Revista TIA, acceso abierto) y `04_compendio_estandares_diseno_arquitectonico.md`.
+  - NIST SP 800-207 y AWS Well-Architected se descartaron por estar en inglés: no se recuperaban nunca y AWS bajaba el Hit Rate a 66,7 %.
+  - `rag.py`: el título del PDF sale del nombre del archivo y se antepone a cada página al vectorizar.
+  - Resultado: evaluación formal 72,2 % / MRR 0,597; temario 12/12 y 0 "no cubre"; `pytest` → 428 passed.
 - **Credenciales:** rotadas el 2026-11-30 (nueva API key de DeepSeek y nuevo token de Telegram) y verificadas en el contenedor. `.env` sigue ignorado por git y por `.dockerignore`.
 - **Pendientes del usuario:**
   1. Mantener el equipo encendido, sin suspensión, y Docker Desktop con *Start when you sign in* activado.

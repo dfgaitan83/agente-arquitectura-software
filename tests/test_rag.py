@@ -12,6 +12,7 @@ Ejecutar:
     pytest tests/test_rag.py -m "not integration"   # solo unitarias (sin modelo)
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -351,3 +352,42 @@ def test_index_detects_stale_corpus_and_reingest_clears_it(tmp_path):
     assert index.is_stale(corpus)              # corpus cambió → hay que re-indexar
     index.ingest(corpus)
     assert not index.is_stale(corpus)
+
+
+# ---------------------------------------------------------------------------
+# PDFs reales del corpus
+# ---------------------------------------------------------------------------
+CORPUS_DIR = Path(__file__).resolve().parent.parent / "data" / "corpus"
+CORPUS_PDFS = sorted(CORPUS_DIR.glob("*.pdf"))
+
+
+def test_title_from_filename_strips_order_prefix_and_language_suffix():
+    from src.rag import _title_from_filename
+
+    assert _title_from_filename(Path("01_cisa_modelo_madurez_confianza_cero_v2_es.pdf")) == \
+        "cisa modelo madurez confianza cero v2"
+    assert _title_from_filename(Path("guia-ddd.pdf")) == "guia ddd"
+
+
+def test_pdf_embedding_text_uses_document_title_not_page_label():
+    chunk = Chunk("id", "texto de la página", "x.pdf", "Página 9", "cisa modelo madurez", 0, "pdf")
+    assert chunk.embedding_text() == "cisa modelo madurez\ntexto de la página"
+
+
+def test_pdf_title_comes_from_filename(tmp_path):
+    path = tmp_path / "03_guia_patrones_es.pdf"
+    _write_minimal_pdf(path, ["Contenido de prueba"])
+    assert read_pdf(path, path.name)[0].title == "guia patrones"
+
+
+@pytest.mark.parametrize("pdf", CORPUS_PDFS, ids=[p.name for p in CORPUS_PDFS])
+def test_corpus_pdfs_are_readable_and_cited_by_page(pdf):
+    sections = read_pdf(pdf, pdf.name)
+    assert len(sections) >= 5, "el PDF debe tener texto extraíble (no escaneado)"
+    assert all(re.fullmatch(r"Página \d+", s.page) for s in sections)
+    assert build_chunks(sections), "el PDF debe producir fragmentos indexables"
+
+
+def test_format_context_cites_pdf_page():
+    context = format_context([RetrievedChunk("texto", "01_cisa.pdf", "Página 10", "cisa", 0.7)])
+    assert context.startswith("[1] Fuente: 01_cisa.pdf | Página 10")

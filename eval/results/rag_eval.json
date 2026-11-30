@@ -125,9 +125,9 @@
         "score": 0.6375
       },
       {
-        "source": "calidad_iso25010_utility_tree.md",
-        "page": "Sección 5.2: Matriz de impacto y esfuerzo › Uso en arquitectura",
-        "score": 0.5801
+        "source": "tradeoffs_y_atam.md",
+        "page": "Sección 4: Los pasos del ATAM",
+        "score": 0.5653
       }
     ]
   },
@@ -162,9 +162,9 @@
         "score": 0.6685
       },
       {
-        "source": "tradeoffs_y_atam.md",
-        "page": "Sección 4: Los pasos del ATAM",
-        "score": 0.5126
+        "source": "04_compendio_estandares_diseno_arquitectonico.md",
+        "page": "Sección 7: Glosario: disponibilidad y operación",
+        "score": 0.6133
       }
     ]
   },
@@ -185,6 +185,11 @@
         "score": 0.6373
       },
       {
+        "source": "01_cisa_modelo_madurez_confianza_cero_v2_es.pdf",
+        "page": "Página 5",
+        "score": 0.551
+      },
+      {
         "source": "calidad_iso25010_utility_tree.md",
         "page": "Sección 6.2: Estructura estándar de un ADR › Secciones del ADR",
         "score": 0.5479
@@ -193,11 +198,6 @@
         "source": "fundamentos_arquitectura_ieee.md",
         "page": "Sección 5.3: Requerimientos funcionales y no funcionales › Restricciones",
         "score": 0.542
-      },
-      {
-        "source": "atributos_calidad_y_tacticas.md",
-        "page": "Sección 2: Escenarios de atributos de calidad",
-        "score": 0.5415
       }
     ]
   },
@@ -213,6 +213,11 @@
     "rank": null,
     "retrieved": [
       {
+        "source": "04_compendio_estandares_diseno_arquitectonico.md",
+        "page": "Sección 7: Glosario: disponibilidad y operación",
+        "score": 0.5413
+      },
+      {
         "source": "monolitos_microservicios_ddd.md",
         "page": "Sección 3.3: Microservicios › Comparación de los tres enfoques",
         "score": 0.5303
@@ -226,11 +231,6 @@
         "source": "calidad_iso25010_utility_tree.md",
         "page": "Sección 6.2: Estructura estándar de un ADR › Secciones del ADR",
         "score": 0.5033
-      },
-      {
-        "source": "principios_solid_y_ddd.md",
-        "page": "Sección 1: Principio de responsabilidad única (SRP)",
-        "score": 0.4973
       }
     ]
   },
@@ -256,14 +256,14 @@
         "score": 0.6204
       },
       {
-        "source": "estilos_patrones_arquitectonicos.md",
-        "page": "Sección 4.1: Modelo-Vista-Controlador (MVC) › Los tres componentes",
-        "score": 0.5785
-      },
-      {
         "source": "vistas_4mas1_y_c4.md",
         "page": "Sección 7: Modelo C4: cuatro niveles de abstracción",
         "score": 0.573
+      },
+      {
+        "source": "vistas_4mas1_y_c4.md",
+        "page": "Sección 6: Vista de escenarios: el \"+1\"",
+        "score": 0.5596
       }
     ]
   },
@@ -317,11 +317,6 @@
         "score": 0.7204
       },
       {
-        "source": "calidad_iso25010_utility_tree.md",
-        "page": "Sección 4.2: Árbol de utilidad (Utility Tree) › Priorización con la tupla [Importancia, Dificultad]",
-        "score": 0.4949
-      },
-      {
         "source": "principios_solid_y_ddd.md",
         "page": "Sección 2: Principio abierto/cerrado (OCP)",
         "score": 0.4881
@@ -330,6 +325,11 @@
         "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
         "page": "Sección 5: Consecuencias",
         "score": 0.4843
+      },
+      {
+        "source": "principios_solid_y_ddd.md",
+        "page": "Sección 3: Principio de sustitución de Liskov (LSP)",
+        "score": 0.4809
       }
     ]
   },
@@ -388,14 +388,14 @@
         "score": 0.5529
       },
       {
-        "source": "adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md",
-        "page": "Sección 3: Decisión",
-        "score": 0.548
-      },
-      {
         "source": "fundamentos_arquitectura_ieee.md",
         "page": "Sección 6.3: Requerimientos Arquitectónicamente Significativos (ASR) › Matriz ASR",
         "score": 0.5428
+      },
+      {
+        "source": "adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md",
+        "page": "Sección 5: Consecuencias",
+        "score": 0.533
       }
     ]
   },

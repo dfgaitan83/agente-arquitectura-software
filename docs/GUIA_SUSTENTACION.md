@@ -380,3 +380,29 @@ Las dos cosas, y se midieron por separado:
 - **Cobertura del temario:** 12/12 preguntas nuevas con el documento correcto en la posición 1 y 0 respuestas "el corpus no cubre", verificado con `python -m eval.verify_temario`. Se aclara que esas preguntas se usaron para depurar, así que no son una evaluación ciega.
 - **Precisión en la evaluación formal original:** Hit Rate de 77,8 % a 72,2 % y MRR de 0,750 a 0,597. El solapamiento temático entre documentos viejos y nuevos, con un modelo de embeddings débil en español, desplaza secciones esperadas.
 - **No se tocó el dataset.** Las mitigaciones (deduplicar, búsqueda híbrida y un modelo multilingüe) están en ADR-002 §7.
+
+---
+
+## PDFs oficiales en el corpus
+
+### Qué responder si preguntan "¿el bot usa documentos reales?"
+Sí. Además de las síntesis, indexa dos **PDFs reales en español, sin modificar**:
+- el *Modelo de madurez de confianza cero v2.0* de CISA, traducción oficial y de dominio público;
+- el artículo "Norma ISO/IEC 25000" de la Revista TIA (Universidad Distrital), de acceso abierto.
+
+Cada página se cita con su número:
+- "¿Cuáles son los cinco pilares del modelo de madurez de confianza cero de CISA?" → responde citando `01_cisa…pdf, Página 10`;
+- "¿Qué divisiones tiene la familia ISO/IEC 25000?" → responde citando `02_articulo…pdf, Página 2`.
+
+### Por qué no hay PDFs en inglés (decisión medida, ADR-002 §8)
+- NIST SP 800-207 y AWS Well-Architected se descargaron, pero en un experimento el PDF de NIST **nunca** salió en el top-4 de las 18 preguntas.
+- AWS (4 421 fragmentos) bajó el Hit Rate a 66,7 % y la ingesta a 373 s.
+- MiniLM no conecta preguntas en español con texto en inglés. El requisito "todo en español" es también la decisión técnica correcta, y `tests/test_corpus_idioma.py` lo hace cumplir.
+
+### Código nuevo: anclar las páginas de PDF a su documento
+- `read_pdf` toma el título del **nombre del archivo** (`_title_from_filename`), porque los metadatos de los PDFs suelen ser basura.
+- `Chunk.embedding_text()` antepone ese título a cada página.
+- Sin esto, una página de CISA salía primera para una pregunta sobre MVC, porque "Página 9" no aporta contexto semántico. Con el anclaje, la evaluación volvió a 72,2 % y el temario a 12/12.
+
+### Cómo añadir más PDFs en vivo
+Copiar el PDF en español en `data/corpus/` con un nombre descriptivo (por ejemplo `05_guia_microservicios_es.pdf`) y ejecutar `docker compose restart`. La huella SHA-256 del corpus cambia y el bot re-indexa solo al arrancar.

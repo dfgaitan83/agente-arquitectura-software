@@ -123,6 +123,13 @@ class Chunk:
         porque el título se repite en todas las secciones de un archivo y las
         volvía indistinguibles entre sí (medido: MRR 0.786 → 0.821).
         """
+        if self.doc_type == "pdf":
+            # Una página de PDF no tiene encabezado semántico ("Página 9" no aporta
+            # nada): se antepone el título del documento (tomado del nombre del
+            # archivo) para anclar el fragmento a su tema y que no compita con
+            # preguntas de otros temas (se observó una página del PDF de CISA
+            # como primer resultado de una pregunta sobre MVC).
+            return f"{self.title}\n{self.text}"
         heading = _SECTION_PREFIX.sub("", self.page)
         return f"{heading}\n{self.text}"
 
@@ -168,7 +175,10 @@ def read_pdf(path: Path, source: str) -> list[Section]:
     from pypdf import PdfReader  # Import local: solo se carga si hay PDFs.
 
     reader = PdfReader(str(path))
-    title = (reader.metadata.title if reader.metadata and reader.metadata.title else path.stem)
+    # El título se toma del NOMBRE DEL ARCHIVO (que se elige descriptivo, p. ej.
+    # "01_cisa_modelo_madurez_confianza_cero_v2_es.pdf") y no de los metadatos del
+    # PDF, que suelen ser basura ("cisa", el nombre de la revista, "Microsoft Word").
+    title = _title_from_filename(path)
     sections = []
     # enumerate(..., start=1): las páginas se citan desde 1, como en el documento impreso.
     for page_number, page in enumerate(reader.pages, start=1):
@@ -543,6 +553,16 @@ def corpus_fingerprint(corpus_path: Path) -> str:
 def _chunk_id(source: str, page: str, index: int) -> str:
     """ID determinista: los primeros 16 hex del SHA-1 de 'fuente|página|índice'."""
     return hashlib.sha1(f"{source}|{page}|{index}".encode("utf-8")).hexdigest()[:16]
+
+
+def _title_from_filename(path: Path) -> str:
+    """
+    "01_cisa_modelo_madurez_confianza_cero_v2_es.pdf" → "cisa modelo madurez confianza cero v2".
+    Quita el prefijo numérico de orden y el sufijo de idioma "_es".
+    """
+    stem = re.sub(r"^\d+[_\-\s]*", "", path.stem)
+    stem = re.sub(r"[_\-]es$", "", stem)
+    return re.sub(r"[_\-]+", " ", stem).strip() or path.stem
 
 
 def _normalize_whitespace(text: str) -> str:

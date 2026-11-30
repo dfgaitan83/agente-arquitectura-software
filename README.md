@@ -9,7 +9,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 
 **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software
 
-> **Estado:** las 6 fases están completas y verificadas en local, con 403 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
+> **Estado:** las 6 fases están completas y verificadas en local, con 428 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
 
 ## Contenido
 1. [Stack tecnológico](#1-stack-tecnológico)
@@ -72,7 +72,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── router.py           # Etapas 1–5: classify, plan_route (if/elif), generate, Agent.answer
 │   └── bot.py              # Telegram long polling
 ├── data/
-│   ├── corpus/             # 12 síntesis del temario + adr_dominio/ (3 ADRs) + FUENTES.md (41 referencias)
+│   ├── corpus/             # 2 PDFs oficiales en español + 13 síntesis + adr_dominio/ (3 ADRs) + FUENTES.md (43 referencias)
 │   ├── examples.json       # Banco few-shot: 100 ejemplos (25 × 4 categorías)
 │   ├── build_examples.py   # Generador reproducible del banco
 │   └── chroma_db/          # Índice vectorial (generado, no versionado)
@@ -82,7 +82,7 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 │   ├── metrics.py                  # Hit Rate, MRR, rúbrica C1–C5, detector de fuga
 │   ├── evaluate_rag.py · compare_fewshot.py
 │   └── results/                    # Informes reales (v1_* = corrida previa a la corrección)
-├── tests/                  # 403 pruebas pytest (DeepSeek y Telegram simulados)
+├── tests/                  # 428 pruebas pytest (DeepSeek y Telegram simulados)
 ├── docs/
 │   ├── adr/                # ADR-001 (modelo + few-shot), ADR-002 (RAG), ADR-003 (enrutamiento)
 │   ├── GUIA_SUSTENTACION.md
@@ -110,7 +110,8 @@ Mensaje Telegram ─► src/bot.py (límite de tasa, "escribiendo...", asyncio.t
 - **Lectura.** Una sección citable por página de PDF (`"Página N"`), por encabezado `##` (`"Sección N: Título"`) o por subencabezado `###` (`"Sección N.M: Padre › Subtítulo"`, que lleva el contexto del padre al fragmento).
 - **Chunking.** 800 caracteres con 150 de solapamiento, siempre dentro de la sección.
 - **Metadatos y IDs.** `source`, `page`, `title`, `chunk_index`, `doc_type`; IDs SHA-1 deterministas.
-- **Corpus actual.** 15 documentos, 163 secciones, 191 fragmentos (ampliado con el temario completo, ver §5.3).
+- **Corpus actual.** 18 documentos (2 PDFs oficiales + 16 Markdown), 210 secciones, 391 fragmentos. **Todo en español** (requisito del autor, verificado por `tests/test_corpus_idioma.py`). Ver §5.3 y §5.4.
+- **PDFs.** Cada página es una unidad citable: `[Fuente: 01_cisa_modelo_madurez_confianza_cero_v2_es.pdf, Página 10]`. El título del documento se toma del nombre del archivo y se antepone a cada página al vectorizar, para anclar el fragmento a su tema. Para añadir otro PDF basta con copiarlo en `data/corpus/` con un nombre descriptivo y reiniciar: el bot re-indexa solo.
 - **Re-indexación automática.** Se guarda una huella SHA-256 del corpus junto al índice (`corpus_fingerprint.txt`). Si el corpus cambia, `build_agent()` re-indexa al arrancar, así que basta con `docker compose up -d --build`.
 
 ### Motor de decisión (`src/router.py`), ver [ADR-003](docs/adr/ADR-003-criterio-logica-decision-y-enrutamiento.md)
@@ -148,7 +149,7 @@ Hay acierto si el **documento y la sección** esperados aparecen entre los 4 fra
 
 | Métrica | Resultado |
 |---------|-----------|
-| **Hit Rate @ 4** (corpus actual, 191 fragmentos) | **13/18 = 72,2 %** |
+| **Hit Rate @ 4** (corpus actual, 391 fragmentos) | **13/18 = 72,2 %** |
 | MRR @ 4 (corpus actual) | 0,597 |
 | Hit Rate @ 4 / MRR con el corpus original (94 fragmentos) | 14/18 = 77,8 % / 0,750 |
 
@@ -210,7 +211,35 @@ Se añadieron 5 documentos, todos con encabezados `##`/`###` y fuentes reales en
 
 Las 12 preguntas de `python -m eval.verify_temario` se usaron para depurar, así que **no son una evaluación ciega**.
 
-### 5.4 Trazas reales ([TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md))
+### 5.4 PDFs oficiales en español y compendio
+
+**Qué se añadió.**
+- **`01_cisa_modelo_madurez_confianza_cero_v2_es.pdf`**: CISA, *Modelo de madurez de confianza cero v2.0* (2023). Es la traducción oficial al español, de dominio público y marcada TLP:CLEAR. 32 páginas.
+- **`02_articulo_norma_iso_iec_25000_udistrital_es.pdf`**: "Norma ISO/IEC 25000", *Revista TIA*, Universidad Distrital (2015). Revista de acceso abierto. 7 páginas.
+- **`04_compendio_estandares_diseno_arquitectonico.md`**: glosario de repaso con todos los conceptos del temario, cada uno con la referencia al documento que lo desarrolla.
+
+**Descartados, con medición.** Se descargaron también los PDFs oficiales NIST SP 800-207 y AWS Well-Architected Framework, pero están **en inglés**. Un experimento con índices aparte mostró:
+
+| Variante | Fragmentos | Hit Rate @ 4 (18) | ¿PDF en algún top-4? | Indexar al arrancar |
+|----------|------------|-------------------|----------------------|---------------------|
+| Corpus (191) | 191 | 72,2 % | — | ~20 s |
+| + NIST (inglés) | 447 | 72,2 % | 0/18: nunca se recupera | 53 s |
+| + NIST + AWS (inglés) | 4 421 | **66,7 %** | 0/18 | **373 s** |
+
+El modelo de embeddings no conecta preguntas en español con texto en inglés, así que esos PDFs no aportaban y diluían el índice. Además, el de AWS es "All rights reserved". El PDF en español de Microsoft (`learn.microsoft.com/es-es/.../toc.pdf`) resultó estar en inglés, y la guía DDD N-Capas ya no existe en el sitio de descargas de Microsoft.
+
+**Resultado con los PDFs en español** (tras anclar cada página al título del documento):
+
+| Medición | Resultado |
+|----------|-----------|
+| "¿Cuáles son los cinco pilares del modelo de madurez de confianza cero de CISA?" | Responde los 5 pilares y las 3 capacidades citando `01_cisa…pdf, Página 10` |
+| "¿Qué divisiones tiene la familia de normas ISO/IEC 25000?" | Responde citando `02_articulo…pdf, Página 2` |
+| Temario (12 preguntas, `eval.verify_temario`) | 12/12 en el top-4 · 0 "no cubre" |
+| Evaluación formal (18 preguntas) | 72,2 % / MRR 0,597, igual que sin los PDFs |
+
+**Hallazgo corregido.** Sin el anclaje por título, una página del PDF de CISA salía primera para "¿Qué responsabilidad tiene el controlador en MVC?". El motivo: la etiqueta "Página 9" no da contexto semántico. La evaluación formal había caído a 66,7 % y aparecía un "no cubre" en el temario. Ahora `Chunk.embedding_text()` antepone el título del documento a cada página de PDF.
+
+### 5.5 Trazas reales ([TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md))
 
 Son 13 conversaciones reales que cubren las 5 categorías (`conceptual` × 4, `patron` × 2, `calculo` × 3, `tradeoff` × 2, `directo` × 2). Incluyen **2 fallos de decisión con su corrección verificada**:
 1. **Alucinación de una cita desde un ejemplo few-shot (CMP-03).** Se corrigió con una advertencia en los ejemplos y un recordatorio de citación.
@@ -265,8 +294,8 @@ pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env               # y completar las 2 credenciales
 
-pytest -q                          # 403 pruebas (no gasta tokens)
-python -m src.rag ingest           # indexa el corpus → 191 fragmentos
+pytest -q                          # 428 pruebas (no gasta tokens)
+python -m src.rag ingest           # indexa el corpus → 391 fragmentos (2 PDFs + 16 Markdown)
 python -m src.router "¿Qué disponibilidad tienen dos servidores de 99 % en paralelo?"   # respuesta + traza
 python -m src.bot                  # bot de Telegram en long polling
 

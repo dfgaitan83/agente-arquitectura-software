@@ -125,3 +125,28 @@
 - deduplicar el contenido solapado, dejando un único documento por tema y referencias cruzadas;
 - búsqueda híbrida con BM25;
 - un modelo de embeddings multilingüe.
+
+## 8. Actualización: PDFs oficiales y requisito de idioma (2026-11-30)
+
+**Requisito del autor.** Todo el corpus debe estar en español.
+
+**Decisión.** Se indexan PDFs oficiales **en español**:
+- CISA *Modelo de madurez de confianza cero v2.0*, de dominio público;
+- el artículo "Norma ISO/IEC 25000" de la Revista TIA, de acceso abierto.
+
+Ambos se guardan sin modificar, junto con un glosario del temario (`04_compendio_estandares_diseno_arquitectonico.md`). El corpus quedó en 18 archivos, 210 secciones y 391 fragmentos.
+
+**Alternativa descartada con datos: PDFs oficiales en inglés** (NIST SP 800-207 y AWS Well-Architected). Se probaron en índices aparte:
+- con NIST, el PDF no apareció en ningún top-4 de las 18 preguntas;
+- con NIST y AWS (4 421 fragmentos), el Hit Rate bajó a 66,7 % y la ingesta subió a 373 s.
+
+`all-MiniLM-L6-v2` no hace recuperación entre idiomas español-inglés de forma útil. El requisito de idioma coincide con la evidencia técnica y queda protegido por `tests/test_corpus_idioma.py`.
+
+**Decisión de indexación: anclar cada página de PDF al título del documento.**
+- **Motivo.** En Markdown se vectoriza `encabezado + texto`. En un PDF el "encabezado" sería `Página N`, que no aporta nada, y sus metadatos de título suelen ser basura (`"cisa"`, el nombre de la revista).
+- **Solución.** El título se deriva del nombre del archivo (`_title_from_filename`) y `Chunk.embedding_text()` lo antepone a cada página.
+- **Medido:**
+  - sin anclaje, una página de CISA era el primer resultado para una pregunta sobre MVC, la evaluación formal caía a 66,7 % y el temario a 11/12;
+  - con anclaje, MVC recupera sus secciones en las posiciones 1 y 2, la evaluación vuelve a 72,2 % / MRR 0,597 y el temario a 12/12.
+
+**Observación de fragilidad.** Cambiar una sola palabra del glosario movió la evaluación entre 12/18 y 13/18. Con 18 preguntas y un modelo débil en español, diferencias de ±1 pregunta están dentro del ruido.

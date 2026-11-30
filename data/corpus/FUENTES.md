@@ -4,7 +4,9 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 
 ## Naturaleza del corpus
 
-- Los documentos de `data/corpus/` son **síntesis originales en español** escritas para este proyecto a partir de las fuentes listadas abajo. No son copias ni traducciones literales de material con derechos de autor.
+- Los dos archivos `.pdf` son **documentos reales, descargados de su fuente oficial y sin modificar** (ver [42] y [43]).
+  Cada página se cita como "Página N". Todo el corpus está en español (requisito del autor, verificado por `tests/test_corpus_idioma.py`).
+- Los documentos `.md` de `data/corpus/` son **síntesis originales en español** escritas para este proyecto a partir de las fuentes listadas abajo. No son copias ni traducciones literales de material con derechos de autor.
 - Cada documento indica al inicio sus fuentes base, con capítulo o sección cuando aplica. Así una afirmación citada por el agente (documento + sección) se puede contrastar con la fuente original.
 - Los ADRs de `adr_dominio/` son **decisiones de ejemplo propias** sobre un sistema ficticio ("PedidosUni"). Usan el formato de Nygard e ilustran la aplicación de los patrones y compromisos del corpus.
 - Se eligió el español para que coincida con el idioma de las preguntas de los usuarios en Telegram (ver ADR-002 del agente en la Fase 6).
@@ -29,6 +31,9 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 | `estilos_patrones_arquitectonicos.md` | [6], [9], [10], [29], [30] |
 | `monolitos_microservicios_ddd.md` | [7], [8], [11], [15], [16], [31]–[35] |
 | `seguridad_zerotrust_ia_rag.md` | [36]–[41] |
+| `01_cisa_modelo_madurez_confianza_cero_v2_es.pdf` (**PDF oficial, original sin modificar**) | [42] |
+| `02_articulo_norma_iso_iec_25000_udistrital_es.pdf` (**PDF original sin modificar**) | [43] |
+| `04_compendio_estandares_diseno_arquitectonico.md` (glosario de repaso) | todas las anteriores, [42], [43] |
 
 ## Referencias completas
 
@@ -73,3 +78,5 @@ Este archivo **no se indexa** (está en `EXCLUDED_FILES` de `src/rag.py`). Docum
 39. Lewis, P., Perez, E., Piktus, A. et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. *Advances in Neural Information Processing Systems 33 (NeurIPS 2020)*. https://arxiv.org/abs/2005.11401
 40. Hu, E. J., Shen, Y., Wallis, P. et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. https://arxiv.org/abs/2106.09685
 41. Brown, T. B., Mann, B., Ryder, N. et al. (2020). Language Models are Few-Shot Learners. *NeurIPS 2020*. https://arxiv.org/abs/2005.14165
+42. Cybersecurity and Infrastructure Security Agency (CISA) (2023). *Modelo de madurez de confianza cero*, versión 2.0 (abril de 2023), traducción oficial al español. TLP:CLEAR (divulgación no limitada; obra del gobierno de EE. UU.). https://www.cisa.gov/sites/default/files/2024-05/zero_trust_maturity_model_v2_508%20%281%29_ES.pdf
+43. "Norma ISO/IEC 25000". *Revista Tecnología, Investigación y Academia (TIA)*, Universidad Distrital Francisco José de Caldas, Vol. 3, No. 2 (julio-diciembre 2015), pp. 26-32. ISSN 2344-8288. Revista de acceso abierto. https://revistas.udistrital.edu.co/index.php/tia/article/download/8373/11349

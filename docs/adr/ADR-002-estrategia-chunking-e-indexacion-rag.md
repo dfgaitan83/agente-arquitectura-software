@@ -156,3 +156,8 @@ Ambos se guardan sin modificar, junto con un glosario del temario (`04_compendio
 - Ganancia: 5/5 preguntas propias del libro con el libro en la posición 1, y el temario se mantiene en 12/12.
 - Costo: la evaluación formal baja a 66,7 % (MRR 0,542). Es el mismo trade-off de cobertura frente a precisión de §7: cuanto más grande el índice, más competencia por las 4 posiciones con un modelo de embeddings débil en español.
 
+**Limitación conocida observada (2026-11-30): CQRS.**
+- **Síntoma.** "¿Qué es CQRS?" no recupera `patrones_sistemas_distribuidos.md` §1, aunque está indexada. El top-4 lo ocupan páginas del libro de Reynoso (scores 0,47–0,49), y el agente responde que el corpus no cubre el punto.
+- **Causa.** El acrónimo inglés "CQRS" en una consulta corta y en español aporta poca señal a `all-MiniLM-L6-v2`; las 1166 páginas del libro compiten por las 4 posiciones. Es la misma causa raíz del fallo CMP-03 (`docs/TRAZAS_EVIDENCIA.md`).
+- **Comportamiento correcto ante el fallo.** El agente **no inventa**: declara que los fragmentos no cubren CQRS y cita lo que sí recuperó. La regla de "solo responder desde el contexto" funciona.
+- **Mejoras posibles (no aplicadas antes de la entrega para no alterar la evaluación medida):** recuperación híbrida (BM25 + vectores) que premie coincidencias exactas de siglas, o un modelo de embeddings multilingüe (por ejemplo `paraphrase-multilingual-MiniLM-L12-v2`), y luego volver a medir con `eval/evaluate_rag.py`.

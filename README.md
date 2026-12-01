@@ -409,12 +409,16 @@ docker compose up -d --build               # construye la imagen e inicia el bot
 docker compose logs --tail=30              # debe mostrar "Application started" sin errores
 ```
 
-En el primer arranque el volumen `./data/chroma_db` está vacío y el bot **indexa el corpus solo** (1557 fragmentos; un par de minutos en CPU). Después basta con escribirle `/start` al bot en Telegram.
+En el primer arranque el volumen `./data/chroma_db` está vacío y el bot **indexa el corpus solo** (1557 fragmentos; unos 6 minutos en CPU, medido el 2026-11-30). El build de la imagen tarda unos 12 minutos la primera vez.
+
+**Verificado el 2026-11-30 exactamente así:** clon limpio desde GitHub, `docker compose build` (11 min 45 s, sin errores), volumen vacío → re-indexación automática y consulta real por la ruta RAG con DeepSeek (`error: null`).
+
+> **Limitación conocida:** la pregunta corta "¿Qué es CQRS?" no recupera su sección (el agente responde que el corpus no lo cubre, sin inventar). Causa y mejoras posibles en [ADR-002](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md), "Limitación conocida observada". Después basta con escribirle `/start` al bot en Telegram.
 
 **Comprobaciones rápidas, sin Telegram:**
 
 ```bash
-docker compose exec agente python -m src.router "¿Qué es CQRS?"                          # ruta RAG con citas
+docker compose exec agente python -m src.router "¿Qué es un circuit breaker?"           # ruta RAG con citas
 docker compose exec agente python -m src.router "Dos servidores de 99 % en paralelo"     # ruta HERRAMIENTA
 docker compose exec agente python -m src.rag search "circuit breaker"                     # recuperación top-4
 tail -n 3 logs/traces.jsonl                                                               # trazas de la Etapa 5
@@ -433,7 +437,7 @@ Los mismos comandos de §9.1, sin `sudo chown` (en Windows y macOS no hace falta
 | Estado | `docker compose ps` (debe decir `Up`) |
 | Logs en vivo | `docker compose logs -f` |
 | Trazas en vivo | `tail -f logs/traces.jsonl` |
-| Consulta de prueba sin Telegram | `docker compose exec agente python -m src.router "¿Qué es CQRS?"` |
+| Consulta de prueba sin Telegram | `docker compose exec agente python -m src.router "¿Qué es un circuit breaker?"` |
 | Re-indexar el corpus | `docker compose run --rm agente python -m src.rag ingest` |
 | Actualizar a la última versión | `git pull && docker compose up -d --build` |
 | Detener | `docker compose down` |

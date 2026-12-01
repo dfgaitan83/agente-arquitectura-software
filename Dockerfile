@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Decisiones de diseño:
 #   1. Base "python:3.11-slim": versión exigida por el proyecto y ligera.
-#   2. torch CPU-only: la VM Standard_B2s no tiene GPU; evita ~2 GB de CUDA.
+#   2. torch CPU-only: ni Render ni un servidor estándar tienen GPU; evita ~2 GB de CUDA.
 #   3. El modelo de embeddings se descarga EN EL BUILD, así el contenedor
 #      arranca sin depender de Internet para Hugging Face.
 #   4. Se ejecuta con un usuario sin privilegios (principio de mínimo privilegio).

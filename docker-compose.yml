@@ -1,5 +1,5 @@
 # =============================================================================
-# docker-compose.yml — Orquestación del agente en la VM de Azure
+# docker-compose.yml — Orquestación del agente en cualquier servidor con Docker
 # -----------------------------------------------------------------------------
 # - restart: unless-stopped -> si el proceso cae o la VM se reinicia, Docker
 #   vuelve a levantar el bot automáticamente (operación 24/7).

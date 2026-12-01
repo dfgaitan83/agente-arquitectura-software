@@ -162,13 +162,6 @@ class FewShotSelector:
         """Modo de selección activo."""
         return self._mode
 
-    def count_by_category(self) -> dict[str, int]:
-        """Cantidad de ejemplos por categoría (útil para verificar el banco)."""
-        counts: dict[str, int] = {}
-        for example in self._examples:
-            counts[example.category] = counts.get(example.category, 0) + 1
-        return counts
-
     def select(self, query: str, category: str, n: int = 3) -> list[Example]:
         """
         Devuelve los ``n`` ejemplos más pertinentes de la categoría indicada.

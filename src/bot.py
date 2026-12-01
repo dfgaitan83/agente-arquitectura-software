@@ -8,7 +8,8 @@ Propósito:
 Por qué Long Polling:
     El bot pregunta periódicamente a Telegram si hay mensajes nuevos
     (``getUpdates``). No necesita dominio, IP pública fija ni certificado HTTPS,
-    a diferencia de un webhook. Por eso funciona tal cual en la VM de Azure.
+    a diferencia de un webhook. Por eso funciona tal cual en Render, en un
+    servidor propio o en un equipo local.
 
 Decisiones de diseño:
     - ``Agent.answer`` es síncrono (SDK de OpenAI y ChromaDB bloquean). Se ejecuta

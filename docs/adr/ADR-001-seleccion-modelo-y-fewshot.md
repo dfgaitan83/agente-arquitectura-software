@@ -15,7 +15,7 @@ Restricciones del proyecto:
 | Restricción | Implicación |
 |-------------|-------------|
 | Modalidad académica **Ruta 2: Few-Shot Dinámico** | La adaptación al dominio no puede cambiar los pesos del modelo: se hace cambiando el contexto del prompt. |
-| VM Azure `Standard_B2s` (2 vCPU, 4 GB RAM, sin GPU) | No es viable alojar un LLM local de calidad suficiente. El modelo debe consumirse por API. |
+| Servidor sin GPU (plan original: VM Azure `Standard_B2s`, 2 vCPU y 4 GB; producción final: Render Free, 512 MB) | No es viable alojar un LLM local de calidad suficiente. El modelo debe consumirse por API. |
 | Presupuesto personal y operación 24/7 | Costo por token bajo; dos llamadas por mensaje (clasificar + generar). |
 | Sustentación línea por línea | SDK simple y conocido. Nada de frameworks de agentes. |
 | Salida estructurada para el clasificador | El proveedor debe soportar un modo JSON. |

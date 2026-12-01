@@ -76,10 +76,6 @@ class TestSelector:
         with pytest.raises(ValueError):
             FewShotSelector([], mode="coseno")
 
-    def test_count_by_category(self, bank_file):
-        counts = FewShotSelector(load_examples(bank_file)).count_by_category()
-        assert counts == {"patron": 3, "conceptual": 1}
-
 
 class TestTextHelpers:
     def test_tokens_remove_accents_stopwords_and_punctuation(self):

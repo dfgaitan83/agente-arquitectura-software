@@ -13,9 +13,9 @@ Guía para explicar el agente en la sustentación técnica. Se completa fase a f
 - **`_get_int()`.** Valida que `RAG_TOP_K` y `FEWSHOT_N` sean enteros positivos.
 
 ### Docker
-- **Pregunta probable: "¿por qué torch CPU?"** La VM `Standard_B2s` no tiene GPU. La variante CPU pesa unos 200 MB, frente a unos 2 GB de la versión con CUDA.
+- **Pregunta probable: "¿por qué torch CPU?"** El servidor de producción (Render) no tiene GPU. La variante CPU pesa unos 200 MB, frente a unos 2 GB de la versión con CUDA.
 - **Pregunta probable: "¿por qué descargar el modelo en el build?"** El contenedor arranca sin depender de Hugging Face y el primer mensaje no espera la descarga.
-- **`restart: unless-stopped`.** Si el proceso cae o la VM se reinicia, Docker lo vuelve a levantar.
+- **`restart: unless-stopped`.** Si el proceso cae o el servidor se reinicia, Docker lo vuelve a levantar.
 - **Volúmenes.** `chroma_db` y `logs` sobreviven a `docker compose build`. El corpus se monta en solo lectura (`:ro`).
 
 ---
@@ -313,14 +313,15 @@ pytest tests/test_examples_bank.py -q
    - "¿Me recomiendas una receta de arepas?" → DIRECTO.
 3. **Código (3 min).** `Agent.answer` → `classify` → `plan_route` (el `if/elif`) → `FewShotSelector.select` → `_generate` → `TraceLogger.write`.
 4. **Evidencia (2 min).**
-   - `pytest -q` (397 en verde, sin tokens).
+   - `pytest -q` (501 en verde y 1 omitida, sin tokens).
    - `eval/results/rag_eval.md`.
    - El caso CMP-03 en `TRAZAS_EVIDENCIA.md`.
 
 ### Checklist antes de la sustentación
-- [ ] Rotar las credenciales que se compartieron durante el desarrollo (DeepSeek: nueva key; Telegram: `/revoke` en @BotFather) y actualizar `.env` en la VM.
-- [ ] Equipo encendido, sin suspensión y con Docker Desktop activo: `docker compose ps` en estado `Up` y el bot respondiendo `/start`.
-- [ ] Docker Desktop con *Start Docker Desktop when you sign in* activado, por si el equipo se reinicia.
+- [ ] Rotar las credenciales que se compartieron durante el desarrollo (DeepSeek: nueva key; Telegram: `/revoke` en @BotFather) y actualizarlas en el panel de Render (*Environment*).
+- [ ] Render en verde: `https://agente-arquitectura-software.onrender.com/health` → 200 y el bot respondiendo `/start`.
+- [ ] Cron externo de `/health` (cada 5 min) activo.
+- [ ] **No** ejecutar el bot en local a la vez que Render (409 Conflict).
 - [ ] Una terminal con `tail -f logs/traces.jsonl` lista para mostrar las trazas en vivo.
 
 ---
@@ -329,7 +330,8 @@ pytest tests/test_examples_bank.py -q
 
 ### Qué se desplegó y por qué así
 - **Historial.** El plan era una VM de Azure, pero la suscripción se bloqueó. Hugging Face Spaces con Docker pasó a exigir un plan de pago.
-- **Decisión.** Correr **la misma imagen Docker** con `docker compose up -d --build` en Docker Desktop.
+- **Primera decisión.** Correr **la misma imagen Docker** con `docker compose up -d --build` en Docker Desktop (sección actual).
+- **Decisión final.** Producción en **Render.com** con el mismo `Dockerfile` (ver "Despliegue en Render.com" más abajo), porque no depende de que el equipo del autor esté encendido.
 - **Por qué es válido como producción del bot.** El long polling solo abre conexiones **salientes**: no hay puertos expuestos, ni IP pública, ni certificados. Lo único que cambia entre "local" y "VM en la nube" es la máquina que ejecuta el mismo `docker compose`.
 - **Por qué no quedó código de Hugging Face.** El servidor HTTP del puerto 7860 solo existía para el healthcheck de HF, así que se **revirtió** (YAGNI): un puerto abierto sin necesidad es superficie de ataque.
 - **Qué se conservó.** El manejo de `InvalidToken` sin filtrar el token: es una mejora de seguridad válida en cualquier entorno.
@@ -354,7 +356,7 @@ tail -f logs/traces.jsonl                           # trazas persistidas en el v
 - Logs: `Bot iniciado en modo Long Polling.` y `Application started`, sin errores. El token es válido.
 - `docker compose exec` con una consulta real → `calculo` / `HERRAMIENTA`, A = 0.9999 en 1,9 s, `error=None`. La clave de DeepSeek es válida y la traza quedó en el volumen.
 
-### Limitación declarada
+### Limitación declarada (y por qué se pasó a Render)
 "24/7" en un equipo local depende de que el equipo esté encendido, sin suspensión y con Docker Desktop iniciando con la sesión. Para una disponibilidad real de servidor, el mismo `docker compose up -d --build` se ejecuta en cualquier VM Linux con `systemctl enable docker` (README §9). Si el jurado pregunta por la disponibilidad del propio despliegue, este es un buen ejemplo de trade-off disponibilidad frente a costo: ADR-001 y `disponibilidad_y_slas.md` §6.
 
 ---
@@ -452,8 +454,9 @@ Porque **la evaluación puntúa el texto crudo**. La rúbrica C1/C2 detecta cita
 
 ### Pregunta probable: "¿por qué construir el índice en la imagen?"
 Por una **medición**, no por intuición:
-- la ingesta de 391 fragmentos llega a **664 MB** de RAM y Render Free da **512 MB**;
-- un proceso que solo carga el índice ya construido y responde usa **444 MB**.
+- la ingesta de 391 fragmentos (el corpus de ese momento) llega a **664 MB** de RAM y Render Free da **512 MB**;
+- un proceso que solo carga el índice ya construido y responde usa **444 MB**;
+- con el corpus actual (**1557 fragmentos**, tras añadir el libro de Reynoso) la ingesta es todavía más pesada, así que indexar en el build es aún más necesario.
 
 Con el índice dentro de la imagen, el arranque en Render nunca indexa: la huella SHA-256 del corpus coincide y `is_stale()` devuelve `False`. Es un trade-off: la imagen pesa un poco más y el build tarda más, a cambio de un arranque viable en 512 MB.
 

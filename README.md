@@ -9,7 +9,9 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 
 **Repositorio:** https://github.com/dfgaitan83/agente-arquitectura-software
 
-> **Estado:** las 6 fases están completas y verificadas en local, con 501 pruebas, evaluación real, trazas reales e imagen Docker construida. **En producción** corre como contenedor Docker aislado (`docker compose up -d --build`), conectado a Telegram y verificado el 2026-11-30 ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
+> **Estado:** las 6 fases están completas y verificadas, con 501 pruebas, evaluación real y trazas reales. **En producción** corre en **Render.com** como contenedor Docker construido con el `Dockerfile` de este repositorio, conectado a Telegram 24/7 (un cron externo consulta `/health` cada 5 minutos). Verificado el 2026-11-30: `GET /health` → `200 {"status": "ok"}` ([sección 9](#9-despliegue-productivo-en-contenedor-docker)).
+>
+> **Docente:** la guía para desplegarlo en su servidor está en [§9.1](#91-guía-de-despliegue-para-la-docente) y la lista de documentos que usa el agente, en [§11](#11-documentos-usados-por-el-agente-corpus-y-ejemplos).
 
 ## Contenido
 1. [Stack tecnológico](#1-stack-tecnológico)
@@ -22,6 +24,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 8. [Ejecución local (reproducible)](#8-ejecución-local-reproducible)
 9. [Despliegue productivo en contenedor Docker (local y Render.com)](#9-despliegue-productivo-en-contenedor-docker)
 10. [Documentación y decisiones](#10-documentación-y-decisiones)
+11. [Documentos usados por el agente (corpus y ejemplos)](#11-documentos-usados-por-el-agente-corpus-y-ejemplos)
 
 ---
 
@@ -35,7 +38,7 @@ Agente conversacional especializado en **Arquitectura de Software**, construido 
 | Embeddings | `all-MiniLM-L6-v2` (sentence-transformers, CPU local, 384 dimensiones) |
 | Extracción | `pypdf` (PDF, por página) y lectura nativa (`.md` por sección, `.txt`) |
 | Canal | Telegram Bot API, `python-telegram-bot` 21 (long polling) |
-| Despliegue | Contenedor Docker aislado con docker-compose (`restart: unless-stopped`, volúmenes persistentes), en local con Docker Desktop o en cualquier VM Linux |
+| Despliegue | Contenedor Docker. Producción en Render.com (`render.yaml`, mismo `Dockerfile`); en cualquier servidor con docker-compose (`restart: unless-stopped`, volúmenes persistentes) |
 
 ## 2. Pipeline de 5 etapas
 
@@ -364,9 +367,15 @@ Con Docker en local: `docker compose up -d --build` y después `docker compose l
 
 ## 9. Despliegue productivo en contenedor Docker
 
-El agente se ejecuta en producción como un **contenedor Docker aislado** orquestado con `docker-compose.yml`. Es la misma imagen que se puede migrar sin cambios a cualquier VM Linux.
+El agente se ejecuta como un **contenedor Docker aislado**. La misma imagen (`Dockerfile`) corre en tres escenarios sin cambios de código:
 
-> **Historial de la decisión.** El plan original era una VM de Azure (`Standard_B2s`), pero la suscripción se bloqueó. Después se evaluó Hugging Face Spaces, que ahora exige un plan de pago para Spaces con Docker. Se optó por Docker Desktop en el equipo del autor. El bot usa **long polling** (conexiones **salientes** a `api.telegram.org` y `api.deepseek.com`), así que **no requiere abrir puertos**, ni IP pública, ni dominio, ni certificados.
+| Escenario | Cómo | Estado |
+|-----------|------|--------|
+| **Producción** | Render.com, Web Service Docker definido en `render.yaml` (`autoDeploy` desde `main`) | ✅ Activo 24/7; `/health` → 200 (2026-11-30) |
+| Servidor propio / VM Linux | `docker compose up -d --build` | Ver [§9.1](#91-guía-de-despliegue-para-la-docente) |
+| Equipo local | Docker Desktop + `docker compose up -d --build` | Verificado el 2026-11-30 (entorno de desarrollo) |
+
+> **Historial de la decisión.** El plan original era una VM de Azure (`Standard_B2s`), pero la suscripción se bloqueó. Después se evaluó Hugging Face Spaces, que ahora exige un plan de pago para Spaces con Docker. Primero se usó Docker Desktop en el equipo del autor y finalmente **Render.com** (plan gratuito, mismo `Dockerfile`), que no depende de que el equipo esté encendido. El bot usa **long polling** (conexiones **salientes** a `api.telegram.org` y `api.deepseek.com`), así que **no requiere abrir puertos**, ni IP pública, ni dominio, ni certificados.
 
 ### Qué garantiza el contenedor
 
@@ -380,15 +389,42 @@ El agente se ejecuta en producción como un **contenedor Docker aislado** orques
 | Arranque autónomo | Si el índice está vacío, `build_agent()` indexa el corpus al iniciar. |
 | Logs acotados | Rotación `json-file` de 10 MB × 3 archivos. |
 
-### Puesta en marcha (local con Docker Desktop, o cualquier VM Linux con Docker Engine)
+### 9.1 Guía de despliegue para la docente
+
+**Requisitos del servidor:** Linux con Docker Engine y el plugin `docker compose`, unos 4 GB de RAM y salida a Internet (no hace falta abrir puertos, ni IP pública, ni dominio, ni HTTPS). El primer build tarda unos minutos porque descarga torch (CPU), el modelo de embeddings e indexa el corpus.
+
+**Credenciales: use las suyas.** El repositorio no incluye secretos. Necesita:
+- una clave de DeepSeek (`DEEPSEEK_API_KEY`, en https://platform.deepseek.com);
+- un bot de Telegram propio: en Telegram, hablar con **@BotFather**, enviar `/newbot` y copiar el token (`TELEGRAM_BOT_TOKEN`).
+
+> ⚠️ **No reutilice el token del bot del autor.** Ese bot ya corre en Render, y Telegram rechaza dos procesos haciendo long polling con el mismo token (`409 Conflict`): uno de los dos dejaría de responder. Si prefiere probar con ese mismo bot, avise al autor para apagar la instancia de Render mientras tanto.
 
 ```bash
 git clone https://github.com/dfgaitan83/agente-arquitectura-software.git
 cd agente-arquitectura-software
-cp .env.example .env              # completar DEEPSEEK_API_KEY y TELEGRAM_BOT_TOKEN
-docker compose up -d --build      # construye la imagen e inicia el bot en segundo plano
-docker compose logs --tail=20     # debe mostrar "Application started" sin errores
+cp .env.example .env                       # completar DEEPSEEK_API_KEY y TELEGRAM_BOT_TOKEN
+mkdir -p data/chroma_db logs
+sudo chown -R 1000:1000 data/chroma_db logs   # el contenedor corre con el usuario sin privilegios UID 1000
+docker compose up -d --build               # construye la imagen e inicia el bot en segundo plano
+docker compose logs --tail=30              # debe mostrar "Application started" sin errores
 ```
+
+En el primer arranque el volumen `./data/chroma_db` está vacío y el bot **indexa el corpus solo** (1557 fragmentos; un par de minutos en CPU). Después basta con escribirle `/start` al bot en Telegram.
+
+**Comprobaciones rápidas, sin Telegram:**
+
+```bash
+docker compose exec agente python -m src.router "¿Qué es CQRS?"                          # ruta RAG con citas
+docker compose exec agente python -m src.router "Dos servidores de 99 % en paralelo"     # ruta HERRAMIENTA
+docker compose exec agente python -m src.rag search "circuit breaker"                     # recuperación top-4
+tail -n 3 logs/traces.jsonl                                                               # trazas de la Etapa 5
+```
+
+**Comandos útiles en Telegram:** `/start`, `/fuentes` (lista del corpus), `/fuente <archivo>` (descarga el documento) y `/evidencia` (fragmentos literales usados en la última respuesta).
+
+### Puesta en marcha en un equipo local (Docker Desktop)
+
+Los mismos comandos de §9.1, sin `sudo chown` (en Windows y macOS no hace falta).
 
 **Operación:**
 
@@ -418,7 +454,8 @@ La imagen y el `docker-compose.yml` son los mismos. En la VM (Ubuntu u otra dist
 
 ```bash
 sudo systemctl enable docker      # Docker arranca con la VM → el bot también (unless-stopped)
-mkdir -p data/chroma_db logs      # carpetas de los volúmenes, propiedad del usuario UID 1000
+mkdir -p data/chroma_db logs
+sudo chown -R 1000:1000 data/chroma_db logs   # propiedad del usuario del contenedor (UID 1000)
 docker compose up -d --build
 ```
 
@@ -431,7 +468,7 @@ El mismo `Dockerfile` se despliega en Render como **Web Service gratuito**. La i
 | Requisito de Render | Solución |
 |---------------------|----------|
 | El contenedor debe escuchar en `$PORT` | `src/health.py`: si `PORT` está definida, abre un `ThreadingHTTPServer` (subclase de `http.server.HTTPServer`) en `0.0.0.0:$PORT`, en un **hilo daemon**, que responde `200 {"status": "ok"}` a cualquier `GET` o `HEAD`. Se inicia **antes** de construir el agente. El long polling de Telegram sigue en el hilo principal. Sin `PORT` (en local) no se abre ningún puerto. |
-| Instancia gratuita de **512 MB** y 0,1 CPU | **Medido** en el proceso real: la ingesta de 391 fragmentos llega a **664 MB** (no cabe) y la operación normal con el índice ya construido usa **444 MB** (cabe). Por eso el `Dockerfile` construye el índice **en el build** (`RUN python -m src.rag ingest`) y en Render el bot arranca sin indexar. También define `OMP_NUM_THREADS=1`, `TOKENIZERS_PARALLELISM=false` y `MALLOC_ARENA_MAX=2`. |
+| Instancia gratuita de **512 MB** y 0,1 CPU | **Medido** en el proceso real, con el corpus de entonces (391 fragmentos): la ingesta llega a **664 MB** (no cabe) y la operación normal con el índice ya construido usa **444 MB** (cabe). Con el corpus actual (1557 fragmentos, tras el libro de Reynoso) la ingesta es aún más pesada, así que construirla en el build es todavía más necesario; el servicio en producción opera con ese índice. Por eso el `Dockerfile` construye el índice **en el build** (`RUN python -m src.rag ingest`) y en Render el bot arranca sin indexar. También define `OMP_NUM_THREADS=1`, `TOKENIZERS_PARALLELISM=false` y `MALLOC_ARENA_MAX=2`. |
 | Disco efímero | El índice viaja dentro de la imagen y su huella SHA-256 coincide con el corpus, así que no se re-indexa en cada arranque. `logs/traces.jsonl` se pierde al reiniciar; la evidencia versionada está en `logs/traces_evidencia.jsonl`. |
 | Secretos | `DEEPSEEK_API_KEY` y `TELEGRAM_BOT_TOKEN` se cargan en el panel de Render. `.env` no entra en la imagen (`.dockerignore`). |
 
@@ -445,7 +482,7 @@ El mismo `Dockerfile` se despliega en Render como **Web Service gratuito**. La i
 4. Verificar que `https://<servicio>.onrender.com/health` responde `{"status":"ok"}` y que `/start` responde en Telegram.
 
 **Disponibilidad 24/7 en el plan gratuito (importante).** Render suspende los Web Services gratuitos tras unos 15 minutos **sin tráfico HTTP entrante**. Los mensajes de Telegram **no** cuentan como tráfico: los recoge el bot con conexiones salientes. Sin tráfico, el servicio se duerme y el bot deja de responder.
-- **Mitigación gratuita:** un monitor externo, como [UptimeRobot](https://uptimerobot.com) o cron-job.org, que haga `GET https://<servicio>.onrender.com/health` cada 5 minutos.
+- **Mitigación gratuita (en uso):** un cron externo (cron-job.org o [UptimeRobot](https://uptimerobot.com)) hace `GET https://agente-arquitectura-software.onrender.com/health` cada 5 minutos, así que el servicio nunca se suspende.
 - **Horas del plan:** el plan gratuito incluye 750 horas de instancia al mes, suficientes para un servicio encendido todo el mes.
 
 Conviene confirmar estas condiciones en la documentación vigente de Render.
@@ -455,8 +492,9 @@ Conviene confirmar estas condiciones en la documentación vigente de Render.
   - 200 y `{"status":"ok"}` en cualquier ruta;
   - `HEAD`, validación de `PORT` y que el servidor corre en un hilo daemon;
   - con `PORT`, el orden en `main()` es healthcheck, agente y polling; sin `PORT`, no se abre ningún puerto.
-- Simulación del build: sobre una copia limpia del repositorio, sin `.env` ni credenciales, se ejecutó el mismo `python -m src.rag ingest` del `Dockerfile`. Indexó 391 fragmentos, y un proceso nuevo confirmó `is_stale() = False`, es decir, que no re-indexaría al arrancar.
-- **Pendiente:** el `docker build` real lo hará Render en el primer despliegue.
+- Simulación del build: sobre una copia limpia del repositorio, sin `.env` ni credenciales, se ejecutó el mismo `python -m src.rag ingest` del `Dockerfile`. Con el corpus de entonces indexó 391 fragmentos, y un proceso nuevo confirmó `is_stale() = False`, es decir, que no re-indexaría al arrancar.
+
+**Verificación en producción (2026-11-30):** Render construyó la imagen con el `Dockerfile` directamente desde GitHub (sin archivos locales del autor), lo que demuestra que el build funciona desde un clon limpio. `GET https://agente-arquitectura-software.onrender.com/health` → `HTTP 200 {"status": "ok"}`.
 
 ## 10. Documentación y decisiones
 
@@ -468,3 +506,51 @@ Conviene confirmar estas condiciones en la documentación vigente de Render.
 | [TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md) | 13 conversaciones reales y 2 fallos de decisión con su corrección verificada |
 | [GUIA_SUSTENTACION.md](docs/GUIA_SUSTENTACION.md) | Recorrido del código fase por fase, preguntas probables y guion de demostración |
 | [data/corpus/FUENTES.md](data/corpus/FUENTES.md) | Origen y referencias completas del corpus |
+
+## 11. Documentos usados por el agente (corpus y ejemplos)
+
+> **Aclaración: no hay entrenamiento ni fine-tuning.** Los pesos de DeepSeek no cambian. Los documentos se usan de dos formas: (1) el **corpus** se indexa en ChromaDB y el RAG recupera fragmentos que el agente cita, y (2) el **banco de ejemplos** se inyecta como *few-shot* dinámico en el prompt según la categoría de la pregunta (ver [ADR-001](docs/adr/ADR-001-seleccion-modelo-y-fewshot.md)).
+
+Todos están versionados en este repositorio. El detalle de autores, años y enlaces de cada fuente (44 referencias) está en [`data/corpus/FUENTES.md`](data/corpus/FUENTES.md).
+
+### 11.1 Corpus del RAG (`data/corpus/`, 19 documentos, todo en español)
+
+**PDFs reales, sin modificar** (todo el crédito es de sus autores):
+
+| Archivo | Documento | Ref. |
+|---------|-----------|------|
+| [`introduccion-a-la-arquitectura-de-software.pdf`](data/corpus/introduccion-a-la-arquitectura-de-software.pdf) | Reynoso, C. y Kicillof, N. (2004). *Introducción a la Arquitectura de Software*. Universidad de Buenos Aires (245 págs.) | [44] |
+| [`01_cisa_modelo_madurez_confianza_cero_v2_es.pdf`](data/corpus/01_cisa_modelo_madurez_confianza_cero_v2_es.pdf) | CISA (2023). *Modelo de madurez de confianza cero*, v2.0, traducción oficial al español | [42] |
+| [`02_articulo_norma_iso_iec_25000_udistrital_es.pdf`](data/corpus/02_articulo_norma_iso_iec_25000_udistrital_es.pdf) | "Norma ISO/IEC 25000". *Revista TIA*, Universidad Distrital Francisco José de Caldas (2015), acceso abierto | [43] |
+
+**Síntesis originales en español** escritas para este proyecto a partir de las fuentes de `FUENTES.md`:
+
+| Archivo | Tema | Refs. |
+|---------|------|-------|
+| [`atributos_calidad_y_tacticas.md`](data/corpus/atributos_calidad_y_tacticas.md) | Atributos de calidad y tácticas arquitectónicas | [1] |
+| [`disponibilidad_y_slas.md`](data/corpus/disponibilidad_y_slas.md) | Disponibilidad, nueves, SLA/SLO | [1], [2] |
+| [`vistas_4mas1_y_c4.md`](data/corpus/vistas_4mas1_y_c4.md) | Vistas 4+1 y modelo C4 | [3]–[5] |
+| [`principios_solid_y_ddd.md`](data/corpus/principios_solid_y_ddd.md) | SOLID y Domain-Driven Design | [6]–[8] |
+| [`estilos_arquitectonicos.md`](data/corpus/estilos_arquitectonicos.md) | Estilos: capas, hexagonal, monolito modular, microservicios, eventos | [9]–[13] |
+| [`patrones_sistemas_distribuidos.md`](data/corpus/patrones_sistemas_distribuidos.md) | CQRS, Saga, Circuit Breaker, Retry, Bulkhead, API Gateway | [14]–[19] |
+| [`tradeoffs_y_atam.md`](data/corpus/tradeoffs_y_atam.md) | Trade-offs, puntos de sensibilidad y ATAM | [9], [20]–[23] |
+| [`fundamentos_arquitectura_ieee.md`](data/corpus/fundamentos_arquitectura_ieee.md) | Fundamentos, IEEE 1471 / ISO 42010, stakeholders y ASR | [1], [9], [25], [26] |
+| [`calidad_iso25010_utility_tree.md`](data/corpus/calidad_iso25010_utility_tree.md) | ISO/IEC 25010, escenarios de calidad y árbol de utilidad | [1], [20], [24], [27], [28] |
+| [`estilos_patrones_arquitectonicos.md`](data/corpus/estilos_patrones_arquitectonicos.md) | Catálogo de estilos y patrones | [6], [9], [10], [29], [30] |
+| [`monolitos_microservicios_ddd.md`](data/corpus/monolitos_microservicios_ddd.md) | Monolito modular, microservicios y DDD estratégico | [7], [8], [11], [15], [16], [31]–[35] |
+| [`seguridad_zerotrust_ia_rag.md`](data/corpus/seguridad_zerotrust_ia_rag.md) | Zero Trust y adaptación de LLMs: RAG frente a fine-tuning | [36]–[41] |
+| [`04_compendio_estandares_diseno_arquitectonico.md`](data/corpus/04_compendio_estandares_diseno_arquitectonico.md) | Glosario de repaso del temario | todas |
+| [`adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md`](data/corpus/adr_dominio/ADR-D01-monolito-modular-vs-microservicios.md) | ADR del dominio: monolito modular frente a microservicios | [11], [24] |
+| [`adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md`](data/corpus/adr_dominio/ADR-D02-saga-orquestada-flujo-pedido.md) | ADR del dominio: saga orquestada | [15], [16], [24] |
+| [`adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md`](data/corpus/adr_dominio/ADR-D03-circuit-breaker-pasarela-pagos.md) | ADR del dominio: circuit breaker | [17]–[19], [24] |
+
+Al indexar: 455 secciones citables y **1557 fragmentos** (800 caracteres con 150 de solapamiento; ver [ADR-002](docs/adr/ADR-002-estrategia-chunking-e-indexacion-rag.md)).
+
+### 11.2 Ejemplos few-shot y datasets de evaluación
+
+| Archivo | Contenido |
+|---------|-----------|
+| [`data/examples.json`](data/examples.json) | Banco de **100 ejemplos resueltos** (25 por categoría técnica: `conceptual`, `patron`, `calculo`, `tradeoff`), generado de forma determinista por [`data/build_examples.py`](data/build_examples.py) |
+| [`eval/eval_rag_dataset.json`](eval/eval_rag_dataset.json) | 18 preguntas para medir Hit Rate @ 4 y MRR del RAG |
+| [`eval/eval_compare_dataset.json`](eval/eval_compare_dataset.json) | 10 preguntas nuevas para comparar con y sin few-shot (cero fuga frente al banco) |
+| [`logs/traces_evidencia.jsonl`](logs/traces_evidencia.jsonl) | 17 trazas reales versionadas (evidencia de [TRAZAS_EVIDENCIA.md](docs/TRAZAS_EVIDENCIA.md)) |
